@@ -1,0 +1,157 @@
+/**
+ * Pelukis kanvas. Semua lukisan dalam unit kotak glif (100×100);
+ * `view` memetakan kotak ke piksel kanvas.
+ *
+ * Lapisan panduan (dilukis semula hanya bila kemajuan berubah):
+ *   trek lembut → strok siap (padu) → strok semasa: bahagian siap (padu)
+ *   + baki bertitik + anak panah arah → strok akan datang (bertitik pudar)
+ * Lapisan dakwat: kesan jari kanak-kanak (sementara).
+ */
+
+const TRACK_W = 13;
+const SOLID_W = 7;
+const DOT_W = 2.6;
+const INK_W = 5;
+
+export function computeView(w, h, dpr) {
+  const size = Math.min(w, h) * 0.88;
+  return { w, h, dpr, scale: size / 100, ox: (w - size) / 2, oy: (h - size) / 2 };
+}
+
+export function toPx(view, [x, y]) {
+  return [view.ox + x * view.scale, view.oy + y * view.scale];
+}
+
+export function toBox(view, [px, py]) {
+  return [(px - view.ox) / view.scale, (py - view.oy) / view.scale];
+}
+
+export function sizeCanvas(canvas, view) {
+  canvas.width = Math.round(view.w * view.dpr);
+  canvas.height = Math.round(view.h * view.dpr);
+  canvas.style.width = `${view.w}px`;
+  canvas.style.height = `${view.h}px`;
+}
+
+function boxTransform(ctx, view) {
+  const k = view.dpr * view.scale;
+  ctx.setTransform(k, 0, 0, k, view.dpr * view.ox, view.dpr * view.oy);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+}
+
+function polyline(ctx, pts, from = 0, to = pts.length - 1) {
+  if (to - from < 1) return;
+  ctx.beginPath();
+  ctx.moveTo(pts[from][0], pts[from][1]);
+  for (let k = from + 1; k <= to; k++) ctx.lineTo(pts[k][0], pts[k][1]);
+  ctx.stroke();
+}
+
+function arrowHead(ctx, a, b, color) {
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  ctx.save();
+  ctx.translate(a[0], a[1]);
+  ctx.rotate(ang);
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(3.6, 0);
+  ctx.lineTo(-2.4, -3.2);
+  ctx.lineTo(-1.2, 0);
+  ctx.lineTo(-2.4, 3.2);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 0.9;
+  ctx.stroke();
+  ctx.fill();
+  ctx.restore();
+}
+
+/**
+ * @param strokes [{ checkpoints, isDone, index, isDot }]
+ * @param current indeks strok semasa
+ * @param colors { main, deep, soft }
+ */
+export function drawGuide(ctx, view, strokes, current, colors) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  boxTransform(ctx, view);
+
+  // 1. Trek lembut semua strok
+  ctx.strokeStyle = colors.soft;
+  ctx.fillStyle = colors.soft;
+  ctx.lineWidth = TRACK_W;
+  for (const s of strokes) {
+    if (s.isDot) {
+      ctx.beginPath();
+      ctx.arc(s.checkpoints[0][0], s.checkpoints[0][1], TRACK_W / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else polyline(ctx, s.checkpoints);
+  }
+
+  // 2. Setiap strok mengikut keadaan
+  strokes.forEach((s, i) => {
+    const pts = s.checkpoints;
+    if (s.isDot) {
+      const [x, y] = pts[0];
+      ctx.beginPath();
+      ctx.arc(x, y, s.isDone ? 4.6 : 3.6, 0, Math.PI * 2);
+      if (s.isDone) {
+        ctx.fillStyle = colors.main;
+        ctx.fill();
+      } else {
+        ctx.setLineDash([0.1, 2.6]);
+        ctx.strokeStyle = colors.main;
+        ctx.globalAlpha = i === current ? 1 : 0.4;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.setLineDash([]);
+      }
+      return;
+    }
+    if (s.isDone) {
+      ctx.strokeStyle = colors.main;
+      ctx.lineWidth = SOLID_W;
+      polyline(ctx, pts);
+      return;
+    }
+    const reached = i === current ? s.index - 1 : 0; // titik semak terakhir yang dikena
+    if (reached > 0) {
+      ctx.strokeStyle = colors.main;
+      ctx.lineWidth = SOLID_W;
+      polyline(ctx, pts, 0, reached);
+    }
+    ctx.globalAlpha = i === current ? 1 : 0.35;
+    ctx.setLineDash([0.1, 4]);
+    ctx.strokeStyle = colors.main;
+    ctx.lineWidth = DOT_W;
+    polyline(ctx, pts, Math.max(0, reached), pts.length - 1);
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+
+    if (i === current) {
+      // Anak panah arah: 3 di hadapan kemajuan semasa
+      let count = 0;
+      for (let k = Math.max(reached, 0) + 3; k < pts.length - 2 && count < 3; k += 6, count++) {
+        arrowHead(ctx, pts[k], pts[k + 1], colors.deep);
+      }
+    }
+  });
+}
+
+export function clearInk(ctx) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+}
+
+export function drawInk(ctx, view, a, b, color) {
+  boxTransform(ctx, view);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = INK_W;
+  ctx.beginPath();
+  ctx.moveTo(a[0], a[1]);
+  ctx.lineTo(b[0], b[1]);
+  ctx.stroke();
+}

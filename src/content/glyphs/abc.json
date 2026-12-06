@@ -1,0 +1,10 @@
+{
+  "UA": {
+    "note": "KSPK: strok 1 puncak ke kiri bawah, strok 2 puncak ke kanan bawah, strok 3 palang kiri ke kanan",
+    "strokes": [
+      { "d": "M50 12L22 88" },
+      { "d": "M50 12L78 88" },
+      { "d": "M32 62H68" }
+    ]
+  }
+}

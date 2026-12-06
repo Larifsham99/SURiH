@@ -1,6 +1,8 @@
 import { button, ICON, glyph } from '../ui/kit.js';
-import { render } from '../characters/index.js';
+import { render, pick, ENCOURAGE } from '../characters/index.js';
 import { getModule, getItem, PATHS } from '../content/modules.js';
+import { getGlyph } from '../content/glyphs/index.js';
+import { createTracer } from '../tracing/tracer.js';
 import { go, bind } from '../ui/router.js';
 
 const KIND_WORD = { latin: 'huruf', arabic: 'huruf', number: 'nombor' };
@@ -46,6 +48,7 @@ export function trace(root, { m, i }) {
   const item = getItem(mod, i);
   if (!item) return go('/utama', { replace: true });
   const hasAudio = mod.id === 'abc'; // hanya audio ABC tersedia setakat ini
+  const glyph = getGlyph(m, i);
 
   root.innerHTML = `
   <section class="screen trace" style="--c:var(--${mod.color});--c-deep:var(--${mod.color}-deep)">
@@ -56,8 +59,8 @@ export function trace(root, { m, i }) {
     <div class="trace-main">
       <p class="trace-instr">${ICON.finger}<span>${instruction(mod, item)}</span></p>
       <div class="slate" id="slate">
-        ${guidePreview(item)}
-        ${import.meta.env.DEV ? '<span class="dev-tag">Pratonton — enjin menyurih: Fasa 3</span>' : ''}
+        ${glyph ? '' : guidePreview(item)}
+        ${!glyph && import.meta.env.DEV ? '<span class="dev-tag">Pratonton — data laluan: Fasa 4</span>' : ''}
       </div>
     </div>
 
@@ -71,14 +74,78 @@ export function trace(root, { m, i }) {
         <p class="bubble coach-bubble">Mula di titik hijau!</p>
         <div class="coach-char">${render(mod.host, 'idle')}</div>
       </div>
-      ${import.meta.env.DEV ? button({ label: 'Selesai (demo)', variant: 'plain', action: 'demoDone' }).replace('btn ', 'btn dev-btn ') : ''}
+      ${!glyph && import.meta.env.DEV ? button({ label: 'Selesai (demo)', variant: 'plain', action: 'demoDone' }).replace('btn ', 'btn dev-btn ') : ''}
     </div>
   </section>`;
 
-  return bind(root, {
+  // --- Enjin menyurih + maklum balas karakter ---
+  const bubble = root.querySelector('.coach-bubble');
+  const coach = root.querySelector('.coach-char');
+  const timers = new Set();
+  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
+  const say = (text) => {
+    bubble.textContent = text;
+    bubble.classList.remove('is-pop');
+    void bubble.offsetWidth;
+    bubble.classList.add('is-pop');
+  };
+  let cheerT = 0;
+  const cheer = () => {
+    coach.innerHTML = render(mod.host, 'cheer', { anim: 'cheer' });
+    clearTimeout(cheerT);
+    cheerT = setTimeout(() => { coach.innerHTML = render(mod.host, 'idle'); }, 1100);
+  };
+
+  let tracer = null;
+  let badStarts = 0;
+  if (glyph) {
+    const cs = getComputedStyle(root.querySelector('.trace'));
+    const main = cs.getPropertyValue('--c').trim();
+    const deep = cs.getPropertyValue('--c-deep').trim();
+    tracer = createTracer(root.querySelector('#slate'), glyph, {
+      colors: { main, deep, soft: withAlpha(main, 0.15), ink: withAlpha(main, 0.45) },
+      onEvent(type, d) {
+        if (type === 'badStart') {
+          badStarts++;
+          say('Mula di titik hijau!');
+          if (badStarts >= 3) { badStarts = 0; tracer.demo(); }
+        } else if (type === 'strokeStart') {
+          badStarts = 0;
+        } else if (type === 'off') {
+          say('Ikut garisan ya!');
+        } else if (type === 'strokeDone' && d.index < d.count - 1) {
+          say(pick(['Bagus! Teruskan!', 'Hebat! Lagi satu!', 'Pandainya!']));
+          cheer();
+        } else if (type === 'retry') {
+          if (d.retries >= 2) {
+            say(`Tengok cara ${mod.host === 'hana' ? 'Hana' : mod.host === 'dina' ? 'Dina' : 'Yaya'} ya!`);
+            tracer.demo();
+          } else say(pick(ENCOURAGE));
+        } else if (type === 'complete') {
+          say('Siap!');
+          cheer();
+          later(() => go(`/tahniah/${m}/${i}`), 900);
+        }
+      },
+    });
+  }
+
+  const unbind = bind(root, {
     back: () => go(`/modul/${m}`),
-    redo: () => {},       // Fasa 3: kosongkan dakwat
+    redo: () => { tracer?.reset(); say('Mula di titik hijau!'); },
     sound: () => {},      // Fasa 4: mainkan sebutan
     demoDone: () => go(`/tahniah/${m}/${i}`),
   });
+  return () => {
+    unbind();
+    tracer?.destroy();
+    timers.forEach(clearTimeout);
+    clearTimeout(cheerT);
+  };
+}
+
+function withAlpha(hex, a) {
+  const h = hex.replace('#', '');
+  const n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 }

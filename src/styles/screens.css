@@ -297,3 +297,5 @@
 }
 .dev-btn { font-size: 0.85rem; min-height: 44px; padding: 0 var(--sp-4); border-style: dashed; border-color: var(--ink-soft); }
 @media (orientation: portrait) { .dev-btn { position: fixed; right: 12px; top: calc(96px + var(--safe-t)); z-index: 2; } }
+
+.coach-bubble.is-pop { animation: pop 320ms var(--ease-pop); }
