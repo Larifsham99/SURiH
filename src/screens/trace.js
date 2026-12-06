@@ -1,5 +1,5 @@
 import { button, ICON, glyph } from '../ui/kit.js';
-import { render, pick, ENCOURAGE } from '../characters/index.js';
+import { render, react } from '../characters/index.js';
 import { getModule, getItem, PATHS } from '../content/modules.js';
 import { getGlyph } from '../content/glyphs/index.js';
 import { createTracer } from '../tracing/tracer.js';
@@ -105,11 +105,20 @@ export function trace(root, { m, i }) {
     void bubble.offsetWidth;
     bubble.classList.add('is-pop');
   };
-  let cheerT = 0;
-  const cheer = () => {
-    coach.innerHTML = render(mod.host, 'cheer', { anim: 'cheer' });
-    clearTimeout(cheerT);
-    cheerT = setTimeout(() => { coach.innerHTML = render(mod.host, 'idle'); }, 1100);
+  // Reaksi karakter: pose sementara, kemudian kembali ke idle
+  let poseT = 0;
+  let curPose = 'idle';
+  const setPose = (pose, anim) => {
+    if (pose === curPose && pose === 'idle') return;
+    coach.innerHTML = render(mod.host, pose, { anim });
+    curPose = pose;
+  };
+  const show = (event) => {
+    const r = react(event, { host: mod.host });
+    say(r.text);
+    setPose(r.pose, r.anim);
+    clearTimeout(poseT);
+    if (r.pose !== 'idle') poseT = setTimeout(() => setPose('idle', 'bob'), 1400);
   };
 
   let tracer = null;
@@ -124,7 +133,7 @@ export function trace(root, { m, i }) {
     badStarts = 0;
     root.querySelector('.trace-instr span').textContent = stepInstr(step);
     root.querySelector('.set-dots').innerHTML = dots();
-    say('Mula di titik hijau!');
+    show('start');
     mount(stepGlyph(step));
   }
 
@@ -135,28 +144,22 @@ export function trace(root, { m, i }) {
       onEvent(type, d) {
         if (type === 'badStart') {
           badStarts++;
-          say('Mula di titik hijau!');
-          if (badStarts >= 3) { badStarts = 0; tracer.demo(); }
+          if (badStarts >= 3) { badStarts = 0; show('demo'); tracer.demo(); } else show('badStart');
         } else if (type === 'strokeStart') {
           badStarts = 0;
         } else if (type === 'off') {
-          say('Ikut garisan ya!');
+          show('off');
         } else if (type === 'strokeDone' && d.index < d.count - 1) {
-          say(pick(['Bagus! Teruskan!', 'Hebat! Lagi satu!', 'Pandainya!']));
-          cheer();
+          show('strokeDone');
         } else if (type === 'retry') {
-          if (d.retries >= 2) {
-            say(`Tengok cara ${mod.host === 'hana' ? 'Hana' : mod.host === 'dina' ? 'Dina' : 'Yaya'} ya!`);
-            tracer.demo();
-          } else say(pick(ENCOURAGE));
+          if (d.retries >= 2) { show('demo'); tracer.demo(); } else show('retry');
         } else if (type === 'complete') {
-          cheer();
           if (step < steps.length - 1) {
-            say(pick(['Bagus! Seterusnya!', 'Hebat! Lagi!', 'Pandainya!']));
+            show('stepDone');
             root.querySelector('.set-dots').innerHTML = steps.map((_, k) => `<i class="${k <= step ? 'is-done' : ''}"></i>`).join('');
             later(nextStep, 900);
           } else {
-            say('Siap!');
+            show('complete');
             later(() => go(`/tahniah/${m}/${i}`), 900);
           }
         }
@@ -165,18 +168,29 @@ export function trace(root, { m, i }) {
   }
   if (glyph) mount(glyph);
 
+  // Jeda animasi karakter semasa jari menyurih (lebih lancar pada peranti murah)
+  const section = root.querySelector('.trace');
+  const slate = root.querySelector('#slate');
+  const busyOn = () => section.classList.add('is-tracing');
+  const busyOff = () => section.classList.remove('is-tracing');
+  slate.addEventListener('pointerdown', busyOn);
+  window.addEventListener('pointerup', busyOff);
+  window.addEventListener('pointercancel', busyOff);
+
   const unbind = bind(root, {
     back: () => go(`/modul/${m}`),
-    redo: () => { tracer?.reset(); say('Mula di titik hijau!'); },
+    redo: () => { tracer?.reset(); show('start'); },
     sound: () => audio.play(soundKey),
     demoDone: () => go(`/tahniah/${m}/${i}`),
   });
   return () => {
     unbind();
     audio.stop();
+    window.removeEventListener('pointerup', busyOff);
+    window.removeEventListener('pointercancel', busyOff);
     tracer?.destroy();
     timers.forEach(clearTimeout);
-    clearTimeout(cheerT);
+    clearTimeout(poseT);
   };
 }
 

@@ -181,25 +181,6 @@ img, svg { display: block; }
 .world .cloud::before { width: 55%; height: 160%; left: 14%; bottom: 20%; }
 .world .cloud::after  { width: 38%; height: 120%; right: 12%; bottom: 25%; }
 
-/* ---------- Karakter ---------- */
-.char { display: block; height: 100%; width: auto; overflow: visible; }
-.char-bob { animation: bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
-.char-bob:nth-child(2) { animation-delay: -0.8s; }
-.char-bob:nth-child(3) { animation-delay: -1.6s; }
-.char-bob:nth-child(4) { animation-delay: -2.4s; }
-@keyframes bob {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  50%      { transform: translateY(-3%) scale(0.99, 1.01); }
-}
-.char-cheer { animation: cheer 900ms var(--ease-pop) infinite alternate; transform-origin: 50% 100%; }
-@keyframes cheer {
-  0%   { transform: translateY(0) scale(1.03, 0.97); }
-  100% { transform: translateY(-8%) scale(0.98, 1.02); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .char-bob, .char-cheer { animation: none; }
-}
-
 /* ---------- Bar kemajuan ---------- */
 .progress {
   --c: var(--hana);

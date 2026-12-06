@@ -1,0 +1,70 @@
+/* ============================================================
+   Karakter — paparan & animasi (CSS transform/opacity sahaja)
+   ============================================================ */
+.char { display: block; height: 100%; width: auto; overflow: visible; user-select: none; -webkit-user-drag: none; }
+.char-wrap { transform-origin: 50% 100%; }
+
+/* --- Animasi badan (pada pembalut) --- */
+.char-bob { animation: bob 3.2s ease-in-out infinite; }
+.char-bob:nth-child(2) { animation-delay: -0.8s; }
+.char-bob:nth-child(3) { animation-delay: -1.6s; }
+.char-bob:nth-child(4) { animation-delay: -2.4s; }
+@keyframes bob {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50%      { transform: translateY(-3%) scale(0.99, 1.01); }
+}
+.char-cheer { animation: cheer 900ms var(--ease-pop) infinite alternate; }
+@keyframes cheer {
+  0%   { transform: translateY(0) scale(1.03, 0.97); }
+  100% { transform: translateY(-8%) scale(0.98, 1.02); }
+}
+/* lompat sekali (kejayaan strok) */
+.char-hop { animation: hop 700ms var(--ease-pop) both; }
+@keyframes hop {
+  0%   { transform: translateY(0) scale(1.06, 0.92); }
+  40%  { transform: translateY(-14%) scale(0.96, 1.05); }
+  70%  { transform: translateY(0) scale(1.04, 0.96); }
+  100% { transform: none; }
+}
+/* condong lembut (galakan) */
+.char-nudge { animation: nudge 800ms ease-in-out both; }
+@keyframes nudge {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-4deg); }
+  65% { transform: rotate(3deg); }
+}
+
+/* --- Animasi bahagian (dalam SVG; asal dalam unit viewBox) --- */
+.char .char-head, .char .eyes, .char .arm-wave, .mimi-tail, .mimi-paw { transform-box: view-box; }
+/* kepala bergoyang sedikit ketika idle */
+.char-bob .char-head { animation: head-tilt 4.6s ease-in-out infinite; transform-origin: 60px 96px; }
+@keyframes head-tilt { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-2.5deg); } 70% { transform: rotate(2deg); } }
+.char-mimi .char-head { transform-origin: 60px 84px; }
+/* kelip mata */
+.char .eyes { animation: blink 4.4s infinite; transform-origin: 60px 63px; }
+.char-mimi .eyes { transform-origin: 60px 45px; }
+.char-wrap:nth-child(2) .eyes { animation-delay: -1.3s; }
+.char-wrap:nth-child(3) .eyes { animation-delay: -2.7s; }
+.char-wrap:nth-child(4) .eyes { animation-delay: -3.5s; }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.12); } }
+/* lambai tangan */
+.char .arm-wave { animation: wave 1.1s ease-in-out infinite; transform-origin: 83px 106px; }
+@keyframes wave { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-14deg); } }
+/* ekor & kaki Mimi */
+.mimi-tail { animation: tail 2.4s ease-in-out infinite; transform-origin: 90px 104px; }
+@keyframes tail { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-10deg); } }
+.mimi-wave .mimi-paw, .mimi-cheer .mimi-paw { animation: paw 700ms ease-in-out infinite alternate; transform-origin: 84px 94px; }
+@keyframes paw { to { transform: rotate(-12deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .char-bob, .char-cheer, .char-hop, .char-nudge,
+  .char .char-head, .char .eyes, .char .arm-wave, .mimi-tail, .mimi-paw { animation: none !important; }
+}
+
+/* lompat berulang (Mimi di skrin kejayaan) */
+.char-hop-loop { animation: hop 1s var(--ease-pop) infinite; }
+@media (prefers-reduced-motion: reduce) { .char-hop-loop { animation: none; } }
+
+/* Jeda semasa menyurih: tiada cat semula SVG ketika jari bergerak */
+.is-tracing .coach .char-wrap,
+.is-tracing .coach .char * { animation-play-state: paused !important; }

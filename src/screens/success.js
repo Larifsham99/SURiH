@@ -4,6 +4,16 @@ import { getModule, getItem, nextItem } from '../content/modules.js';
 import { markDone } from '../ui/state.js';
 import { go, bind } from '../ui/router.js';
 
+// Konfeti ringan: 18 kepingan, CSS transform sahaja
+const CONF_COLORS = ['var(--sun)', 'var(--white)', 'var(--hana-soft)', 'var(--dina-soft)', 'var(--yaya-soft)'];
+function confetti() {
+  return Array.from({ length: 18 }, (_, k) => {
+    const x = (k * 7.3 + (k % 3) * 11) % 100;
+    const shape = k % 3 === 0 ? 'is-star' : k % 3 === 1 ? 'is-dot' : '';
+    return `<i class="${shape}" style="--x:${x.toFixed(1)}%;--d:${(k * 0.17).toFixed(2)}s;--t:${2.4 + (k % 4) * 0.5}s;--r:${(k % 2 ? 1 : -1) * (180 + k * 20)}deg;--c:${CONF_COLORS[k % CONF_COLORS.length]}"></i>`;
+  }).join('');
+}
+
 /** Skrin 6: Kejayaan */
 export function success(root, { m, i }) {
   const mod = getModule(m);
@@ -16,10 +26,11 @@ export function success(root, { m, i }) {
   root.innerHTML = `
   <section class="screen success" style="--c:var(--${mod.color});--c-deep:var(--${mod.color}-deep)">
     <div class="burst" aria-hidden="true"></div>
+    <div class="confetti" aria-hidden="true">${confetti()}</div>
     <h1 class="praise">${pick(PRAISE)}</h1>
     <div class="success-cast">
       <div class="success-girl">${render(who, 'cheer', { anim: 'cheer' })}</div>
-      <div class="success-mimi">${render('mimi', 'cheer', { anim: 'cheer' })}</div>
+      <div class="success-mimi">${render('mimi', 'cheer', { anim: 'hop-loop' })}</div>
     </div>
     <div class="earned" aria-label="Dapat satu bintang">${star('earned-star')}<span>+1</span></div>
     <div class="success-actions">

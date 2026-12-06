@@ -235,7 +235,7 @@
   z-index: 0;
 }
 @keyframes spin { to { transform: rotate(1turn); } }
-.success > :not(.burst) { position: relative; z-index: 1; }
+.success > :not(.burst):not(.confetti) { position: relative; z-index: 1; }
 .praise {
   margin: 0;
   font-size: var(--fs-hero); font-weight: 700; color: var(--white); text-align: center;
@@ -308,3 +308,19 @@
 @media (orientation: portrait) { .dev-btn { position: fixed; right: 12px; top: calc(96px + var(--safe-t)); z-index: 2; } }
 
 .coach-bubble.is-pop { animation: pop 320ms var(--ease-pop); }
+
+/* Konfeti kejayaan (jatuh sekali, ringan) */
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.confetti i {
+  position: absolute; top: -6%; left: var(--x);
+  width: 12px; height: 18px; border-radius: 3px; background: var(--c);
+  animation: fall var(--t) cubic-bezier(.3, .2, .6, 1) var(--d) both;
+}
+.confetti i.is-dot { width: 13px; height: 13px; border-radius: 50%; }
+.confetti i.is-star { width: 20px; height: 20px; border-radius: 0; clip-path: polygon(50% 0, 62% 35%, 100% 38%, 70% 60%, 80% 100%, 50% 77%, 20% 100%, 30% 60%, 0 38%, 38% 35%); background: var(--sun); }
+@keyframes fall {
+  from { transform: translateY(0) rotate(0); opacity: 1; }
+  85%  { opacity: 1; }
+  to   { transform: translateY(110vh) rotate(var(--r)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }

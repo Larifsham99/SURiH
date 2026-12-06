@@ -40,10 +40,54 @@ Semua fon disimpan lokal (berfungsi offline).
 Dina (kiri) · **Hana (tengah)** · Yaya (kanan) · Mimi. Ketinggian: Hana > Yaya > Dina.
 Semua skrin mendapatkan karakter melalui `src/characters/index.js` sahaja.
 
+## Karakter (Fasa 5)
+
+Lukisan SVG asli dalam `src/characters/art.js`, mengikut lembaran rujukan pemilik produk:
+
+| Karakter | Tudung & pin | Pakaian |
+|---|---|---|
+| Hana | ungu, pin bintang kuning | kot ungu muda berbintang, seluar ungu |
+| Dina | turquoise, pin bunga putih | kot turquoise berbunga, seluar biru, kasut putih |
+| Yaya | merah, pin hati | kot merah jambu berhati, seluar merah tua |
+| Mimi | kucing biru, muncung & perut putih | kolar dengan bintang kuning |
+
+**Pose gadis:** `idle`, `wave`, `point`, `cheer`, `think`, `cheeks` · **Mimi:** `idle`, `wave`, `cheer`, `sleep`
+**Ekspresi:** `smile`, `joy`, `wow`, `wink` (setiap pose ada ekspresi lalai).
+
+**Aurat (disemak oleh ujian unit untuk setiap pose):** tudung menutup kepala, leher, bahu
+dan dada; anak tudung membingkai wajah (tiada rambut); lengan panjang; handsock berbentuk
+mitten menutup tangan dan jari; kot labuh; seluar panjang.
+
+Semakan visual: `/tools/character-sheet.html` (mod pembangunan).
+
+### Menggantikan dengan imej (pilihan)
+Letakkan `src/assets/characters/<id>/<pose>.webp` (atau `.png`/`.avif`), contoh
+`hana/cheer.webp`. Imej dikesan automatik dan menggantikan SVG tanpa mengubah skrin.
+Pose yang tiada imej akan menggunakan imej `idle` karakter yang sama, supaya gaya tidak
+bercampur. Saranan: WebP lut sinar, tinggi ~600px, < 80 KB setiap fail; semak aurat dahulu.
+
+### Reaksi
+`react(peristiwa, { host })` dalam `src/characters/reactions.js` memetakan peristiwa enjin
+kepada pose, animasi dan frasa. Tiada markah dan tiada perkataan menghukum (diuji).
+
+| Peristiwa | Pose | Contoh frasa |
+|---|---|---|
+| mula / ulang | idle | "Mula di titik hijau!" |
+| mula di tempat salah | point | "Mula di titik hijau!" |
+| tersasar | think | "Ikut garisan ya!" |
+| strok siap | cheer (lompat) | "Bagus! Teruskan!" |
+| cuba semula | wave | "Hampir berjaya!" |
+| demo (selepas 2–3 cubaan) | point | "Tengok cara Hana ya!" |
+| siap | cheer | "Siap!" |
+
 ## Gerakan
-- Satu urutan "pop" pada splash; karakter terapung perlahan di skrin utama.
-- Animasi sorakan hanya pada skrin kejayaan.
-- `prefers-reduced-motion` dihormati.
+- CSS `transform`/`opacity` sahaja. Tiada pustaka animasi.
+- Splash: karakter muncul satu demi satu ("pop"); Hana dan Mimi melambai.
+- Utama: terapung perlahan, kepala bergoyang sedikit, kelip mata, ekor Mimi bergerak.
+- Ruang menyurih: reaksi ringkas (lompat, condong) kemudian kembali ke idle.
+  **Animasi karakter dijeda ketika jari menyurih** supaya menyurih kekal lancar.
+- Kejayaan: sorakan, Mimi melompat, konfeti ringan (18 kepingan, jatuh sekali).
+- `prefers-reduced-motion` dihormati (semua animasi dan konfeti dimatikan).
 
 ## Keputusan Fasa 2
 - **Skrin 2 (Utama) dan Skrin 3 (Pilihan Modul) digabung** — kad modul terus di halaman

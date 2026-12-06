@@ -17,8 +17,15 @@ npm run glyphs    # jana semula data strok rumi/nombor/garisan/bentuk
 ```
 
 Ujian e2e (perlukan Playwright): `node tests/e2e/trace.e2e.cjs` semasa `npm run dev` berjalan.
-Alat penyunting strok: `/tools/stroke-editor.html`; lembaran semakan: `/tools/glyph-sheet.html?m=hijaiyah`
+Alat penyunting strok: `/tools/stroke-editor.html`; lembaran semakan: `/tools/glyph-sheet.html?m=hijaiyah`,
+`/tools/character-sheet.html`
 (mod pembangunan sahaja).
+
+## Deploy (GitHub Pages)
+
+Setiap push ke branch `claude/jolly-galileo-2nosj4` menjalankan `.github/workflows/deploy.yml`:
+`npm ci` → `npm test` → `npm run build` → terbit `dist/` ke GitHub Pages.
+Tetapan sekali sahaja di GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 ## Audio sebutan ABC
 
@@ -40,7 +47,8 @@ src/
   audio/                 pemain audio satu saluran + pengesanan fail
   assets/audio/abc/      rakaman sebutan huruf (belum dimuat naik)
   ui/                    router, kit HTML, keadaan aplikasi
-  characters/            pengurus karakter + pemegang tempat SVG (Fasa 2)
+  characters/            lukisan SVG karakter, pengurus reaksi, animasi
+  assets/characters/     imej karakter pilihan (menggantikan SVG jika ada)
   content/modules.js     senarai modul & aktiviti
   screens/               splash, utama, aktiviti, surih, tahniah, ibu bapa
 ```
@@ -52,8 +60,8 @@ Lihat `docs/design-system.md` untuk peraturan reka bentuk.
 - [x] Fasa 1 — Audit
 - [x] Fasa 2 — Sistem UI & design tokens
 - [x] Fasa 3 — Enjin menyurih
-- [x] Fasa 4 — Modul latihan (menunggu semakan; hijaiyah perlu pengesahan)
-- [ ] Fasa 5 — Karakter & animasi
+- [x] Fasa 4 — Modul latihan (hijaiyah perlu pengesahan)
+- [x] Fasa 5 — Karakter & animasi (menunggu semakan)
 - [ ] Fasa 6 — Simpanan kemajuan & offline
 - [ ] Fasa 7 — Ujian peranti & prestasi
 - [ ] Fasa 8 — Pemasangan & pengedaran

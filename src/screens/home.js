@@ -4,6 +4,9 @@ import { MODULES, MODULE_ICON } from '../content/modules.js';
 import { state } from '../ui/state.js';
 import { go, bind } from '../ui/router.js';
 
+// Pose kumpulan di halaman utama (ikut lembaran rujukan): Dina tangan di pipi, Hana menuding, Yaya melambai
+const HOME_POSE = { dina: 'cheeks', hana: 'point', yaya: 'wave' };
+
 /** Skrin 2 + 3: Halaman utama dengan kad modul */
 export function home(root) {
   root.innerHTML = `
@@ -18,7 +21,7 @@ export function home(root) {
       <div class="home-hero">
         <p class="bubble">Assalamualaikum! Jom menyurih bersama Hana, Dina dan Yaya!</p>
         <div class="cast">
-          ${GROUP_ORDER.map((id) => render(id, id === 'hana' ? 'point' : 'idle')).join('')}
+          ${GROUP_ORDER.map((id) => render(id, HOME_POSE[id])).join('')}
           ${render('mimi')}
         </div>
       </div>

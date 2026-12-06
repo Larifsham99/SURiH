@@ -9,8 +9,8 @@ export function splash(root) {
     ${world()}
     <div class="splash-logo">${logo()}</div>
     <div class="splash-cast">
-      ${cast.map((id, i) => `<div class="pop" style="--d:${300 + i * 160}ms">${render(id, 'idle', { anim: null })}</div>`).join('')}
-      <div class="pop" style="--d:820ms">${render('mimi', 'idle', { anim: null })}</div>
+      ${cast.map((id, i) => `<div class="pop" style="--d:${300 + i * 160}ms">${render(id, id === 'hana' ? 'wave' : 'idle', { anim: null })}</div>`).join('')}
+      <div class="pop" style="--d:820ms">${render('mimi', 'wave', { anim: null })}</div>
     </div>
     <div class="loader" role="progressbar" aria-label="Memuatkan"><span></span></div>
   </section>`;
