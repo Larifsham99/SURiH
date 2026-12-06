@@ -6,6 +6,7 @@
  *   #/surih/:m/:i    ruang menyurih
  *   #/tahniah/:m/:i  kejayaan
  *   #/ibubapa        pintu ibu bapa → papan
+ *   #/pelekat        koleksi pelekat
  */
 const routes = [];
 let cleanup = null;

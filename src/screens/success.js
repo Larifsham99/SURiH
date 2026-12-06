@@ -2,6 +2,8 @@ import { button, ICON, star } from '../ui/kit.js';
 import { render, PRAISE, pick, nextCheerer } from '../characters/index.js';
 import { getModule, getItem, nextItem } from '../content/modules.js';
 import { markDone } from '../ui/state.js';
+import { getSticker } from '../content/stickers.js';
+import { stickerHTML } from '../ui/sticker.js';
 import { go, bind } from '../ui/router.js';
 
 // Konfeti ringan: 18 kepingan, CSS transform sahaja
@@ -19,7 +21,7 @@ export function success(root, { m, i }) {
   const mod = getModule(m);
   const item = getItem(mod, i);
   if (!item) return go('/utama', { replace: true });
-  markDone(m, i);
+  const saved = markDone(m, i);
   const next = nextItem(mod, i);
   const who = nextCheerer();
 
@@ -32,7 +34,7 @@ export function success(root, { m, i }) {
       <div class="success-girl">${render(who, 'cheer', { anim: 'cheer' })}</div>
       <div class="success-mimi">${render('mimi', 'cheer', { anim: 'hop-loop' })}</div>
     </div>
-    <div class="earned" aria-label="Dapat satu bintang">${star('earned-star')}<span>+1</span></div>
+    <div class="earned" aria-label="Dapat satu bintang">${star('earned-star')}<span>+1</span><span class="earned-sticker"></span></div>
     <div class="success-actions">
       ${button({ label: 'Ulang', icon: ICON.redo, variant: 'plain', action: 'again' })}
       ${next
@@ -40,6 +42,15 @@ export function success(root, { m, i }) {
         : button({ label: 'Pilih lagi', icon: ICON.home, variant: 'sun', action: 'list' })}
     </div>
   </section>`;
+
+  // Pelekat baharu (jika layak) muncul di sebelah bintang
+  saved.then(({ newStickers }) => {
+    const slot = root.querySelector('.earned-sticker');
+    if (!slot || !newStickers.length) return;
+    slot.innerHTML = newStickers.map((id) => stickerHTML(getSticker(id), { size: 'sm' })).join('')
+      + `<span class="earned-sticker-label">Pelekat baharu!</span>`;
+    slot.setAttribute('aria-label', `Pelekat baharu: ${newStickers.map((id) => getSticker(id).name).join(', ')}`);
+  });
 
   return bind(root, {
     again: () => go(`/surih/${m}/${i}`),

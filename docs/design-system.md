@@ -89,6 +89,16 @@ kepada pose, animasi dan frasa. Tiada markah dan tiada perkataan menghukum (diuj
 - Kejayaan: sorakan, Mimi melompat, konfeti ringan (18 kepingan, jatuh sekali).
 - `prefers-reduced-motion` dihormati (semua animasi dan konfeti dimatikan).
 
+## Ganjaran & rehat (Fasa 6)
+- **Bintang:** 1 bagi setiap aktiviti baharu yang siap. Mengulang aktiviti tidak menambah bintang dan
+  tidak pernah mengurangkannya (tiada penalti).
+- **Pelekat:** bulat, gaya pelekat 2.5D; jenis "pertama" (siap 1 aktiviti modul) dan "juara" (siap semua).
+  Pelekat belum dimiliki ditunjukkan dalam warna pudar dengan nama "?" — tiada ikon kunci atau warna merah.
+  Pelekat baharu muncul di skrin tahniah dengan label "Pelekat baharu!".
+- **Masa rehat:** tirai lembut dengan Hana melambai dan Mimi tidur, satu butang "Baik!". Tidak menghalang
+  ruang ibu bapa; tidak muncul ketika aplikasi tersembunyi.
+- **Ikon aplikasi:** kepala Hana (ekspresi gembira) atas latar kuning; versi *maskable* dengan ruang selamat.
+
 ## Keputusan Fasa 2
 - **Skrin 2 (Utama) dan Skrin 3 (Pilihan Modul) digabung** — kad modul terus di halaman
   utama, supaya kanak-kanak hanya perlu satu sentuhan untuk memulakan modul.

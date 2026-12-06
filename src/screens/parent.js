@@ -1,7 +1,8 @@
 import { button, ICON, numberWords, star } from '../ui/kit.js';
 import { MODULES } from '../content/modules.js';
-import { state, resetProgress } from '../ui/state.js';
+import { state, resetProgress, setSetting, REMINDER_OPTIONS } from '../ui/state.js';
 import { go, bind } from '../ui/router.js';
+import { pwa } from '../pwa/register.js';
 
 function shuffle(a) {
   return a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
@@ -69,7 +70,7 @@ function dashboard(root, refresh) {
         <label class="switch-row"><span>Muzik</span><input type="checkbox" data-set="music" ${s.music ? 'checked' : ''}><i></i></label>
         <label class="select-row"><span>Peringatan masa rehat</span>
           <select data-set="reminderMin">
-            ${[0, 10, 15, 20, 30].map((v) => `<option value="${v}" ${s.reminderMin === v ? 'selected' : ''}>${v ? `Selepas ${v} minit` : 'Tiada'}</option>`).join('')}
+            ${REMINDER_OPTIONS.map((v) => `<option value="${v}" ${s.reminderMin === v ? 'selected' : ''}>${v ? `Selepas ${v} minit` : 'Tiada'}</option>`).join('')}
           </select>
         </label>
       </section>
@@ -79,12 +80,19 @@ function dashboard(root, refresh) {
           <li>Biarkan anak menyurih dengan jari atau stylus, bermula di titik hijau.</li>
           <li>Tiada markah dan tiada masa. Setiap aktiviti yang siap memberi satu bintang.</li>
           <li>Galakkan anak mencuba semula. Pujian lebih berkesan daripada pembetulan.</li>
-          <li>Aplikasi ini tidak mengumpul sebarang maklumat peribadi.</li>
+          <li>Aplikasi ini tidak mengumpul sebarang maklumat peribadi. Kemajuan disimpan pada peranti ini sahaja.</li>
+          <li><strong>Pasang di skrin utama:</strong> Android (Chrome) → menu ⋮ → <em>Tambah ke skrin utama</em>.
+            iPhone/iPad (Safari) → butang Kongsi → <em>Tambah ke Skrin Utama</em>.</li>
         </ul>
+      </section>
+      <section class="panel">
+        <h2>Aplikasi</h2>
+        <p class="panel-stat">${pwa.offlineReady ? '✓ Sedia digunakan tanpa internet' : 'Buka sekali dengan internet untuk mod tanpa internet.'}</p>
+        ${pwa.waiting ? `<p>Versi baharu tersedia.</p>${button({ label: 'Kemas kini sekarang', variant: 'hana', action: 'update' })}` : ''}
       </section>
       <section class="panel panel-danger">
         <h2>Padam kemajuan</h2>
-        <p>Semua bintang dan tanda siap akan dipadam pada peranti ini.</p>
+        <p>Semua bintang, pelekat dan tanda siap akan dipadam pada peranti ini.</p>
         ${button({ label: 'Padam kemajuan', variant: 'yaya', action: 'reset' })}
       </section>
     </div>
@@ -93,15 +101,15 @@ function dashboard(root, refresh) {
   const onChange = (e) => {
     const k = e.target.dataset.set;
     if (!k) return;
-    s[k] = e.target.type === 'checkbox' ? e.target.checked : Number(e.target.value);
+    setSetting(k, e.target.type === 'checkbox' ? e.target.checked : Number(e.target.value));
   };
   root.addEventListener('change', onChange);
   const unbind = bind(root, {
     back: () => go('/utama'),
+    update: () => pwa.applyUpdate(),
     reset: () => {
       if (confirm('Padam semua kemajuan? Tindakan ini tidak boleh dibatalkan.')) {
-        resetProgress();
-        refresh();
+        resetProgress().then(refresh);
       }
     },
   });

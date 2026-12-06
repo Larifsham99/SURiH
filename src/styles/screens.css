@@ -324,3 +324,72 @@
   to   { transform: translateY(110vh) rotate(var(--r)); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+
+/* ---------- Pelekat ---------- */
+.sticker {
+  --s: 104px;
+  position: relative; display: inline-grid; place-items: center; flex: none;
+  width: var(--s); height: var(--s); border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 55%, var(--white)), var(--c) 60%, var(--c-deep));
+  box-shadow: 0 0 0 6px var(--white), 0 7px 0 6px rgb(43 35 80 / 0.14);
+  color: var(--white);
+}
+.sticker-face { width: 58%; height: 58%; display: grid; place-items: center; }
+.sticker-face .glyph-svg { width: 100%; height: 100%; }
+.sticker-face .glyph-text { font-size: calc(var(--s) * 0.36); font-weight: 700; line-height: 1; }
+.sticker-face .glyph-ar { font-size: calc(var(--s) * 0.42); }
+.sticker--champ { box-shadow: 0 0 0 4px var(--sun), 0 0 0 9px var(--white), 0 8px 0 9px rgb(43 35 80 / 0.14); }
+.sticker-crown { position: absolute; top: -22%; left: 50%; width: 42%; translate: -50% 0; filter: drop-shadow(0 2px 0 var(--sun-deep)); }
+.sticker:not(.is-earned) { background: var(--cream, #fff7ea); color: color-mix(in srgb, var(--c) 35%, var(--white)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, var(--white)) inset; }
+.sticker:not(.is-earned) .sticker-crown { filter: grayscale(1); opacity: .35; }
+.sticker--sm { --s: 58px; }
+.sticker-mini { width: 18px; height: 18px; border-radius: 50%; background: var(--hana); box-shadow: 0 0 0 3px var(--white), 0 0 0 4px rgb(43 35 80 / 0.12); margin-left: var(--sp-2); }
+button.star-count { border: 0; color: inherit; font: inherit; font-weight: 650; font-size: var(--fs-lg); cursor: pointer; min-height: var(--tap-min, 56px); }
+button.star-count:active { transform: translateY(2px); }
+
+.earned-sticker { display: flex; align-items: center; gap: var(--sp-3); margin-left: var(--sp-4); }
+.earned-sticker:empty { display: none; }
+.earned-sticker .sticker { animation: sticker-in 600ms var(--ease-pop) both; }
+.earned-sticker-label { font-size: var(--fs-md); }
+@keyframes sticker-in { from { transform: scale(0) rotate(-30deg); } }
+
+.stickers { gap: var(--sp-4); }
+.album { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.5fr); gap: var(--sp-5); align-items: center; }
+.album-host { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); }
+.album-char { height: min(22vh, 170px); }
+.album-grid {
+  list-style: none; margin: 0; padding: var(--sp-5) var(--sp-3);
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: var(--sp-6, 32px) var(--sp-4);
+  overflow-y: auto; max-height: 100%;
+}
+.album-item { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); text-align: center; }
+.album-name { font-weight: 650; font-size: var(--fs-sm); color: var(--ink-soft); }
+.album-item.is-earned .album-name { color: var(--ink); }
+@media (orientation: portrait) {
+  .album { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .album-host { flex-direction: row-reverse; justify-content: center; }
+  .album-char { height: 90px; }
+  .album-grid { grid-template-columns: repeat(3, 1fr); }
+  .sticker { --s: 84px; }
+}
+@media (prefers-reduced-motion: reduce) { .earned-sticker .sticker { animation: none; } }
+
+/* ---------- Peringatan masa rehat ---------- */
+.rest-overlay {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-items: center; padding: var(--sp-5);
+  background: rgb(43 35 80 / 0.45);
+  animation: screen-in 240ms ease both;
+}
+.rest-card {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-5) var(--sp-6) var(--sp-6);
+  background: var(--cream); border-radius: 36px; text-align: center;
+  box-shadow: 0 10px 0 rgb(43 35 80 / 0.18);
+  animation: pop var(--t-pop) var(--ease-pop) both;
+  max-width: 440px;
+}
+.rest-cast { display: flex; align-items: flex-end; height: min(30vh, 200px); }
+.rest-cast .char-wrap { height: calc(100% * var(--h)); }
+.rest-title { margin: 0; font-size: var(--fs-xl); font-weight: 700; color: var(--hana-deep); }
+.rest-text { margin: 0 0 var(--sp-2); font-size: var(--fs-md); color: var(--ink-soft); }

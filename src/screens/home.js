@@ -14,7 +14,7 @@ export function home(root) {
     ${world()}
     <header class="home-top">
       ${logo('sm')}
-      <div class="star-count" aria-label="${state.stars} bintang">${star()}<span>${state.stars}</span></div>
+      <button class="star-count" data-action="stickers" aria-label="${state.stars} bintang, ${state.stickers.size} pelekat. Buka koleksi pelekat">${star()}<span>${state.stars}</span><span class="sticker-mini" aria-hidden="true"></span><span>${state.stickers.size}</span></button>
       ${button({ label: 'Untuk ibu bapa', icon: ICON.gear, variant: 'plain', action: 'parent', round: true })}
     </header>
     <div class="home-body">
@@ -43,5 +43,6 @@ export function home(root) {
   return bind(root, {
     open: (el) => go(`/modul/${el.dataset.id}`),
     parent: () => go('/ibubapa'),
+    stickers: () => go('/pelekat'),
   });
 }

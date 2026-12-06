@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
+import pwa from './tools/pwa-plugin.mjs';
 
-// Fasa 2: konfigurasi asas sahaja.
-// Service Worker / PWA (vite-plugin-pwa) ditambah pada Fasa 6.
+// PWA offline: plugin kecil sendiri menjana dist/sw.js (tanpa kebergantungan tambahan)
 export default defineConfig({
   base: './',
   build: { target: 'es2019', assetsInlineLimit: 0 },
+  plugins: [pwa()],
 });

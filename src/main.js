@@ -12,6 +12,11 @@ import { activities } from './screens/activities.js';
 import { trace } from './screens/trace.js';
 import { success } from './screens/success.js';
 import { parent } from './screens/parent.js';
+import { stickers } from './screens/stickers.js';
+import { loadState } from './ui/state.js';
+import { createKV, requestPersist } from './storage/db.js';
+import { installReminder } from './ui/reminder.js';
+import { registerSW } from './pwa/register.js';
 
 route('/', splash);
 route('/utama', home);
@@ -19,9 +24,15 @@ route('/modul/:id', activities);
 route('/surih/:m/:i', trace);
 route('/tahniah/:m/:i', success);
 route('/ibubapa', parent);
+route('/pelekat', stickers);
 
 // Halang menu tekan-lama & zum gerak isyarat (iOS)
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
-start();
+// Muat kemajuan & tetapan dari peranti dahulu, kemudian mulakan
+loadState(createKV()).finally(() => { installReminder(); start(); });
+// Minta simpanan kekal (iOS/Android mungkin memadam data laman yang jarang dibuka)
+document.addEventListener('pointerdown', () => requestPersist(), { once: true });
+// Offline: Service Worker (versi produksi sahaja)
+registerSW();
