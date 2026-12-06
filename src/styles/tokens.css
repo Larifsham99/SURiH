@@ -1,0 +1,90 @@
+/* =========================================================
+   SURiH — Design Tokens
+   Satu sumber kebenaran untuk warna, tipografi, jarak, bentuk.
+   Semua skrin dan komponen MESTI guna pemboleh ubah ini.
+   ========================================================= */
+:root {
+  /* --- Warna karakter (identiti) --- */
+  --hana: #7b3fe4;        /* ungu */
+  --hana-deep: #5a24b8;
+  --hana-soft: #efe6ff;
+
+  --dina: #14b8c4;        /* turquoise */
+  --dina-deep: #0b8a94;
+  --dina-soft: #dcf7f8;
+
+  --yaya: #e8344e;        /* merah */
+  --yaya-deep: #b81d36;
+  --yaya-soft: #ffe3e7;
+
+  --mimi: #3d7bf0;        /* biru */
+  --mimi-deep: #2457c2;
+  --mimi-soft: #e2ecff;
+
+  /* --- Warna sokongan --- */
+  --sun: #ffc531;         /* kuning — bintang, ganjaran */
+  --sun-deep: #d99a00;
+  --sun-soft: #fff3c9;
+  --orange: #ff8a2b;
+  --orange-deep: #d9620a;
+  --orange-soft: #ffe9d6;
+  --cream: #fff8ec;       /* kertas / ruang menyurih */
+  --sky: #cdebff;
+  --sky-top: #8fd0ff;
+  --grass: #7fd36b;
+  --grass-deep: #4fae45;
+
+  /* --- Teks (bukan hitam tulen) --- */
+  --ink: #2b2350;
+  --ink-soft: #6a6290;
+  --white: #ffffff;
+
+  /* --- Tipografi --- */
+  --font-ui: 'Fredoka Variable', 'Fredoka', system-ui, sans-serif;   /* antara muka */
+  --font-letter: 'Andika', 'Fredoka Variable', sans-serif;          /* huruf rumi gaya KSPK (a & g satu tingkat) */
+  --font-arabic: 'Noto Naskh Arabic', serif;                          /* hijaiyah */
+
+  /* Skala tipografi (nisbah ~1.25, cair ikut saiz skrin) */
+  --fs-sm: clamp(0.95rem, 0.9rem + 0.3vmin, 1.1rem);
+  --fs-md: clamp(1.15rem, 1rem + 0.6vmin, 1.4rem);
+  --fs-lg: clamp(1.45rem, 1.2rem + 1vmin, 1.9rem);
+  --fs-xl: clamp(1.9rem, 1.5rem + 2vmin, 2.8rem);
+  --fs-hero: clamp(2.6rem, 2rem + 4vmin, 4.4rem);
+
+  /* --- Jarak (asas 4px) --- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  /* --- Saiz sentuhan --- */
+  --tap-min: 64px;        /* butang kanak-kanak minimum */
+  --tap-icon: clamp(64px, 9vmin, 84px);
+
+  /* --- Bentuk "pelekat" (sticker) ---
+     Setiap elemen boleh ditekan = pelekat: tepi putih tebal
+     + tapak berwarna gelap di bawah (kedalaman 2.5D). */
+  --sticker-edge: 5px;
+  --depth: 6px;
+  --r-pill: 999px;
+  --r-card: 28px;
+  --r-tile: 22px;
+
+  /* --- Gerakan --- */
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-press: 90ms;
+  --t-pop: 380ms;
+
+  /* --- Kawasan selamat (notch) --- */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-pop: 1ms; }
+}

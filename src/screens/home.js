@@ -1,0 +1,44 @@
+import { world, logo, button, ICON, glyph, star } from '../ui/kit.js';
+import { render, GROUP_ORDER } from '../characters/index.js';
+import { MODULES, MODULE_ICON } from '../content/modules.js';
+import { state } from '../ui/state.js';
+import { go, bind } from '../ui/router.js';
+
+/** Skrin 2 + 3: Halaman utama dengan kad modul */
+export function home(root) {
+  root.innerHTML = `
+  <section class="screen home">
+    ${world()}
+    <header class="home-top">
+      ${logo('sm')}
+      <div class="star-count" aria-label="${state.stars} bintang">${star()}<span>${state.stars}</span></div>
+      ${button({ label: 'Untuk ibu bapa', icon: ICON.gear, variant: 'plain', action: 'parent', round: true })}
+    </header>
+    <div class="home-body">
+      <div class="home-hero">
+        <p class="bubble">Assalamualaikum! Jom menyurih bersama Hana, Dina dan Yaya!</p>
+        <div class="cast">
+          ${GROUP_ORDER.map((id) => render(id, id === 'hana' ? 'point' : 'idle')).join('')}
+          ${render('mimi')}
+        </div>
+      </div>
+      <nav class="module-grid" aria-label="Modul">
+        ${MODULES.map((m) => {
+          const total = m.items.length;
+          const done = state.done[m.id].size;
+          return `
+          <button class="module-card" data-action="open" data-id="${m.id}" style="--c:var(--${m.color});--c-deep:var(--${m.color}-deep)"
+            aria-label="${m.name}, ${done} daripada ${total} siap">
+            <span class="module-art">${glyph(MODULE_ICON[m.id])}</span>
+            <span class="module-name">${m.name}</span>
+            <span class="progress" style="--c:var(--${m.color})"><span style="width:${(done / total) * 100}%"></span></span>
+          </button>`;
+        }).join('')}
+      </nav>
+    </div>
+  </section>`;
+  return bind(root, {
+    open: (el) => go(`/modul/${el.dataset.id}`),
+    parent: () => go('/ibubapa'),
+  });
+}

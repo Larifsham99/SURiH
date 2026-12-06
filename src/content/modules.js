@@ -1,0 +1,105 @@
+/**
+ * Senarai modul & aktiviti.
+ * Fasa 2: hanya senarai dan ikon paparan. Data laluan menyurih
+ * (strok, urutan, arah) ditambah pada Fasa 3–4 dalam fail JSON berasingan.
+ */
+
+// Ikon garisan & bentuk dalam kotak 100×100 (untuk jubin & pemegang tempat)
+export const PATHS = {
+  mendatar: 'M15 50H85',
+  menegak: 'M50 15V85',
+  serong: 'M20 20 80 80',
+  lengkung: 'M15 70Q50 5 85 70',
+  zigzag: 'M10 70 28 30 46 70 64 30 82 70 90 50',
+  gelombang: 'M10 50C22 25 34 25 40 50S58 75 70 50 88 25 92 45',
+  bulatan: 'M50 15A35 35 0 1 1 49.9 15Z',
+  segitiga: 'M50 14 88 82H12Z',
+  segiempat: 'M20 20H80V80H20Z',
+  segiempattepat: 'M10 30H90V72H10Z',
+  bintang: 'M50 10 61 38 91 39 67 57 76 86 50 69 24 86 33 57 9 39 39 38Z',
+  bujur: 'M50 22A38 28 0 1 1 49.9 22Z',
+  wajik: 'M50 10 82 50 50 90 18 50Z',
+  hati: 'M50 86C10 58 12 28 32 22 43 19 50 28 50 34 50 28 57 19 68 22 88 28 90 58 50 86Z',
+};
+
+const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const lower = 'abcdefghijklmnopqrstuvwxyz'.split('');
+
+// 30 huruf hijaiyah (susunan pembelajaran lazim di Malaysia) — disahkan oleh pemilik produk
+export const HIJAIYAH = [
+  ['ا', 'Alif'], ['ب', 'Ba'], ['ت', 'Ta'], ['ث', 'Tha'], ['ج', 'Jim'], ['ح', 'Ha'],
+  ['خ', 'Kha'], ['د', 'Dal'], ['ذ', 'Zal'], ['ر', 'Ra'], ['ز', 'Zai'], ['س', 'Sin'],
+  ['ش', 'Syin'], ['ص', 'Sad'], ['ض', 'Dad'], ['ط', 'Ta'], ['ظ', 'Za'], ['ع', 'Ain'],
+  ['غ', 'Ghain'], ['ف', 'Fa'], ['ق', 'Qaf'], ['ك', 'Kaf'], ['ل', 'Lam'], ['م', 'Mim'],
+  ['ن', 'Nun'], ['و', 'Wau'], ['ه', 'Ha'], ['لا', 'Lam Alif'], ['ء', 'Hamzah'], ['ي', 'Ya'],
+];
+
+/**
+ * kind: 'path' = ikon garisan/bentuk; 'latin' / 'number' / 'arabic' = huruf
+ * host: karakter yang menemani modul ini
+ */
+export const MODULES = [
+  {
+    id: 'garisan', name: 'Garisan', color: 'orange', host: 'hana',
+    items: [
+      ['mendatar', 'Mendatar'], ['menegak', 'Menegak'], ['serong', 'Serong'],
+      ['lengkung', 'Lengkung'], ['zigzag', 'Zigzag'], ['gelombang', 'Gelombang'], ['bulatan', 'Bulatan'],
+    ].map(([id, label]) => ({ id, label, kind: 'path' })),
+  },
+  {
+    id: 'abc', name: 'Huruf ABC', color: 'hana', host: 'hana',
+    groups: [
+      { id: 'besar', label: 'A B C' },
+      { id: 'kecil', label: 'a b c' },
+    ],
+    items: [
+      ...upper.map((c) => ({ id: `U${c}`, label: c, kind: 'latin', group: 'besar' })),
+      ...lower.map((c) => ({ id: `L${c}`, label: c, kind: 'latin', group: 'kecil' })),
+    ],
+  },
+  {
+    id: 'nombor', name: 'Nombor', color: 'yaya', host: 'yaya',
+    items: Array.from({ length: 10 }, (_, n) => ({ id: `N${n}`, label: String(n), kind: 'number', count: n })),
+  },
+  {
+    id: 'hijaiyah', name: 'Hijaiyah', color: 'dina', host: 'dina',
+    items: HIJAIYAH.map(([c, name], i) => ({ id: `H${i + 1}`, label: c, name, kind: 'arabic' })),
+  },
+  {
+    id: 'bentuk', name: 'Bentuk', color: 'mimi', host: 'dina',
+    items: [
+      ['bulatan', 'Bulatan'], ['segitiga', 'Segi tiga'], ['segiempat', 'Segi empat'],
+      ['segiempattepat', 'Segi empat tepat'], ['bintang', 'Bintang'],
+      ['bujur', 'Bujur'], ['wajik', 'Wajik'], ['hati', 'Hati'],
+    ].map(([id, label]) => ({ id, label, kind: 'path' })),
+  },
+  {
+    id: 'cabaran', name: 'Cabaran', color: 'sun', host: 'yaya',
+    // Fasa 4: setiap set dijana daripada aktiviti modul lain yang sudah dibuat
+    items: [1, 2, 3, 4, 5].map((n) => ({ id: `C${n}`, label: String(n), kind: 'set' })),
+  },
+];
+
+export function getModule(id) {
+  return MODULES.find((m) => m.id === id);
+}
+
+export function getItem(mod, itemId) {
+  return mod?.items.find((i) => i.id === itemId);
+}
+
+/** Aktiviti seterusnya dalam modul yang sama (atau null di hujung) */
+export function nextItem(mod, itemId) {
+  const i = mod.items.findIndex((x) => x.id === itemId);
+  return mod.items[i + 1] || null;
+}
+
+/** Ikon besar kad modul */
+export const MODULE_ICON = {
+  garisan: { kind: 'path', d: PATHS.gelombang },
+  abc: { kind: 'latin', text: 'Aa' },
+  nombor: { kind: 'number', text: '123' },
+  hijaiyah: { kind: 'arabic', text: 'ب' },
+  bentuk: { kind: 'path', d: PATHS.bintang },
+  cabaran: { kind: 'path', d: 'M30 20H70V44A20 20 0 0 1 30 44ZM50 64V78M36 84H64M30 26H16Q16 46 32 48M70 26H84Q84 46 68 48' },
+};

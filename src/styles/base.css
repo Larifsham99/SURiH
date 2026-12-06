@@ -1,0 +1,243 @@
+/* =========================================================
+   SURiH — Asas & Komponen
+   Bahasa visual: "pelekat 2.5D" — setiap elemen yang boleh
+   ditekan ialah pelekat bertepi putih dengan tapak berwarna
+   di bawahnya; apabila ditekan, pelekat "turun" ke tapaknya.
+   ========================================================= */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--sky);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: 1.3;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button { font: inherit; color: inherit; }
+img, svg { display: block; }
+
+#app { position: fixed; inset: 0; }
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--sp-4) + var(--safe-t)) calc(var(--sp-4) + var(--safe-r))
+           calc(var(--sp-4) + var(--safe-b)) calc(var(--sp-4) + var(--safe-l));
+  animation: screen-in 260ms ease-out;
+}
+@keyframes screen-in { from { opacity: 0; } }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- Pelekat: butang ---------- */
+.btn {
+  --c: var(--hana);
+  --c-deep: var(--hana-deep);
+  --fg: var(--white);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--sp-6);
+  border: var(--sticker-edge) solid var(--white);
+  border-radius: var(--r-pill);
+  background: var(--c);
+  color: var(--fg);
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 var(--depth) 0 var(--c-deep), 0 calc(var(--depth) + 6px) 14px rgb(43 35 80 / 0.18);
+  transition: transform var(--t-press) ease-out, box-shadow var(--t-press) ease-out;
+  touch-action: manipulation;
+}
+.btn:active,
+.btn.is-pressed {
+  transform: translateY(var(--depth));
+  box-shadow: 0 0 0 var(--c-deep), 0 4px 8px rgb(43 35 80 / 0.15);
+}
+.btn:focus-visible { outline: 4px dashed var(--ink); outline-offset: 6px; }
+.btn svg { width: 1.3em; height: 1.3em; }
+
+.btn--sun   { --c: var(--sun);    --c-deep: var(--sun-deep);    --fg: var(--ink); }
+.btn--yaya  { --c: var(--yaya);   --c-deep: var(--yaya-deep); }
+.btn--dina  { --c: var(--dina);   --c-deep: var(--dina-deep); }
+.btn--mimi  { --c: var(--mimi);   --c-deep: var(--mimi-deep); }
+.btn--orange{ --c: var(--orange); --c-deep: var(--orange-deep); }
+.btn--plain { --c: var(--white);  --c-deep: #d9d2ee; --fg: var(--ink); border-color: var(--white); }
+
+/* Butang ikon bulat */
+.icon-btn {
+  padding: 0;
+  width: var(--tap-icon);
+  height: var(--tap-icon);
+  min-height: 0;
+  border-radius: 50%;
+  flex: none;
+}
+.icon-btn svg { width: 50%; height: 50%; }
+
+/* ---------- Belon ucapan ---------- */
+.bubble {
+  position: relative;
+  background: var(--white);
+  color: var(--ink);
+  border-radius: 24px;
+  padding: var(--sp-3) var(--sp-5);
+  font-size: var(--fs-md);
+  font-weight: 550;
+  box-shadow: 0 5px 0 rgb(43 35 80 / 0.12);
+  max-width: 34ch;
+  text-wrap: balance;
+}
+.bubble::after {
+  content: '';
+  position: absolute;
+  left: var(--tail-x, 50%);
+  bottom: -14px;
+  width: 26px; height: 18px;
+  background: var(--white);
+  clip-path: polygon(0 0, 100% 0, 30% 100%);
+  transform: translateX(-50%);
+}
+.bubble--left::after {
+  left: -14px; bottom: auto; top: 50%;
+  width: 18px; height: 24px;
+  clip-path: polygon(100% 0, 100% 100%, 0 70%);
+  transform: translateY(-50%);
+}
+
+/* ---------- Logo ---------- */
+.logo {
+  display: inline-flex;
+  align-items: flex-end;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: var(--fs-hero);
+  line-height: 1;
+  color: var(--sun);
+  -webkit-text-stroke: 0.16em var(--hana-deep);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0.07em 0 var(--hana-deep)) drop-shadow(0 0 0 var(--white));
+  letter-spacing: 0.02em;
+}
+.logo .logo-i { position: relative; }
+.logo .logo-star {
+  position: absolute;
+  left: 50%;
+  top: -0.04em;
+  width: 0.5em;
+  transform: translateX(-50%) rotate(-10deg);
+  filter: none;
+}
+.logo--sm { font-size: var(--fs-xl); }
+
+/* ---------- Dunia 2.5D (latar) ---------- */
+.world {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky) 55%, #e9f7ff 100%);
+}
+.world svg {
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%;
+  height: 46%;
+}
+.world .cloud {
+  position: absolute;
+  background: var(--white);
+  border-radius: 999px;
+  opacity: 0.85;
+}
+.world .cloud::before,
+.world .cloud::after {
+  content: '';
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+.world .cloud::before { width: 55%; height: 160%; left: 14%; bottom: 20%; }
+.world .cloud::after  { width: 38%; height: 120%; right: 12%; bottom: 25%; }
+
+/* ---------- Karakter ---------- */
+.char { display: block; height: 100%; width: auto; overflow: visible; }
+.char-bob { animation: bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.char-bob:nth-child(2) { animation-delay: -0.8s; }
+.char-bob:nth-child(3) { animation-delay: -1.6s; }
+.char-bob:nth-child(4) { animation-delay: -2.4s; }
+@keyframes bob {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50%      { transform: translateY(-3%) scale(0.99, 1.01); }
+}
+.char-cheer { animation: cheer 900ms var(--ease-pop) infinite alternate; transform-origin: 50% 100%; }
+@keyframes cheer {
+  0%   { transform: translateY(0) scale(1.03, 0.97); }
+  100% { transform: translateY(-8%) scale(0.98, 1.02); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .char-bob, .char-cheer { animation: none; }
+}
+
+/* ---------- Bar kemajuan ---------- */
+.progress {
+  --c: var(--hana);
+  position: relative;
+  height: 14px;
+  border-radius: var(--r-pill);
+  background: rgb(43 35 80 / 0.12);
+  overflow: hidden;
+}
+.progress > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--c);
+}
+
+/* ---------- Lencana bintang ---------- */
+.star-badge {
+  width: 34px; height: 34px;
+  filter: drop-shadow(0 2px 0 var(--sun-deep));
+}
+
+/* ---------- Bar atas ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  flex: none;
+}
+.topbar .grow { flex: 1; min-width: 0; }
+.title-sticker {
+  display: inline-block;
+  padding: var(--sp-2) var(--sp-5);
+  border: var(--sticker-edge) solid var(--white);
+  border-radius: var(--r-pill);
+  background: var(--c, var(--hana));
+  color: var(--white);
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  box-shadow: 0 5px 0 rgb(43 35 80 / 0.15);
+}
