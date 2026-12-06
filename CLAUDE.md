@@ -1,0 +1,38 @@
+# SURiH — Peta Projek (baca ini dahulu)
+
+PWA menyurih kanak-kanak 4–6 tahun, Bahasa Melayu, vanilla JS + Vite, offline-first, tiada backend.
+Live: https://larifsham99.github.io/SURiH/ (auto-deploy setiap push ke `claude/jolly-galileo-2nosj4`).
+
+## Peraturan kerja (daripada pemilik)
+- **Jimat token:** guna peta ini untuk cari fail. Jangan baca seluruh fail — `grep -n` dahulu, kemudian baca baris berkaitan sahaja.
+- Ubah **hanya** yang diminta. Jangan semak/bongkar fail lain.
+- Tiada ujian besar / tangkapan skrin melainkan diminta. Cukup `npm test` jika logik berubah.
+- Jangan commit/push/deploy tanpa arahan khusus (push = deploy).
+- Jangan tambah ciri yang tidak diminta tanpa persetujuan.
+- Kemas kini peta ini jika menambah/membuang fail.
+
+## Peta fail
+| Hendak ubah… | Fail |
+|---|---|
+| Laluan skrin, permulaan aplikasi | `src/main.js` (route → screens) |
+| Skrin: splash / utama / senarai aktiviti / menyurih / tahniah / pelekat / ibu bapa | `src/screens/{splash,home,activities,trace,success,stickers,parent}.js` |
+| Senarai modul & aktiviti (nama, warna, item) | `src/content/modules.js` |
+| Bentuk strok huruf/nombor/bentuk | `src/content/glyphs/*.json` (jana: `npm run glyphs` ← `tools/build-glyphs.mjs`); hijaiyah disunting dengan `tools/stroke-editor.html` |
+| Set Cabaran | `src/content/challenge.js` |
+| Pelekat & syarat | `src/content/stickers.js`, paparan `src/ui/sticker.js` |
+| Enjin menyurih | `src/tracing/`: `tracer.js` (komponen), `session.js` (aliran strok), `evaluator.js` (penilaian), `input.js` (sentuhan/stylus), `renderer.js` (kanvas), `geometry.js`, `tracer.css` — dok: `docs/tracing-engine.md` |
+| Karakter (lukisan SVG, pose, ekspresi) | `src/characters/art.js`; reaksi/teks galakan `reactions.js`; senarai `meta.js`; API `index.js`; animasi `characters.css`; imej ganti `assets.js` + `src/assets/characters/` |
+| Audio | `src/audio/player.js` (satu saluran), `index.js` (kesan fail); rakaman `src/assets/audio/abc/a.mp3…` |
+| Kemajuan, bintang, tetapan | `src/ui/state.js`; simpanan `src/storage/db.js` (IndexedDB/localStorage) |
+| Peringatan rehat | `src/ui/reminder.js` |
+| Router, komponen HTML (butang, ikon) | `src/ui/router.js`, `src/ui/kit.js` |
+| Warna, fon, jarak | `src/styles/tokens.css`; komponen asas `base.css`; susun atur skrin `screens.css` |
+| Offline / PWA | `src/pwa/sw.js` (templat), `src/pwa/register.js`, `tools/pwa-plugin.mjs` (jana sw.js semasa bina), `public/manifest.webmanifest`, `public/icons/` (jana: `tools/make-icons.cjs`) |
+| Deploy | `.github/workflows/deploy.yml` |
+| Ujian | unit `tests/unit/*.test.js` (`npm test`); e2e `tests/e2e/*.e2e.cjs` (Playwright, lihat README) |
+| Peraturan reka bentuk | `docs/design-system.md` |
+
+## Fakta penting
+- Karakter: Hana (ungu, tengah), Dina (turquoise, kiri), Yaya (merah, kanan), Mimi (kucing biru). Aurat ketat: hijab tutup rambut/leher/dada, handsock tutup jari penuh.
+- Maklum balas tidak menghukum: tiada markah rendah / bunyi gagal.
+- Status: Fasa 1–6 siap. Fasa 7 (ujian peranti & prestasi) dihentikan atas permintaan pemilik — tunggu arahan.
