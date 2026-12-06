@@ -4,12 +4,14 @@ const VERSION = __VERSION__;
 const PRECACHE = __PRECACHE__;
 const CACHE = `surih-${VERSION}`;
 
-// Pasang: simpan semua fail aplikasi supaya berfungsi tanpa internet
+// Pasang: simpan semua fail aplikasi supaya berfungsi tanpa internet, kemudian
+// terus aktif — versi baharu dipakai pada kali seterusnya aplikasi dibuka/dimuat
+// semula (halaman yang sedang dibuka tidak dimuat semula secara paksa).
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
 
-// Versi baharu menunggu sehingga ibu bapa menekan "Kemas kini" atau aplikasi ditutup
+// Butang "Kemas kini" di ruang ibu bapa (jika versi baharu masih menunggu)
 self.addEventListener('message', (e) => {
   if (e.data === 'SKIP_WAITING') self.skipWaiting();
 });

@@ -15,7 +15,8 @@ export function registerSW() {
   if (!pwa.supported || !import.meta.env.PROD) return;
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!reloading && pwa.waiting) { reloading = true; location.reload(); }
+    // Jangan muat semula ketika anak sedang menyurih
+    if (!reloading && pwa.waiting && !location.hash.startsWith('#/surih')) { reloading = true; location.reload(); }
   });
   window.addEventListener('load', async () => {
     try {
