@@ -20,6 +20,7 @@ export function home(root) {
     <div class="home-body">
       <div class="home-hero">
         <p class="bubble">Assalamualaikum! Jom menyurih bersama Hana, Dina dan Yaya!</p>
+        ${button({ label: 'Misi', icon: ICON.play, variant: 'sun', action: 'missions' })}
         <div class="cast">
           ${GROUP_ORDER.map((id) => render(id, HOME_POSE[id])).join('')}
           ${render('mimi')}
@@ -44,5 +45,6 @@ export function home(root) {
     open: (el) => go(`/modul/${el.dataset.id}`),
     parent: () => go('/ibubapa'),
     stickers: () => go('/pelekat'),
+    missions: () => go('/misi'),
   });
 }

@@ -8,6 +8,7 @@
 import { MODULES } from '../content/modules.js';
 import { memoryKV } from '../storage/db.js';
 import { newStickers } from '../content/stickers.js';
+import { MISSIONS } from '../content/missions.js';
 
 const VERSION = 1;
 export const REMINDER_OPTIONS = [0, 10, 15, 20, 30];
@@ -19,6 +20,7 @@ export const state = {
   done: emptyDone(),          // { [moduleId]: Set(itemId) }
   stars: 0,
   stickers: new Set(),        // id pelekat yang diperoleh
+  missions: {},               // { [misiId]: bilangan langkah siap } (medan tambahan, versi kekal 1)
   settings: { ...DEFAULT_SETTINGS },
   parentUnlocked: false,      // sesi sahaja, tidak disimpan
 };
@@ -36,6 +38,7 @@ export function serializeProgress(s) {
     done: Object.fromEntries(Object.entries(s.done).map(([k, set]) => [k, [...set]])),
     stars: s.stars,
     stickers: [...s.stickers],
+    missions: { ...s.missions },
   };
 }
 
@@ -43,6 +46,7 @@ export function applyProgress(s, blob) {
   s.done = emptyDone();
   s.stars = 0;
   s.stickers = new Set();
+  s.missions = {};
   if (!blob || typeof blob !== 'object' || blob.v !== VERSION) return;
   if (blob.done && typeof blob.done === 'object') {
     for (const m of MODULES) {
@@ -54,6 +58,12 @@ export function applyProgress(s, blob) {
   const n = Number(blob.stars);
   s.stars = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
   if (Array.isArray(blob.stickers)) for (const id of blob.stickers) if (typeof id === 'string') s.stickers.add(id);
+  if (blob.missions && typeof blob.missions === 'object') {
+    for (const ms of MISSIONS) {
+      const k = Number(blob.missions[ms.id]);
+      if (Number.isInteger(k) && k > 0) s.missions[ms.id] = Math.min(k, ms.steps.length);
+    }
+  }
 }
 
 export function applySettings(s, blob) {
@@ -90,6 +100,24 @@ export async function markDone(moduleId, itemId) {
   for (const id of fresh) state.stickers.add(id);
   await saveProgress();
   return { stars: state.stars, newStickers: fresh };
+}
+
+/** Misi: langkah ke-`step` siap (hanya jika ia langkah semasa). Pulang bilangan langkah siap. */
+export async function advanceMission(id, step) {
+  const ms = MISSIONS.find((x) => x.id === id);
+  if (!ms) return 0;
+  const cur = state.missions[id] || 0;
+  if (step === cur && cur < ms.steps.length) {
+    state.missions[id] = cur + 1;
+    await saveProgress();
+  }
+  return state.missions[id] || 0;
+}
+
+/** Main semula misi yang sudah tamat */
+export async function restartMission(id) {
+  delete state.missions[id];
+  await saveProgress();
 }
 
 export async function resetProgress({ persist = true } = {}) {

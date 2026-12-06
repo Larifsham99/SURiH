@@ -46,7 +46,9 @@ function apples(n) {
 }
 
 /** Skrin 5: Ruang menyurih */
-export function trace(root, { m, i }) {
+export function trace(root, { m, i, id }) {
+  // Dalam misi: laluan bermula /misi/:id (kembali & tahniah ikut misi)
+  const base = id ? `/misi/${id}` : '';
   const mod = getModule(m);
   const item = getItem(mod, i);
   if (!item) return go('/utama', { replace: true });
@@ -160,7 +162,7 @@ export function trace(root, { m, i }) {
             later(nextStep, 900);
           } else {
             show('complete');
-            later(() => go(`/tahniah/${m}/${i}`), 900);
+            later(() => go(`${base}/tahniah/${m}/${i}`), 900);
           }
         }
       },
@@ -178,10 +180,10 @@ export function trace(root, { m, i }) {
   window.addEventListener('pointercancel', busyOff);
 
   const unbind = bind(root, {
-    back: () => go(`/modul/${m}`),
+    back: () => go(id ? base : `/modul/${m}`),
     redo: () => { tracer?.reset(); show('start'); },
     sound: () => audio.play(soundKey),
-    demoDone: () => go(`/tahniah/${m}/${i}`),
+    demoDone: () => go(`${base}/tahniah/${m}/${i}`),
   });
   return () => {
     unbind();

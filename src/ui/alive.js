@@ -29,6 +29,27 @@ const ART = {
       <ellipse cx="88" cy="140" rx="9" ry="5" fill="#fff"/><ellipse cx="112" cy="140" rx="9" ry="5" fill="#fff"/>
     </g></g>`,
 
+  // Bunga tumbuh dari tanah dan mekar (ganjaran misi)
+  bunga: () => `${ground}
+    ${[[62, 0, '#ff7aa8'], [100, 1, '#7b3fe4'], [138, 2, '#e8344e']].map(([x, k, c]) => `
+    <g class="al-grow" style="--k:${k};transform-origin:${x}px 142px">
+      <path d="M${x} 142V96" stroke="#2f9a52" stroke-width="4" stroke-linecap="round"/>
+      <path d="M${x} 124q-14-4-16-14 12 0 16 10z" fill="#4cc36b"/>
+      ${[0, 72, 144, 216, 288].map((a) => `<circle cx="${x}" cy="${86}" r="9" fill="${c}" transform="rotate(${a} ${x} 96)"/>`).join('')}
+      <circle cx="${x}" cy="96" r="7" fill="${SUN}"/>
+    </g>`).join('')}`,
+
+  // Rumah muncul (ganjaran misi Hana): tiang, bumbung segi tiga, tingkap segi empat
+  rumah: () => `${ground}
+    <g class="al-rise">
+      <rect x="62" y="84" width="76" height="58" rx="4" fill="#fff" stroke="#7b3fe4" stroke-width="3"/>
+      <path d="M52 88 100 46 148 88z" fill="#e8344e" stroke="#b81d36" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="72" y="96" width="22" height="22" rx="3" fill="#bfe6ff" stroke="#7b3fe4" stroke-width="2.5"/>
+      <path d="M83 96v22M72 107h22" stroke="#7b3fe4" stroke-width="2"/>
+      <rect x="106" y="104" width="22" height="38" rx="10" fill="#ffc531" stroke="#d99a00" stroke-width="2.5"/>
+      <circle cx="122" cy="124" r="2" fill="#2b2350"/>
+    </g>`,
+
   // Rama-rama terbang berpusing, kepak mengibas
   ramarama: () => `
     <g class="al-fly"><g transform="translate(100 78)">

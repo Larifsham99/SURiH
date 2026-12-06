@@ -55,6 +55,10 @@
 @keyframes al-up { from { transform: translateY(120px); opacity: 0; } }
 @keyframes al-sway { 25% { transform: rotate(5deg); } 75% { transform: rotate(-5deg); } }
 
+/* Bunga (ganjaran misi) */
+.al-grow { animation: al-grow 0.7s cubic-bezier(.3,1.4,.6,1) calc(0.3s + var(--k) * 0.35s) both; }
+@keyframes al-grow { from { transform: scale(0, 0); opacity: 0; } }
+
 /* Matahari */
 .al-pop { animation: al-pop 0.6s var(--ease-pop) 0.2s both; }
 .al-rays { animation: al-rays 2.6s ease-out 0.3s both; }

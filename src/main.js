@@ -13,6 +13,7 @@ import { trace } from './screens/trace.js';
 import { success } from './screens/success.js';
 import { parent } from './screens/parent.js';
 import { stickers } from './screens/stickers.js';
+import { missions, mission } from './screens/mission.js';
 import { loadState } from './ui/state.js';
 import { createKV, requestPersist } from './storage/db.js';
 import { installReminder } from './ui/reminder.js';
@@ -25,6 +26,10 @@ route('/surih/:m/:i', trace);
 route('/tahniah/:m/:i', success);
 route('/ibubapa', parent);
 route('/pelekat', stickers);
+route('/misi', missions);
+route('/misi/:id', mission);
+route('/misi/:id/surih/:m/:i', trace);
+route('/misi/:id/tahniah/:m/:i', success);
 
 // Halang menu tekan-lama & zum gerak isyarat (iOS)
 document.addEventListener('contextmenu', (e) => e.preventDefault());

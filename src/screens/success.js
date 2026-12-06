@@ -1,7 +1,8 @@
 import { button, ICON, star } from '../ui/kit.js';
 import { render, PRAISE, pick, nextCheerer } from '../characters/index.js';
 import { getModule, getItem, nextItem } from '../content/modules.js';
-import { markDone } from '../ui/state.js';
+import { markDone, advanceMission, state } from '../ui/state.js';
+import { getMission } from '../content/missions.js';
 import { getSticker } from '../content/stickers.js';
 import { stickerHTML } from '../ui/sticker.js';
 import { go, bind } from '../ui/router.js';
@@ -19,12 +20,20 @@ function confetti() {
 }
 
 /** Skrin 6: Kejayaan */
-export function success(root, { m, i }) {
+export function success(root, { m, i, id }) {
   const mod = getModule(m);
   const item = getItem(mod, i);
   if (!item) return go('/utama', { replace: true });
   const saved = markDone(m, i);
   const next = nextItem(mod, i);
+  // Fasa C: dalam misi — tandakan langkah semasa & butang kembali ke misi
+  const mission = id ? getMission(id) : null;
+  if (mission) {
+    const cur = state.missions[id] || 0;
+    const st = mission.steps[cur];
+    if (st && st.m === m && st.i === i) advanceMission(id, cur);
+  }
+  const base = mission ? `/misi/${id}` : '';
   const who = nextCheerer();
   // Fasa B: Surih & Hidupkan — objek hidup menggantikan barisan karakter jika ada
   const alive = aliveHTML(getAlive(m, i), item);
@@ -41,7 +50,9 @@ export function success(root, { m, i }) {
     <div class="earned" aria-label="Dapat satu bintang">${star('earned-star')}<span>+1</span><span class="earned-sticker"></span></div>
     <div class="success-actions">
       ${button({ label: 'Ulang', icon: ICON.redo, variant: 'plain', action: 'again' })}
-      ${next
+      ${mission
+        ? button({ label: 'Teruskan misi', icon: ICON.next, variant: 'sun', action: 'mission' })
+        : next
         ? button({ label: 'Seterusnya', icon: ICON.next, variant: 'sun', action: 'next' })
         : button({ label: 'Pilih lagi', icon: ICON.home, variant: 'sun', action: 'list' })}
     </div>
@@ -57,7 +68,8 @@ export function success(root, { m, i }) {
   });
 
   return bind(root, {
-    again: () => go(`/surih/${m}/${i}`),
+    again: () => go(`${base}/surih/${m}/${i}`),
+    mission: () => go(base),
     next: () => go(`/surih/${m}/${next.id}`),
     list: () => go(`/modul/${m}`),
     skipAlive: (el) => el.classList.add('is-skip'),
