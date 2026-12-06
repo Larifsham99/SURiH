@@ -21,6 +21,7 @@ Live: https://larifsham99.github.io/SURiH/ (auto-deploy setiap push ke `claude/j
 | Set Cabaran | `src/content/challenge.js` |
 | Pelekat & syarat | `src/content/stickers.js`, paparan `src/ui/sticker.js` |
 | Enjin menyurih | `src/tracing/`: `tracer.js` (komponen), `session.js` (aliran strok), `evaluator.js` (penilaian), `input.js` (sentuhan/stylus), `renderer.js` (kanvas), `geometry.js`, `tracer.css` — dok: `docs/tracing-engine.md` |
+| Surih & Hidupkan (objek hidup selepas menyurih) | data `src/content/alive.js`; lukisan + animasi `src/ui/alive.js`, `alive.css`; dipapar dalam `success.js` |
 | Karakter (lukisan SVG, pose, ekspresi) | `src/characters/art.js`; reaksi/teks galakan `reactions.js`; senarai `meta.js`; API `index.js`; animasi `characters.css`; imej ganti `assets.js` + `src/assets/characters/` |
 | Audio | `src/audio/player.js` (satu saluran), `index.js` (kesan fail); rakaman `src/assets/audio/abc/a.mp3…` |
 | Kemajuan, bintang, tetapan | `src/ui/state.js`; simpanan `src/storage/db.js` (IndexedDB/localStorage) |

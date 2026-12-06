@@ -5,6 +5,8 @@ import { markDone } from '../ui/state.js';
 import { getSticker } from '../content/stickers.js';
 import { stickerHTML } from '../ui/sticker.js';
 import { go, bind } from '../ui/router.js';
+import { getAlive } from '../content/alive.js';
+import { aliveHTML } from '../ui/alive.js';
 
 // Konfeti ringan: 18 kepingan, CSS transform sahaja
 const CONF_COLORS = ['var(--sun)', 'var(--white)', 'var(--hana-soft)', 'var(--dina-soft)', 'var(--yaya-soft)'];
@@ -24,16 +26,18 @@ export function success(root, { m, i }) {
   const saved = markDone(m, i);
   const next = nextItem(mod, i);
   const who = nextCheerer();
+  // Fasa B: Surih & Hidupkan — objek hidup menggantikan barisan karakter jika ada
+  const alive = aliveHTML(getAlive(m, i), item);
 
   root.innerHTML = `
   <section class="screen success" style="--c:var(--${mod.color});--c-deep:var(--${mod.color}-deep)">
     <div class="burst" aria-hidden="true"></div>
     <div class="confetti" aria-hidden="true">${confetti()}</div>
     <h1 class="praise">${pick(PRAISE)}</h1>
-    <div class="success-cast">
+    ${alive || `<div class="success-cast">
       <div class="success-girl">${render(who, 'cheer', { anim: 'cheer' })}</div>
       <div class="success-mimi">${render('mimi', 'cheer', { anim: 'hop-loop' })}</div>
-    </div>
+    </div>`}
     <div class="earned" aria-label="Dapat satu bintang">${star('earned-star')}<span>+1</span><span class="earned-sticker"></span></div>
     <div class="success-actions">
       ${button({ label: 'Ulang', icon: ICON.redo, variant: 'plain', action: 'again' })}
@@ -56,5 +60,6 @@ export function success(root, { m, i }) {
     again: () => go(`/surih/${m}/${i}`),
     next: () => go(`/surih/${m}/${next.id}`),
     list: () => go(`/modul/${m}`),
+    skipAlive: (el) => el.classList.add('is-skip'),
   });
 }
