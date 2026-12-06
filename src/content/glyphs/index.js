@@ -10,13 +10,26 @@ import abc from './abc.json';
 import nombor from './nombor.json';
 import hijaiyah from './hijaiyah.json';
 import bentuk from './bentuk.json';
+import { fitGlyph } from '../../tracing/session.js';
 
 const BY_MODULE = { garisan, abc, nombor, hijaiyah, bentuk };
 
+// Hijaiyah dikarang pada saiz fon (rujukan Naskh); dibesarkan & dipusatkan
+// untuk disurih. Rumi kekal pada garis panduan KSPK.
+const FIT = { hijaiyah: { size: 80, maxScale: 1.8 } };
+const cache = new Map();
+
+/** Glif untuk paparan aplikasi (hijaiyah sudah dimuatkan). */
 export function getGlyph(moduleId, itemId) {
-  return BY_MODULE[moduleId]?.[itemId] || null;
+  const raw = BY_MODULE[moduleId]?.[itemId];
+  if (!raw) return null;
+  if (!FIT[moduleId]) return raw;
+  const key = `${moduleId}/${itemId}`;
+  if (!cache.has(key)) cache.set(key, fitGlyph(raw, FIT[moduleId]));
+  return cache.get(key);
 }
 
+/** Data mentah (untuk alat & ujian). */
 export function allGlyphs() {
   return Object.entries(BY_MODULE).flatMap(([m, set]) =>
     Object.entries(set).map(([id, g]) => ({ module: m, id, ...g })));

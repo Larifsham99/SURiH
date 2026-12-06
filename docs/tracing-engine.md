@@ -21,8 +21,8 @@ Fail: `src/content/glyphs/<modul>.json`, kunci = id aktiviti (sama seperti `src/
   "dir": "rtl",
   "note": "catatan untuk penyemak",
   "strokes": [
-    { "d": "M77 32C79 42 81 50 78 56C74 62 64 64 50 64C36 64 22 63 21 52C20 47 21 43 22 40" },
-    { "dot": [48, 83] }
+    { "d": "M69 31L71 45C66 51 58 55 48 55C38 55 30 53 29 46L29 37" },
+    { "dot": [48, 71] }
   ]
 }
 ```
@@ -33,6 +33,22 @@ Fail: `src/content/glyphs/<modul>.json`, kunci = id aktiviti (sama seperti `src/
 - **Urutan dalam `strokes` = urutan strok.**
 - `dot` = titik huruf (contoh titik ب). Kanak-kanak hanya perlu menyentuhnya.
 - `npm test` menyemak semua data glif secara automatik (sah, dalam kotak, tiada laluan relatif).
+
+### Sumber data (Fasa 4)
+
+| Modul | Fail | Cara diubah |
+|---|---|---|
+| Garisan, ABC (A–Z, a–z), Nombor, Bentuk | `garisan/abc/nombor/bentuk.json` | **Dijana**: ubah `tools/build-glyphs.mjs`, kemudian `npm run glyphs` |
+| Hijaiyah (30 huruf) | `hijaiyah.json` | Disunting terus (penyunting strok → "Salin JSON") |
+
+- Rumi & nombor mengikut garis panduan gaya KSPK: huruf besar & nombor 14 → 86;
+  huruf kecil menaik 10, ketinggian-x 38, garis dasar 72, menurun 94.
+- Hijaiyah dikarang di atas fon Noto Naskh Arabic (saiz 72, garis dasar y = 60),
+  kemudian **dimuatkan automatik** semasa dipaparkan (`fitGlyph`: dimensi terbesar
+  = 80 unit, dipusatkan, pembesaran maksimum 1.8×) supaya huruf kecil seperti ء
+  tetap besar untuk disurih. Alat dalaman memaparkan data mentah.
+- **Semua 30 huruf hijaiyah perlu disahkan oleh pemilik produk** (bentuk, urutan, arah).
+  Hamzah (ء) dan Ya (ي) ialah anggaran awal.
 
 ## Penilaian (tidak menghukum)
 
@@ -65,10 +81,13 @@ Fail: `src/content/glyphs/<modul>.json`, kunci = id aktiviti (sama seperti `src/
 senarai glif, huruf rujukan fon di belakang, grid 10 unit, koordinat di bawah kursor,
 uji surih dengan enjin sebenar, butang "Salin JSON". Alat ini tidak dimasukkan ke versi produksi.
 
+Lembaran semakan: `/tools/glyph-sheet.html?m=hijaiyah&grid` (modul: garisan, abc, nombor,
+hijaiyah, bentuk). Setiap kad: huruf rujukan fon, strok bernombor, titik mula, anak panah arah.
+
 ## Ujian
 
 ```bash
-npm test                          # 41 ujian unit (geometri, penilai, sesi, data glif)
+npm test                          # ujian unit (geometri, penilai, sesi, fitGlyph, data glif, audio, cabaran)
 npm run dev                       # kemudian, di terminal lain:
-node tests/e2e/trace.e2e.cjs      # 15 semakan dalam Chromium (jari, stylus, tapak tangan, telefon)
+node tests/e2e/trace.e2e.cjs      # 17 semakan dalam Chromium (jari, stylus, tapak tangan, telefon, ب, Cabaran)
 ```

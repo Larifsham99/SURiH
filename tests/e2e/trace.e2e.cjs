@@ -156,15 +156,38 @@ const shot = (page, n) => SHOTS && page.screenshot({ path: path.join(SHOTS, `${n
   await penTrace(page, toPx, [...circle].reverse());
   check('Bulatan: arah jam (terbalik) tidak dikira', (await hash(page)).includes('/surih/'));
 
-  // ---------- Hijaiyah ب: badan + titik ----------
+  // ---------- Hijaiyah ب: badan + titik (koordinat selepas dimuatkan) ----------
+  const { fitGlyph, strokePoints } = await import(path.join(__dirname, '../../src/tracing/session.js'));
+  const ba = fitGlyph(glyphs('hijaiyah.json').H2, { size: 80, maxScale: 1.8 });
+  const baBody = strokePoints(ba.strokes[0]);
+  const baDot = ba.strokes[1].dot;
   toPx = await setup(page, '/surih/hijaiyah/H2');
-  await touchTrace(cdp, toPx, [[48, 83], [50, 83]]);
+  await touchTrace(cdp, toPx, [baDot, [baDot[0] + 2, baDot[1]]]);
   check('ب: titik dahulu ditolak', (await hash(page)).includes('/surih/'));
-  await touchTrace(cdp, toPx, [[77, 32], [79, 42], [80, 50], [78, 56], [70, 62], [50, 64], [30, 63], [22, 57], [21, 50], [22, 40]]);
+  await touchTrace(cdp, toPx, baBody);
   await shot(page, 'e2e-ba-body');
-  await touchTrace(cdp, toPx, [[48, 83], [48.5, 83.5]]);
+  await touchTrace(cdp, toPx, [baDot, [baDot[0] + 0.5, baDot[1] + 0.5]]);
   await page.waitForTimeout(1200);
   check('ب: badan kemudian titik → tahniah', (await hash(page)).startsWith('#/tahniah/hijaiyah/H2'), await hash(page));
+
+  // ---------- Cabaran: 5 surihan berturut-turut ----------
+  toPx = await setup(page, '/surih/cabaran/C1');
+  const files = { garisan: 'garisan.json', abc: 'abc.json', nombor: 'nombor.json', hijaiyah: 'hijaiyah.json', bentuk: 'bentuk.json' };
+  const seen = [];
+  for (let k = 0; k < 5; k++) {
+    const ref = await page.$eval('#slate', (el) => el.dataset.glyph);
+    seen.push(ref);
+    const [gm, gid] = ref.split('/');
+    let g = glyphs(files[gm])[gid];
+    if (gm === 'hijaiyah') g = fitGlyph(g, { size: 80, maxScale: 1.8 });
+    for (const s of g.strokes) {
+      await touchTrace(cdp, toPx, s.dot ? [s.dot, [s.dot[0] + 0.5, s.dot[1] + 0.5]] : strokePoints(s));
+    }
+    if (k === 1) await shot(page, 'e2e-cabaran');
+    await page.waitForTimeout(1200);
+  }
+  check('Cabaran: 5 glif berbeza', new Set(seen).size === 5, seen.join(' '));
+  check('Cabaran: siap kelima-lima → tahniah', (await hash(page)).startsWith('#/tahniah/cabaran/C1'), await hash(page));
 
   // ---------- Ulang semula ----------
   toPx = await setup(page, '/surih/abc/UA');

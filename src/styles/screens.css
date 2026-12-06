@@ -153,7 +153,15 @@
   display: flex; align-items: center; gap: var(--sp-2);
   font-size: var(--fs-md); font-weight: 600; color: var(--ink-soft);
 }
-.trace-instr svg { width: 1.4em; height: 1.4em; color: var(--c); }
+.trace-instr svg { width: 1.4em; height: 1.4em; color: var(--c); flex-shrink: 0; }
+.set-dots { display: inline-flex; gap: 6px; margin-left: var(--sp-2); }
+.set-dots i {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--white); box-shadow: inset 0 0 0 2.5px var(--c);
+  transition: background var(--t-pop) ease, transform var(--t-pop) var(--ease-pop);
+}
+.set-dots i.is-now { transform: scale(1.25); }
+.set-dots i.is-done { background: var(--c); }
 .slate {
   position: relative;
   flex: 1; min-height: 0;
@@ -204,7 +212,8 @@
   .trace-side--end { display: contents; }
   .trace-tools { grid-area: tools; }
   .trace-main { display: contents; }
-  .trace-instr { grid-area: instr; font-size: var(--fs-sm); text-align: center; }
+  .trace-instr { grid-area: instr; font-size: var(--fs-sm); text-align: center; flex-wrap: wrap; justify-content: center; row-gap: 4px; }
+  .set-dots { flex-basis: 100%; justify-content: center; margin-left: 0; }
   .slate { grid-area: main; }
   .count-card { grid-area: count; align-self: center; max-width: 46vw; }
   .coach { grid-area: coach; flex-direction: row-reverse; justify-content: flex-start; margin: 0; }

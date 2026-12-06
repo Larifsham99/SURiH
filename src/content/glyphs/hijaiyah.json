@@ -1,10 +1,239 @@
 {
+  "H1": {
+    "dir": "rtl",
+    "note": "Alif: satu garisan dari atas ke bawah. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M50 13L51 58"}
+    ]
+  },
   "H2": {
     "dir": "rtl",
-    "note": "ب: mula di hujung kanan atas, turun dan ke kiri sepanjang badan, naik di hujung kiri; kemudian satu titik di bawah. Bentuk dipadankan dengan fon Naskh. Perlu pengesahan pemilik produk.",
+    "note": "Ba: badan dari kanan ke kiri, kemudian satu titik di bawah. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
     "strokes": [
-      { "d": "M77 32C79 42 81 50 78 56C74 62 64 64 50 64C36 64 22 63 21 52C20 47 21 43 22 40" },
-      { "dot": [48, 83] }
+      {"d":"M69 31L71 45C66 51 58 55 48 55C38 55 30 53 29 46L29 37"},
+      {"dot":[48,71]}
+    ]
+  },
+  "H3": {
+    "dir": "rtl",
+    "note": "Ta: badan seperti Ba, kemudian dua titik di atas (kanan dahulu). Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M69 31L71 45C66 51 58 55 48 55C38 55 30 53 29 46L29 37"},
+      {"dot":[52,30]},
+      {"dot":[42,31]}
+    ]
+  },
+  "H4": {
+    "dir": "rtl",
+    "note": "Tha: badan seperti Ba, kemudian tiga titik di atas. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M69 31L71 45C66 51 58 55 48 55C38 55 30 53 29 46L29 37"},
+      {"dot":[52,30]},
+      {"dot":[42,31]},
+      {"dot":[47,24]}
+    ]
+  },
+  "H5": {
+    "dir": "rtl",
+    "note": "Jim: kepala dari kiri ke kanan, lengkung besar ke bawah, kemudian titik di dalam. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M34 37C40 31 50 33 58 36C63 38 67 39 70 39C62 42 50 46 42 53C34 60 34 70 42 75C50 79 62 77 71 72"},
+      {"dot":[54,59]}
+    ]
+  },
+  "H6": {
+    "dir": "rtl",
+    "note": "Ha: seperti Jim tanpa titik. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M34 37C40 31 50 33 58 36C63 38 67 39 70 39C62 42 50 46 42 53C34 60 34 70 42 75C50 79 62 77 71 72"}
+    ]
+  },
+  "H7": {
+    "dir": "rtl",
+    "note": "Kha: seperti Ha, kemudian satu titik di atas. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M34 37C40 31 50 33 58 36C63 38 67 39 70 39C62 42 50 46 42 53C34 60 34 70 42 75C50 79 62 77 71 72"},
+      {"dot":[51,20]}
+    ]
+  },
+  "H8": {
+    "dir": "rtl",
+    "note": "Dal: dari atas turun ke kanan, kemudian ke kiri. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M55 29C56 35 60 41 62 46C63 51 61 54 56 56C51 58 44 58 40 56C38 54 38 52 39 49"}
+    ]
+  },
+  "H9": {
+    "dir": "rtl",
+    "note": "Zal: seperti Dal, kemudian satu titik di atas. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M55 29C56 35 60 41 62 46C63 51 61 54 56 56C51 58 44 58 40 56C38 54 38 52 39 49"},
+      {"dot":[50,18]}
+    ]
+  },
+  "H10": {
+    "dir": "rtl",
+    "note": "Ra: lengkung dari atas turun ke kiri bawah. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M53 36C56 44 59 50 58 56C57 63 53 68 47 70C43 71 40 71 37 70"}
+    ]
+  },
+  "H11": {
+    "dir": "rtl",
+    "note": "Zai: seperti Ra, kemudian satu titik di atas. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M54 34C56 42 60 48 60 54C60 62 55 70 48 72C43 74 39 72 35 69"},
+      {"dot":[51,22]}
+    ]
+  },
+  "H12": {
+    "dir": "rtl",
+    "note": "Sin: tiga gigi dari kanan, kemudian ekor lengkung. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M81 34L82 52C80 56 76 58 71 57C69 52 67 46 67 40C66 47 64 53 62 57C57 59 52 58 49 56C49 50 48 46 48 41C49 48 51 55 50 61C47 70 40 76 30 77C22 77 18 71 18 63L19 54"}
+    ]
+  },
+  "H13": {
+    "dir": "rtl",
+    "note": "Syin: seperti Sin, kemudian tiga titik di atas. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M81 34L82 52C80 56 76 58 71 57C69 52 67 46 67 40C66 47 64 53 62 57C57 59 52 58 49 56C49 50 48 46 48 41C49 48 51 55 50 61C47 70 40 76 30 77C22 77 18 71 18 63L19 54"},
+      {"dot":[70,27]},
+      {"dot":[59,28]},
+      {"dot":[64,21]}
+    ]
+  },
+  "H14": {
+    "dir": "rtl",
+    "note": "Sad: gigi kecil, gelung ke kanan, kemudian ekor lengkung. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M46 42C47 46 48 49 50 52C56 42 64 32 74 32C82 32 87 38 86 44C84 52 74 57 64 57L50 57C50 64 45 72 38 75C32 78 24 78 20 72C17 67 16 60 17 54"}
+    ]
+  },
+  "H15": {
+    "dir": "rtl",
+    "note": "Dad: seperti Sad, kemudian satu titik di atas. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M46 42C47 46 48 49 50 52C56 42 64 32 74 32C82 32 87 38 86 44C84 52 74 57 64 57L50 57C50 64 45 72 38 75C32 78 24 78 20 72C17 67 16 60 17 54"},
+      {"dot":[63,20]}
+    ]
+  },
+  "H16": {
+    "dir": "rtl",
+    "note": "Ta (ط): gelung dan badan dahulu, kemudian tiang dari atas. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M44 50C50 42 55 35 61 35C67 35 72 40 72 44C72 50 64 55 55 55L28 55"},
+      {"d":"M39 12L41 51"}
+    ]
+  },
+  "H17": {
+    "dir": "rtl",
+    "note": "Za (ظ): seperti Ta (ط), kemudian satu titik. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M44 50C50 42 55 35 61 35C67 35 72 40 72 44C72 50 64 55 55 55L28 55"},
+      {"d":"M39 12L41 51"},
+      {"dot":[58,20]}
+    ]
+  },
+  "H18": {
+    "dir": "rtl",
+    "note": "Ain: kepala kecil, kemudian lengkung besar ke bawah. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M57 34C54 29 50 27 46 27C40 27 36 33 36 38C36 44 40 48 46 48C52 47 58 44 62 43C56 46 48 50 43 55C37 61 37 72 44 77C50 81 62 78 72 73"}
+    ]
+  },
+  "H19": {
+    "dir": "rtl",
+    "note": "Ghain: seperti Ain, kemudian satu titik di atas. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M57 34C54 29 50 27 46 27C40 27 36 33 36 38C36 44 40 48 46 48C52 47 58 44 62 43C56 46 48 50 43 55C37 61 37 72 44 77C50 81 62 78 72 73"},
+      {"dot":[45,15]}
+    ]
+  },
+  "H20": {
+    "dir": "rtl",
+    "note": "Fa: kepala bulat, badan ke kiri, kemudian satu titik di atas. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M62 44C57 44 54 40 54 36C54 31 58 27 63 27C69 27 72 33 73 39C74 44 73 48 68 51C60 55 50 56 40 56C32 56 28 52 28 46L28 38"},
+      {"dot":[64,12]}
+    ]
+  },
+  "H21": {
+    "dir": "rtl",
+    "note": "Qaf: kepala bulat, lengkung dalam ke bawah, kemudian dua titik. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M54 57C50 55 48 51 48 47C48 41 52 36 57 36C63 36 67 42 67 49C67 56 64 62 58 67C52 72 46 75 40 74C35 73 33 68 33 62L34 55"},
+      {"dot":[61,23]},
+      {"dot":[51,23]}
+    ]
+  },
+  "H22": {
+    "dir": "rtl",
+    "note": "Kaf: tiang dan badan dahulu, kemudian tanda kecil di dalam. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M63 12L67 50C67 54 65 55 60 55L33 55"},
+      {"d":"M47 31C43 31 42 34 44 36C46 37 48 38 46 40C45 42 43 43 41 43"}
+    ]
+  },
+  "H23": {
+    "dir": "rtl",
+    "note": "Lam: tiang dari atas, lengkung ke kiri. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M61 12C63 28 65 46 66 58C66 66 62 72 55 75C48 78 40 76 37 70C35 66 35 60 36 54"}
+    ]
+  },
+  "H24": {
+    "dir": "rtl",
+    "note": "Mim: kepala bulat, kemudian ekor ke bawah. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M51 36C46 39 42 44 40 52C47 51 55 50 64 49C60 42 56 36 51 36"},
+      {"d":"M40 54L42 81"}
+    ]
+  },
+  "H25": {
+    "dir": "rtl",
+    "note": "Nun: lengkung mangkuk, kemudian satu titik di atas. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M64 42C66 50 69 58 66 64C62 72 56 76 48 76C40 76 35 72 35 64L36 54"},
+      {"dot":[48,37]}
+    ]
+  },
+  "H26": {
+    "dir": "rtl",
+    "note": "Wau: kepala bulat, kemudian ekor ke kiri bawah. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M50 56C45 56 41 52 41 47C41 41 46 37 52 37C59 37 62 44 62 51C62 60 58 68 51 71C46 73 41 72 37 69"}
+    ]
+  },
+  "H27": {
+    "dir": "rtl",
+    "note": "Ha (ه): gelung atas, kemudian badan ke kiri. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M49 27C44 32 42 40 44 46C46 52 54 52 56 46C58 40 54 34 50 31C60 34 68 40 70 48C71 54 69 58 66 60L52 57C44 54 36 53 30 53"}
+    ]
+  },
+  "H28": {
+    "dir": "rtl",
+    "note": "Lam Alif: strok kanan dahulu, kemudian strok kiri. Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M62 11C62 20 64 28 63 35C62 44 54 50 45 54"},
+      {"d":"M37 20C46 30 58 42 65 52C67 58 62 59 56 59L41 60"}
+    ]
+  },
+  "H29": {
+    "dir": "rtl",
+    "note": "Hamzah: kepala kecil, kemudian ekor. (Anggaran: sila semak.) Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M58 45C57 40 53 37 50 37C45 37 42 42 44 47C47 51 52 52 56 51L64 56L40 61"}
+    ]
+  },
+  "H30": {
+    "dir": "rtl",
+    "note": "Ya: kepala, lengkung besar ke kiri, kemudian dua titik di bawah. (Anggaran: sila semak.) Dipadankan dengan fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M70 41C67 34 62 33 58 36C52 40 50 46 54 50C60 53 70 54 70 60C68 68 56 76 46 77C38 77 35 70 35 62L36 54"},
+      {"dot":[52,84]},
+      {"dot":[42,85]}
     ]
   }
 }

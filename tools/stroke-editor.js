@@ -16,6 +16,7 @@ import { MODULES } from '../src/content/modules.js';
 import { createTracer } from '../src/tracing/tracer.js';
 import { validateGlyph } from '../src/tracing/session.js';
 import { computeView, toBox } from '../src/tracing/renderer.js';
+import { loadRefFonts, refText } from './ref.js';
 
 const root = document.getElementById('editor');
 root.innerHTML = `
@@ -27,9 +28,6 @@ root.innerHTML = `
   aside button { display: block; width: 100%; text-align: left; padding: 6px 8px; border: 0; background: none; border-radius: 8px; cursor: pointer; font: inherit; }
   aside button.on { background: #efe6ff; font-weight: 600; }
   .stage { position: relative; background: #fff; border-radius: 14px; overflow: hidden; }
-  .ref { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: rgba(43,35,80,.08); }
-  .ref span { font-family: var(--font-letter); font-weight: 700; line-height: 1; }
-  .ref span.ar { font-family: var(--font-arabic); }
   #slate { position: absolute; inset: 0; }
   .coords { position: absolute; left: 12px; bottom: 10px; font: 13px ui-monospace, monospace; color: #6a6290; pointer-events: none; }
   .grid { position: absolute; inset: 0; pointer-events: none; }
@@ -45,7 +43,6 @@ root.innerHTML = `
   <aside id="list"></aside>
   <div class="stage">
     <svg class="grid" id="grid"></svg>
-    <div class="ref"><span id="ref"></span></div>
     <div id="slate"></div>
     <div class="coords" id="coords"></div>
   </div>
@@ -70,9 +67,11 @@ const glyphs = allGlyphs();
 let current = null;
 let tracer = null;
 
+let showRef = true;
+const itemOf = (moduleId, id) => MODULES.find((m) => m.id === moduleId)?.items.find((x) => x.id === id);
 function label(moduleId, id) {
-  const it = MODULES.find((m) => m.id === moduleId)?.items.find((x) => x.id === id);
-  return it ? { text: it.kind === 'path' ? '' : it.label, ar: it.kind === 'arabic', name: it.name || it.label } : { text: '', name: id };
+  const it = itemOf(moduleId, id);
+  return { name: it ? it.name || it.label : id };
 }
 
 function drawList() {
@@ -106,9 +105,6 @@ function select(key) {
   $('title').innerHTML = `<b>${module}/${id}</b>`;
   $('note').hidden = !current.note;
   $('note').textContent = current.note || '';
-  const l = label(module, id);
-  $('ref').textContent = l.text;
-  $('ref').className = l.ar ? 'ar' : '';
   drawList();
   apply();
 }
@@ -131,18 +127,18 @@ function apply() {
 function drawGrid() {
   const r = $('slate').getBoundingClientRect();
   const v = computeView(r.width, r.height, 1);
-  const size = v.scale * 100;
-  // saiz huruf rujukan sepadan dengan kotak
-  $('ref').style.fontSize = `${size * 0.92}px`;
   let lines = '';
   for (let k = 0; k <= 100; k += 10) {
-    const a = k === 0 || k === 100 || k === 50 ? 0.18 : 0.07;
-    lines += `<line x1="${v.ox + k * v.scale}" y1="${v.oy}" x2="${v.ox + k * v.scale}" y2="${v.oy + size}" stroke="rgba(43,35,80,${a})"/>`;
-    lines += `<line x1="${v.ox}" y1="${v.oy + k * v.scale}" x2="${v.ox + size}" y2="${v.oy + k * v.scale}" stroke="rgba(43,35,80,${a})"/>`;
+    const a = k % 50 ? 0.07 : 0.18;
+    lines += `<line x1="${k}" y1="0" x2="${k}" y2="100" stroke="rgba(43,35,80,${a})" stroke-width=".25"/>`;
+    lines += `<line x1="0" y1="${k}" x2="100" y2="${k}" stroke="rgba(43,35,80,${a})" stroke-width=".25"/>`;
   }
-  $('grid').setAttribute('width', r.width);
-  $('grid').setAttribute('height', r.height);
-  $('grid').innerHTML = lines;
+  const svg = $('grid');
+  svg.setAttribute('width', r.width);
+  svg.setAttribute('height', r.height);
+  // viewBox dalam unit kotak, sepadan dengan pemetaan enjin
+  svg.setAttribute('viewBox', `${-v.ox / v.scale} ${-v.oy / v.scale} ${r.width / v.scale} ${r.height / v.scale}`);
+  svg.innerHTML = lines + (showRef && current ? refText(itemOf(current.module, current.id), 0.14) : '');
 }
 
 $('slate').addEventListener('pointermove', (e) => {
@@ -159,8 +155,10 @@ $('copy').onclick = async () => {
   const text = `"${current?.id || 'id'}": ${$('json').value}`;
   try { await navigator.clipboard.writeText(text); $('msg').textContent = 'Disalin.'; } catch { $('msg').textContent = 'Salin manual dari kotak teks.'; }
 };
-$('showRef').onchange = (e) => { document.querySelector('.ref').style.display = e.target.checked ? '' : 'none'; };
+$('showRef').onchange = (e) => { showRef = e.target.checked; drawGrid(); };
 window.addEventListener('resize', drawGrid);
 
+await loadRefFonts();
 drawList();
-select(`${glyphs[0].module}/${glyphs[0].id}`);
+const start = new URLSearchParams(location.search).get('g');
+select(start && glyphs.some((g) => `${g.module}/${g.id}` === start) ? start : `${glyphs[0].module}/${glyphs[0].id}`);

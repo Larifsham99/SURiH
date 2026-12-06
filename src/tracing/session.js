@@ -97,3 +97,33 @@ export function validateGlyph(glyph) {
   }
   return null;
 }
+
+/**
+ * Muatkan glif ke tengah kotak: skala seragam supaya dimensi terbesar
+ * = size (dihadkan maxScale), dipusatkan di (50, 50). Untuk hijaiyah,
+ * yang dikarang pada saiz fon dan perlu dibesarkan untuk disurih.
+ */
+export function fitGlyph(glyph, { size = 80, maxScale = 1.8 } = {}) {
+  const pts = glyph.strokes.flatMap(strokePoints);
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const span = Math.max(x1 - x0, y1 - y0) || 1;
+  const k = Math.min(maxScale, size / span);
+  const cx = (x0 + x1) / 2;
+  const cy = (y0 + y1) / 2;
+  const r = (v) => Math.round(v * 100) / 100;
+  const tx = (x) => r(50 + (x - cx) * k);
+  const ty = (y) => r(50 + (y - cy) * k);
+  const mapD = (d) => d.replace(/([MLHVQCZ])([^MLHVQCZ]*)/gi, (_, cmd, args) => {
+    const n = (args.match(/-?\d*\.?\d+(?:e-?\d+)?/gi) || []).map(Number);
+    const C = cmd.toUpperCase();
+    if (C === 'H') return `H${n.map(tx).join(' ')}`;
+    if (C === 'V') return `V${n.map(ty).join(' ')}`;
+    return C + n.map((v, i) => (i % 2 ? ty(v) : tx(v))).join(' ');
+  });
+  return {
+    ...glyph,
+    strokes: glyph.strokes.map((s) => (s.dot ? { ...s, dot: [tx(s.dot[0]), ty(s.dot[1])] } : { ...s, d: mapD(s.d) })),
+  };
+}

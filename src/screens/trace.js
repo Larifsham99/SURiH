@@ -4,6 +4,9 @@ import { getModule, getItem, PATHS } from '../content/modules.js';
 import { getGlyph } from '../content/glyphs/index.js';
 import { createTracer } from '../tracing/tracer.js';
 import { go, bind } from '../ui/router.js';
+import { audio, clipKey } from '../audio/index.js';
+import { buildChallenge } from '../content/challenge.js';
+import { state } from '../ui/state.js';
 
 const KIND_WORD = { latin: 'huruf', arabic: 'huruf', number: 'nombor' };
 
@@ -47,8 +50,21 @@ export function trace(root, { m, i }) {
   const mod = getModule(m);
   const item = getItem(mod, i);
   if (!item) return go('/utama', { replace: true });
-  const hasAudio = mod.id === 'abc'; // hanya audio ABC tersedia setakat ini
-  const glyph = getGlyph(m, i);
+  const soundKey = clipKey(m, item);
+  const hasAudio = audio.has(soundKey); // butang hanya jika rakaman wujud
+  // Cabaran: 5 surihan berturut-turut; modul lain: satu surihan
+  const steps = item.kind === 'set'
+    ? buildChallenge(i, state.done)
+    : [{ module: m, id: i }];
+  let step = 0;
+  const stepGlyph = (k) => getGlyph(steps[k].module, steps[k].id);
+  const stepInstr = (k) => {
+    const sm = getModule(steps[k].module);
+    return instruction(sm, getItem(sm, steps[k].id));
+  };
+  const glyph = stepGlyph(0);
+  const isSet = steps.length > 1;
+  const dots = () => steps.map((_, k) => `<i class="${k < step ? 'is-done' : k === step ? 'is-now' : ''}"></i>`).join('');
 
   root.innerHTML = `
   <section class="screen trace" style="--c:var(--${mod.color});--c-deep:var(--${mod.color}-deep)">
@@ -57,7 +73,7 @@ export function trace(root, { m, i }) {
     </div>
 
     <div class="trace-main">
-      <p class="trace-instr">${ICON.finger}<span>${instruction(mod, item)}</span></p>
+      <p class="trace-instr">${ICON.finger}<span>${isSet ? stepInstr(0) : instruction(mod, item)}</span>${isSet ? `<span class="set-dots" role="img" aria-label="Cabaran ${item.label}: ${steps.length} surihan">${dots()}</span>` : ''}</p>
       <div class="slate" id="slate">
         ${glyph ? '' : guidePreview(item)}
         ${!glyph && import.meta.env.DEV ? '<span class="dev-tag">Pratonton — data laluan: Fasa 4</span>' : ''}
@@ -98,11 +114,23 @@ export function trace(root, { m, i }) {
 
   let tracer = null;
   let badStarts = 0;
-  if (glyph) {
-    const cs = getComputedStyle(root.querySelector('.trace'));
-    const main = cs.getPropertyValue('--c').trim();
-    const deep = cs.getPropertyValue('--c-deep').trim();
-    tracer = createTracer(root.querySelector('#slate'), glyph, {
+  const cs = getComputedStyle(root.querySelector('.trace'));
+  const main = cs.getPropertyValue('--c').trim();
+  const deep = cs.getPropertyValue('--c-deep').trim();
+
+  function nextStep() {
+    tracer.destroy();
+    step++;
+    badStarts = 0;
+    root.querySelector('.trace-instr span').textContent = stepInstr(step);
+    root.querySelector('.set-dots').innerHTML = dots();
+    say('Mula di titik hijau!');
+    mount(stepGlyph(step));
+  }
+
+  function mount(g) {
+    if (import.meta.env.DEV) root.querySelector('#slate').dataset.glyph = `${steps[step].module}/${steps[step].id}`; // untuk ujian e2e
+    tracer = createTracer(root.querySelector('#slate'), g, {
       colors: { main, deep, soft: withAlpha(main, 0.15), ink: withAlpha(main, 0.45) },
       onEvent(type, d) {
         if (type === 'badStart') {
@@ -122,22 +150,30 @@ export function trace(root, { m, i }) {
             tracer.demo();
           } else say(pick(ENCOURAGE));
         } else if (type === 'complete') {
-          say('Siap!');
           cheer();
-          later(() => go(`/tahniah/${m}/${i}`), 900);
+          if (step < steps.length - 1) {
+            say(pick(['Bagus! Seterusnya!', 'Hebat! Lagi!', 'Pandainya!']));
+            root.querySelector('.set-dots').innerHTML = steps.map((_, k) => `<i class="${k <= step ? 'is-done' : ''}"></i>`).join('');
+            later(nextStep, 900);
+          } else {
+            say('Siap!');
+            later(() => go(`/tahniah/${m}/${i}`), 900);
+          }
         }
       },
     });
   }
+  if (glyph) mount(glyph);
 
   const unbind = bind(root, {
     back: () => go(`/modul/${m}`),
     redo: () => { tracer?.reset(); say('Mula di titik hijau!'); },
-    sound: () => {},      // Fasa 4: mainkan sebutan
+    sound: () => audio.play(soundKey),
     demoDone: () => go(`/tahniah/${m}/${i}`),
   });
   return () => {
     unbind();
+    audio.stop();
     tracer?.destroy();
     timers.forEach(clearTimeout);
     clearTimeout(cheerT);

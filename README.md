@@ -13,10 +13,19 @@ npm run dev       # pelayan pembangunan (dengan elemen demo)
 npm run build     # bina versi produksi ke dist/
 npm run preview   # pratonton versi produksi
 npm test          # ujian unit
+npm run glyphs    # jana semula data strok rumi/nombor/garisan/bentuk
 ```
 
 Ujian e2e (perlukan Playwright): `node tests/e2e/trace.e2e.cjs` semasa `npm run dev` berjalan.
-Alat penyunting strok: `/tools/stroke-editor.html` (mod pembangunan sahaja).
+Alat penyunting strok: `/tools/stroke-editor.html`; lembaran semakan: `/tools/glyph-sheet.html?m=hijaiyah`
+(mod pembangunan sahaja).
+
+## Audio sebutan ABC
+
+Letakkan rakaman di `src/assets/audio/abc/`, satu fail setiap huruf, nama huruf kecil:
+`a.mp3`, `b.mp3` … `z.mp3` (juga boleh `.m4a`, `.ogg`, `.wav`). A dan a berkongsi fail yang sama.
+Fail dikesan automatik semasa bina; butang "Dengar" hanya muncul bagi huruf yang ada rakaman.
+Satu saluran sahaja (bunyi baharu menghentikan bunyi lama) dan mematuhi tetapan Bunyi di ruang ibu bapa.
 
 ## Struktur
 
@@ -27,6 +36,9 @@ src/
   styles/screens.css     susun atur setiap skrin (landskap & potret)
   tracing/               ENJIN MENYURIH (lihat docs/tracing-engine.md)
   content/glyphs/        data laluan strok setiap huruf/nombor/bentuk
+  content/challenge.js   pembina set Cabaran (5 surihan campuran)
+  audio/                 pemain audio satu saluran + pengesanan fail
+  assets/audio/abc/      rakaman sebutan huruf (belum dimuat naik)
   ui/                    router, kit HTML, keadaan aplikasi
   characters/            pengurus karakter + pemegang tempat SVG (Fasa 2)
   content/modules.js     senarai modul & aktiviti
@@ -39,8 +51,8 @@ Lihat `docs/design-system.md` untuk peraturan reka bentuk.
 
 - [x] Fasa 1 — Audit
 - [x] Fasa 2 — Sistem UI & design tokens
-- [x] Fasa 3 — Enjin menyurih (menunggu semakan)
-- [ ] Fasa 4 — Modul latihan
+- [x] Fasa 3 — Enjin menyurih
+- [x] Fasa 4 — Modul latihan (menunggu semakan; hijaiyah perlu pengesahan)
 - [ ] Fasa 5 — Karakter & animasi
 - [ ] Fasa 6 — Simpanan kemajuan & offline
 - [ ] Fasa 7 — Ujian peranti & prestasi
