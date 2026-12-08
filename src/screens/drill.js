@@ -14,7 +14,7 @@ import { createSketch } from '../tracing/sketch.js';
 import { go, bind } from '../ui/router.js';
 import { sfx } from '../audio/sfx.js';
 import { state, startDrillSession, recordAnswer, markTrained } from '../ui/state.js';
-import { SETS, getSet, letterOf, LETTERS, buildQuiz, repeatOf, MAX_REPEAT, isMastered, letterStatus, nextSet } from '../content/drill.js';
+import { SETS, getSet, letterOf, LETTERS, buildQuiz, buildReviewQuiz, weakLetters, REVIEW_LEN, repeatOf, MAX_REPEAT, isMastered, letterStatus, nextSet } from '../content/drill.js';
 
 const HOST = 'dina';
 const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5Z" fill="#ffc531" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>';
@@ -124,6 +124,16 @@ export function drillMap(root) {
       ${crownOf(st)}${ar(l.label)}</span>`;
   };
   const n = masteredCount();
+  const weak = weakLetters(state.drill).slice(0, REVIEW_LEN);
+  // Kad Ulang Kaji: hanya bila ada huruf yang kerap salah / mahkota pudar
+  const reviewCard = weak.length ? `
+        <div class="dr-set dr-review">
+          <span class="dr-set-no">Ulang Kaji</span>
+          <div class="dr-cells" dir="rtl">${weak.map(tile).join('')}</div>
+          <div class="dr-set-btns">
+            <button class="btn btn--orange" data-action="ulang" aria-label="Ulang kaji huruf yang kerap salah"><span>Ulang Kaji</span></button>
+          </div>
+        </div>` : '';
   root.innerHTML = `
   <section class="screen activities drill-map" style="--c:var(--dina);--c-deep:var(--dina-deep);--c-soft:var(--dina-soft)">
     <header class="topbar">
@@ -134,7 +144,7 @@ export function drillMap(root) {
       <div class="host">${render(HOST, 'idle')}</div>
     </header>
     <p class="dr-legend"><span><i class="dr-dot is-mastered"></i>Dikuasai</span><span><i class="dr-dot is-review"></i>Ulang kaji</span><span><i class="dr-dot is-learning"></i>Sedang belajar</span><span><i class="dr-dot is-new"></i>Belum</span></p>
-    <div class="dr-sets">
+    <div class="dr-sets">${reviewCard}
       ${SETS.map((s) => {
         const all = s.letters.every((id) => isMastered(state.drill[id]));
         return `
@@ -153,6 +163,7 @@ export function drillMap(root) {
     back: () => go('/kategori/arab'),
     tubi: (el) => go(`/latih/${el.dataset.id}/tubi`),
     uji: (el) => go(`/latih/${el.dataset.id}/uji`),
+    ulang: () => go('/latih/ulang/uji'),
   });
 }
 
@@ -253,10 +264,11 @@ export function drillTrain(root, { set }) {
 
 // ================================================================ Ujian penilaian
 export function drillQuiz(root, { set }) {
-  const S = getSet(set);
-  if (!S) return go('/latih', { replace: true });
+  const review = set === 'ulang'; // Ulang Kaji: huruf lemah sahaja
+  const S = review ? { id: 'ulang', letters: weakLetters(state.drill).slice(0, REVIEW_LEN) } : getSet(set);
+  if (!S || !S.letters.length) return go('/latih', { replace: true });
   const before = new Set(LETTERS.filter((l) => isMastered(state.drill[l.id])).map((l) => l.id));
-  const qs = buildQuiz(S.id, state.drill);
+  const qs = review ? buildReviewQuiz(S.letters) : buildQuiz(S.id, state.drill);
   let session = 0;
   const ready = startDrillSession().then((n) => { session = n; });
   let qi = 0;
@@ -314,7 +326,7 @@ export function drillQuiz(root, { set }) {
       <div class="slate match-slate dr-q">
         <div class="match-letter" dir="rtl" lang="ar">${letter.label}</div>
         ${q.type === 'bentuk' ? `<div class="match-pos" dir="rtl" role="img" aria-label="Kedudukan: ${q.posName}">${[0, 1, 2].map((k) => `<i class="${k === q.pos ? 'is-on' : ''}"></i>`).join('')}</div>` : ''}
-        <div class="match-choices" ${q.type === 'titik' ? '' : 'dir="rtl" lang="ar"'}>${tiles.join('')}</div>
+        <div class="match-choices${q.choices.length > 3 ? ' is-four' : ''}" ${q.type === 'titik' ? '' : 'dir="rtl" lang="ar"'}>${tiles.join('')}</div>
       </div>`;
     ui.say(again + ask);
   }
@@ -366,7 +378,7 @@ export function drillQuiz(root, { set }) {
     tracer?.destroy();
     tracer = null;
     bar().firstElementChild.style.width = '100%';
-    titleEl.textContent = `Ujian Set ${S.id} siap!`;
+    titleEl.textContent = review ? 'Ulang Kaji siap!' : `Ujian Set ${S.id} siap!`;
     // huruf set ini + huruf semakan daripada set terdahulu
     const shown = [...new Set([...S.letters, ...qs.filter((q) => q.review).map((q) => q.letter)])];
     const fresh = shown.filter((id) => isMastered(state.drill[id]) && !before.has(id));
@@ -385,7 +397,7 @@ export function drillQuiz(root, { set }) {
       </div>`;
     sfx('correct');
     if (fresh.length) ui.say(`Hebat! ${fresh.length} mahkota baharu!`, 'cheer', 'cheer');
-    else if (allDone) ui.say('Semua huruf set ini sudah dikuasai!', 'cheer', 'cheer');
+    else if (allDone && !review) ui.say('Semua huruf set ini sudah dikuasai!', 'cheer', 'cheer');
     else ui.say('Bagus! Cuba ujian lagi untuk dapat mahkota!', 'cheer', 'hop');
   }
 

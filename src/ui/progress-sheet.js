@@ -4,6 +4,7 @@ import { star } from './kit.js';
 import { CATEGORIES, getModule, getItem } from '../content/modules.js';
 import { MISSIONS } from '../content/missions.js';
 import { state } from './state.js';
+import { weakLetters, letterOf } from '../content/drill.js';
 
 export const CHART_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 20v-8M12 20V5M19 20v-9"/></svg>';
 
@@ -50,9 +51,17 @@ function html() {
       <div><dt>Misi Karakter</dt><dd>${misiDone} / ${MISSIONS.length} siap</dd></div>
       <div><dt>Uji Kemahiran ABC</dt><dd>${state.skill.abc?.size || 0} huruf lulus</dd></div>
       <div><dt>Terakhir dibuat</dt><dd>${lastText()}</dd></div>
+      <div><dt>Huruf Arab yang perlu dibantu</dt><dd>${weakText()}</dd></div>
     </dl>
     <button class="btn btn--hana kd-go" data-kd="parent"><span>Tetapan ibu bapa ›</span></button>
   </div>`;
+}
+
+/** Huruf lemah Latih & Uji (kerap salah / mahkota pudar), paling perlu dibantu dahulu */
+function weakText() {
+  const ids = weakLetters(state.drill).slice(0, 5);
+  if (!ids.length) return 'Tiada';
+  return ids.map((id) => { const l = letterOf(id); return `<span class="glyph-ar" dir="rtl" lang="ar">${l.label}</span> ${l.name}`; }).join(', ');
 }
 
 /** Buka tetingkap. onParent dipanggil bila "Tetapan ibu bapa" ditekan. Pulangkan fungsi tutup. */

@@ -991,6 +991,9 @@ button.star-count:active { transform: translateY(2px); }
 }
 .match-tile.is-ok { background: var(--grass-deep); box-shadow: 0 6px 0 #357a2e, 0 0 0 6px color-mix(in srgb, var(--grass) 45%, transparent); transform: scale(1.08); }
 .match-tile.is-wiggle { animation: join-bounce 420ms ease; }
+/* 4 pilihan (huruf lemah, Latih & Uji): jubin lebih kecil supaya muat skrin telefon */
+.match-choices.is-four { gap: var(--sp-3); }
+.match-choices.is-four .match-tile { width: clamp(64px, 13vmin, 108px); }
 .match-forms { display: none; }
 .match-forms > div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .match-forms small { font: 600 var(--fs-sm) var(--font-ui); color: var(--ink-soft); }
@@ -1119,6 +1122,8 @@ button.star-count:active { transform: translateY(2px); }
 .dr-set { position: relative; background: var(--white); border-radius: 26px; padding: var(--sp-4) var(--sp-3) var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-3); box-shadow: 0 6px 0 rgb(43 35 80 / 0.1); }
 .dr-set.is-next { box-shadow: 0 0 0 4px var(--sun), 0 6px 0 var(--sun-deep); }
 .dr-set.is-all { background: var(--sun-soft); }
+/* Kad Ulang Kaji (huruf kerap salah / mahkota pudar) */
+.dr-review { --c: var(--orange); background: var(--orange-soft); box-shadow: 0 0 0 4px var(--orange), 0 6px 0 var(--orange-deep); }
 .dr-set-no { z-index: 2; position: absolute; top: -10px; left: 16px; background: var(--c); color: var(--white); font-weight: 700; font-size: var(--fs-sm); padding: 1px 12px; border-radius: 99px; }
 .dr-cells, .dr-end-letters { display: flex; gap: var(--sp-2); justify-content: center; }
 .dr-cell { position: relative; flex: 1; max-width: 76px; aspect-ratio: 1; border-radius: 16px; display: grid; place-items: center; background: #f1eff6; color: var(--ink-soft); font-size: clamp(1.6rem, 5vmin, 2.4rem); }

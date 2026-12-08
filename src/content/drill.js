@@ -42,6 +42,8 @@ export const STREAK = 3;         // betul berturut-turut (cubaan pertama) untuk 
 export const RESTORE = 2;        // betul berturut-turut untuk mahkota pudar bersinar semula
 export const MAX_REPEAT = 2;     // soalan yang salah diulang paling banyak 2 kali dalam satu ujian
 export const REVIEW_N = 2;       // soalan semakan huruf bermahkota daripada set terdahulu
+export const WEAK_MISS = 2;      // huruf "kerap salah": baki salah ≥ 2 (atau mahkota pudar)
+export const REVIEW_LEN = 5;     // soalan Ulang Kaji
 
 export function typesFor(letter) {
   return NO_JOIN.has(letter.label) ? ['sama', 'titik', 'tulis'] : TYPES;
@@ -70,6 +72,15 @@ export function letterStatus(rec) {
   if (isMastered(rec)) return 'mastered';
   if (isDim(rec)) return 'review';
   return rec && (rec.ok?.length || rec.miss) ? 'learning' : 'new';
+}
+
+/** Huruf lemah: kerap salah atau mahkota pudar (dapat 4 pilihan jawapan, masuk Ulang Kaji) */
+export const isWeak = (rec) => isDim(rec) || (rec?.miss || 0) >= WEAK_MISS;
+
+/** Id huruf lemah, paling perlu dibantu dahulu (mahkota pudar, kemudian paling kerap salah) */
+export function weakLetters(drill = {}) {
+  return LETTERS.map((l) => l.id).filter((id) => isWeak(drill[id]))
+    .sort((a, b) => isDim(drill[b]) - isDim(drill[a]) || (drill[b].miss || 0) - (drill[a].miss || 0));
 }
 
 /** Kemas kini rekod satu huruf selepas satu jawapan (ok = betul pada cubaan pertama). */
@@ -105,25 +116,26 @@ const shuffle = (arr, rnd) => {
   return a;
 };
 
-/** 3 pilihan (jawapan + 2 pengganggu), pengganggu diutamakan daripada huruf seakan */
-function samaChoices(letter, rnd) {
+/** n pilihan (jawapan + n-1 pengganggu), pengganggu diutamakan daripada huruf seakan */
+function samaChoices(letter, rnd, n = 3) {
   const near = new Set(LOOKALIKE.filter((g) => g.includes(letter.label)).flat());
   near.delete(letter.label);
   const pool = shuffle([...near], rnd);
   const rest = shuffle(LETTERS.map((l) => l.label).filter((c) => c !== letter.label && !near.has(c)), rnd);
-  return shuffle([letter.label, ...[...pool, ...rest].slice(0, 2)], rnd);
+  return shuffle([letter.label, ...[...pool, ...rest].slice(0, n - 1)], rnd);
 }
 
-function titikChoices(letter, rnd) {
-  const n = DOTS[letter.label];
-  const others = shuffle([0, 1, 2, 3].filter((k) => k !== n), rnd).slice(0, 2);
-  return [n, ...others].sort((a, b) => a - b);
+function titikChoices(letter, rnd, n = 3) {
+  const d = DOTS[letter.label];
+  const others = shuffle([0, 1, 2, 3].filter((k) => k !== d), rnd).slice(0, n - 1);
+  return [d, ...others].sort((a, b) => a - b);
 }
 
-export function makeQuestion(type, letter, rnd = Math.random) {
+/** n = bilangan pilihan (3 biasa, 4 untuk huruf lemah); soalan bentuk sentiasa 3 (awal/tengah/akhir) */
+export function makeQuestion(type, letter, rnd = Math.random, n = 3) {
   const q = { type, letter: letter.id };
-  if (type === 'sama') return { ...q, choices: samaChoices(letter, rnd), answer: letter.label };
-  if (type === 'titik') return { ...q, choices: titikChoices(letter, rnd), answer: DOTS[letter.label] };
+  if (type === 'sama') return { ...q, choices: samaChoices(letter, rnd, n), answer: letter.label };
+  if (type === 'titik') return { ...q, choices: titikChoices(letter, rnd, n), answer: DOTS[letter.label] };
   if (type === 'bentuk') {
     const pos = Math.floor(rnd() * 3);
     return { ...q, pos, posName: POS_NAME[pos], choices: shuffle([0, 1, 2], rnd).map((k) => FORMS[k](letter.label)), answer: FORMS[pos](letter.label) };
@@ -133,7 +145,7 @@ export function makeQuestion(type, letter, rnd = Math.random) {
 
 /** Soalan ulangan (selepas salah): huruf & jenis sama, pilihan dikocok semula, kedudukan bentuk dikekalkan. */
 export function repeatOf(q, rnd = Math.random) {
-  const r = makeQuestion(q.type, letterOf(q.letter), rnd);
+  const r = makeQuestion(q.type, letterOf(q.letter), rnd, q.choices?.length || 3);
   if (q.type === 'bentuk') Object.assign(r, { pos: q.pos, posName: q.posName, answer: q.answer });
   if (q.review) r.review = true;
   r.rep = (q.rep || 0) + 1;
@@ -176,12 +188,35 @@ export function buildQuiz(setId, drill = {}, rnd = Math.random, len = QUIZ_LEN) 
     const types = typesFor(l).filter((x) => x !== 'tulis');
     plan.push([types[Math.floor(rnd() * types.length)], l, true]);
   }
-  // Kocok, kemudian elakkan huruf yang sama berturut-turut jika boleh
-  const order = shuffle(plan, rnd);
+  return spread(shuffle(plan, rnd)).map(([t, l, review]) => {
+    const q = makeQuestion(t, l, rnd, isWeak(drill[l.id]) ? 4 : 3);
+    return review ? { ...q, review: true } : q;
+  });
+}
+
+/** Elakkan huruf yang sama berturut-turut jika boleh (plan: [[jenis, huruf], ...] yang sudah dikocok) */
+function spread(order) {
   for (let i = 1; i < order.length; i++) {
     if (order[i][1] !== order[i - 1][1]) continue;
     const j = order.findIndex((x, k) => k > i && x[1] !== order[i][1]);
     if (j > 0) [order[i], order[j]] = [order[j], order[i]];
   }
-  return order.map(([t, l, review]) => (review ? { ...makeQuestion(t, l, rnd), review: true } : makeQuestion(t, l, rnd)));
+  return order;
+}
+
+/**
+ * Ulang Kaji: ujian pendek (REVIEW_LEN soalan) untuk huruf lemah sahaja, 4 pilihan jawapan,
+ * jenis soalan berbeza bagi setiap huruf; tiada soalan tulis (supaya ringkas).
+ */
+export function buildReviewQuiz(ids, rnd = Math.random, len = REVIEW_LEN) {
+  if (!ids.length) return [];
+  const letters = ids.map(letterOf);
+  const types = new Map(letters.map((l) => [l, shuffle(typesFor(l).filter((x) => x !== 'tulis'), rnd)]));
+  const plan = [];
+  for (let k = 0; k < len; k++) {
+    const l = letters[k % letters.length];
+    const ts = types.get(l);
+    plan.push([ts[Math.floor(k / letters.length) % ts.length], l]);
+  }
+  return spread(shuffle(plan, rnd)).map(([t, l]) => makeQuestion(t, l, rnd, 4));
 }
