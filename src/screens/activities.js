@@ -67,7 +67,7 @@ export function activities(root, { id }) {
       </header>
       ${game ? `<p class="hub-hint">${game.desc}</p>` : ''}
       ${mod.groups && !mod.hub ? `
-      <div class="segmented" role="tablist">
+      <div class="segmented ${mod.groups.length > 3 ? 'is-many' : ''}" role="tablist">
         ${mod.groups.map((g) => `<button role="tab" aria-selected="${g.id === group}" data-action="group" data-g="${g.id}">${g.label}</button>`).join('')}
       </div>` : ''}
       <div class="tile-grid ${rtl ? 'is-rtl' : ''}" ${rtl ? 'dir="rtl"' : ''}>

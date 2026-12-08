@@ -14,6 +14,7 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { EXTRA_STROKES } from '../src/content/shapes-extra.js';
+import { EXTRA_LINE_STROKES } from '../src/content/lines-extra.js';
 
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/content/glyphs');
 const r1 = (v) => Math.round(v * 10) / 10;
@@ -59,6 +60,8 @@ const garisan = {
   zigzag: S('M12 68L30 32L48 68L66 32L84 68'),
   gelombang: S('M8 50C18 22 28 22 36 50C44 78 56 78 64 50C72 22 84 22 92 50'),
   bulatan: S(arc(50, 50, 34, 34, -90, -450)),
+  // 193 garisan tambahan: src/content/lines-extra.js
+  ...Object.fromEntries(Object.entries(EXTRA_LINE_STROKES).map(([k, v]) => [k, S(...v)])),
 };
 
 // ---------------------------------------------------------------- HURUF BESAR

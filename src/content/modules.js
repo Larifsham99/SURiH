@@ -23,6 +23,7 @@ export const PATHS = {
 };
 
 import { EXTRA_SHAPES } from './shapes-extra.js';
+import { EXTRA_LINES, LINE_GROUPS } from './lines-extra.js';
 
 const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const lower = 'abcdefghijklmnopqrstuvwxyz'.split('');
@@ -68,7 +69,9 @@ export const MODULES = [
     items: [
       ['mendatar', 'Mendatar'], ['menegak', 'Menegak'], ['serong', 'Serong'],
       ['lengkung', 'Lengkung'], ['zigzag', 'Zigzag'], ['gelombang', 'Gelombang'], ['bulatan', 'Bulatan'],
-    ].map(([id, label]) => ({ id, label, kind: 'path' })),
+    ].map(([id, label]) => ({ id, label, kind: 'path', group: 'asas' })).concat(EXTRA_LINES),
+    // 200 garisan dalam 8 tab bertema (lines-extra.js)
+    groups: LINE_GROUPS,
   },
   {
     id: 'abc', name: 'Huruf ABC', color: 'hana', host: 'hana',
