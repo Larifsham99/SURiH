@@ -879,6 +879,11 @@ button.star-count:active { transform: translateY(2px); }
   background: color-mix(in srgb, var(--k) 16%, var(--white)); color: var(--k);
   font: 700 clamp(2.2rem, 6.5vmin, 3.4rem) / 1 var(--font-arabic); white-space: nowrap;
 }
+.hub-icon .glyph-svg { width: auto; height: 76%; }
+.hub-icon .glyph-text { font-size: clamp(2.6rem, 8vmin, 4rem); }
+.hub-card[style*='--sun'] .hub-icon { color: var(--sun-deep); }
+.cat-char { height: 88%; display: block; }
+.cat-char .char-wrap { height: 100%; }
 .hub-name { font: 700 var(--fs-lg) var(--font-ui); color: var(--ink); }
 .hub-desc { font-size: var(--fs-sm); color: var(--ink-soft); text-align: center; min-height: 2.6em; }
 .hub-prog { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--grass-deep); }

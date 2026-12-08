@@ -1,0 +1,51 @@
+import { button, ICON, glyph, star } from '../ui/kit.js';
+import { render } from '../characters/index.js';
+import { getCategory, getModule, MODULE_ICON } from '../content/modules.js';
+import { MISSIONS } from '../content/missions.js';
+import { state, markOpened } from '../ui/state.js';
+import { go, bind } from '../ui/router.js';
+
+/** Skrin kategori (/kategori/:id): kad modul dalam satu kategori menu utama. */
+export function category(root, { id }) {
+  const cat = getCategory(id);
+  if (!cat) return go('/utama', { replace: true });
+
+  const cards = cat.modules.map((mid) => {
+    if (mid === 'misi') {
+      const total = MISSIONS.reduce((n, ms) => n + ms.steps.length, 0);
+      const done = MISSIONS.reduce((n, ms) => n + Math.min(state.missions[ms.id] || 0, ms.steps.length), 0);
+      return { id: mid, name: 'Misi Karakter', color: 'sun', icon: `<span class="cat-char">${render('mimi', 'wave', { anim: null })}</span>`, done, total };
+    }
+    const m = getModule(mid);
+    return { id: mid, name: m.name, color: m.color, icon: glyph(MODULE_ICON[mid]), done: state.done[mid].size, total: m.items.length };
+  });
+
+  root.innerHTML = `
+  <section class="screen activities" style="--c:var(--${cat.color});--c-deep:var(--${cat.color}-deep);--c-soft:var(--${cat.color}-soft, var(--cream))">
+    <header class="topbar">
+      ${button({ label: 'Kembali', icon: ICON.back, variant: 'plain', action: 'back', round: true })}
+      <h1 class="title-sticker">${cat.name}</h1>
+      <div class="grow"></div>
+      <div class="host">${render(cat.host, 'idle')}</div>
+    </header>
+    <div class="hub-grid">
+      ${cards.map((c) => `
+        <button class="hub-card" style="--k:var(--${c.color});--k-deep:var(--${c.color}-deep)" data-action="open" data-id="${c.id}"
+          aria-label="${c.name}, ${c.done} daripada ${c.total} siap">
+          <span class="hub-icon">${c.icon}</span>
+          <span class="hub-name">${c.name}</span>
+          <span class="hub-prog">${star('hub-star')} ${c.done} / ${c.total}</span>
+        </button>`).join('')}
+    </div>
+  </section>`;
+
+  return bind(root, {
+    back: () => go('/utama'),
+    open: (el) => {
+      const mid = el.dataset.id;
+      if (mid === 'misi') return go('/misi');
+      markOpened(mid);
+      go(`/modul/${mid}`);
+    },
+  });
+}

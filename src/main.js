@@ -9,6 +9,7 @@ import { route, start } from './ui/router.js';
 import { splash } from './screens/splash.js';
 import { home } from './screens/home.js';
 import { activities } from './screens/activities.js';
+import { category } from './screens/category.js';
 import { trace } from './screens/trace.js';
 import { join } from './screens/join.js';
 import { match } from './screens/match.js';
@@ -25,6 +26,7 @@ import { installUiSfx } from './audio/ui-sfx.js';
 
 route('/', splash);
 route('/utama', home);
+route('/kategori/:id', category);
 route('/modul/:id', activities);
 route('/surih/:m/:i', trace);
 route('/cantum/:m/:i', join);

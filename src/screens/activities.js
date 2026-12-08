@@ -1,6 +1,6 @@
 import { button, ICON, glyph, star } from '../ui/kit.js';
 import { render } from '../characters/index.js';
-import { getModule, getItem, playPath } from '../content/modules.js';
+import { getModule, getItem, playPath, backPath } from '../content/modules.js';
 import { state } from '../ui/state.js';
 import { go, bind } from '../ui/router.js';
 
@@ -84,7 +84,7 @@ export function activities(root, { id }) {
   draw();
   return bind(root, {
     back: () => {
-      if (mod.hub && group) { group = lastGroup[id] = null; draw(); } else go('/utama');
+      if (mod.hub && group) { group = lastGroup[id] = null; draw(); } else go(backPath(id));
     },
     group: (el) => { group = lastGroup[id] = el.dataset.g; draw(); },
     game: (el) => { group = lastGroup[id] = el.dataset.g; draw(); },

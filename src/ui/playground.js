@@ -5,7 +5,7 @@ import { sfx } from '../audio/sfx.js';
 export const MAX_BALLOONS = 3;
 export const canSpawn = (count) => count < MAX_BALLOONS;
 
-const ANIM = { abc: 'dance', nombor: 'dance', bentuk: 'spin', garisan: 'squig' };
+const ANIM = { abc: 'dance', nombor: 'dance', bentuk: 'spin', garisan: 'squig', asas: 'squig' };
 /** Animasi ikon kad bila kad di tengah. */
 export const iconAnim = (moduleId) => ANIM[moduleId] || 'wobble';
 

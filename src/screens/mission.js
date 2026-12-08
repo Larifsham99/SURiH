@@ -32,7 +32,7 @@ export function missions(root) {
     </div>
   </section>`;
   return bind(root, {
-    back: () => go('/utama'),
+    back: () => go('/kategori/lain'),
     open: (el) => go(`/misi/${el.dataset.id}`),
   });
 }

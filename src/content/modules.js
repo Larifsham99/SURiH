@@ -137,6 +137,30 @@ export const MODULES = [
   },
 ];
 
+const TROPHY = 'M30 20H70V44A20 20 0 0 1 30 44ZM50 64V78M36 84H64M30 26H16Q16 46 32 48M70 26H84Q84 46 68 48';
+
+/**
+ * Kategori menu utama. Modul (id, laluan, kemajuan) kekal sama — kategori hanya lapisan paparan.
+ * 'misi' = Misi Karakter (skrin /misi). Kategori 1 modul terus buka modul itu.
+ */
+export const CATEGORIES = [
+  { id: 'arab', name: 'Tulisan Arab', color: 'dina', host: 'dina', icon: { kind: 'arabic', text: 'ب' }, modules: ['hijaiyah', 'sambung'] },
+  { id: 'abc', name: 'Huruf ABC', color: 'hana', host: 'hana', icon: { kind: 'latin', text: 'Aa' }, modules: ['abc'] },
+  { id: 'nombor', name: 'Nombor', color: 'yaya', host: 'yaya', icon: { kind: 'number', text: '123' }, modules: ['nombor'] },
+  { id: 'asas', name: 'Garisan & Bentuk', color: 'orange', host: 'hana', icon: { kind: 'path', d: PATHS.gelombang }, modules: ['garisan', 'bentuk'] },
+  { id: 'lain', name: 'Permainan Lain', color: 'sun', host: 'yaya', icon: { kind: 'path', d: TROPHY }, modules: ['misi', 'cabaran'] },
+];
+
+export function getCategory(id) {
+  return CATEGORIES.find((c) => c.id === id);
+}
+
+/** Laluan "Kembali" dari senarai aktiviti modul: ke kategori (jika ada lebih 1 modul) atau menu utama. */
+export function backPath(moduleId) {
+  const c = CATEGORIES.find((k) => k.modules.includes(moduleId));
+  return c && c.modules.length > 1 ? `/kategori/${c.id}` : '/utama';
+}
+
 export function getModule(id) {
   return MODULES.find((m) => m.id === id);
 }
@@ -168,5 +192,5 @@ export const MODULE_ICON = {
   hijaiyah: { kind: 'arabic', text: 'ب' },
   sambung: { kind: 'arabic', text: 'با' },
   bentuk: { kind: 'path', d: PATHS.bintang },
-  cabaran: { kind: 'path', d: 'M30 20H70V44A20 20 0 0 1 30 44ZM50 64V78M36 84H64M30 26H16Q16 46 32 48M70 26H84Q84 46 68 48' },
+  cabaran: { kind: 'path', d: TROPHY },
 };

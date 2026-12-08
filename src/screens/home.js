@@ -1,6 +1,7 @@
 import { logo, button, ICON, glyph, star } from '../ui/kit.js';
 import { render, GROUP_ORDER, CHARACTERS } from '../characters/index.js';
-import { MODULES, MODULE_ICON, getModule, getItem } from '../content/modules.js';
+import { CATEGORIES, getModule, getItem } from '../content/modules.js';
+import { MISSIONS } from '../content/missions.js';
 import { state, markOpened } from '../ui/state.js';
 import { go, bind } from '../ui/router.js';
 import { sfx } from '../audio/sfx.js';
@@ -57,22 +58,25 @@ export function home(root) {
       label: `Sambung ${last.name}, ${lastItem.label}`,
     }));
   }
-  cards.push(card({
-    action: 'missions', color: 'sun', cls: 'card-misi', icon: ICON.play,
-    title: 'Misi Karakter', sub: '<span class="card-sub">Jom bantu kawan-kawan!</span>',
-    peek: render('mimi', 'wave', { anim: null }), label: 'Misi Karakter',
-  }));
-  for (const m of MODULES) {
-    const total = m.items.length;
-    const done = state.done[m.id].size;
+  // Kad kategori (CATEGORIES): kemajuan = jumlah modul di dalamnya (+ langkah Misi Karakter)
+  for (const c of CATEGORIES) {
+    const mods = c.modules.map(getModule).filter(Boolean);
+    let total = mods.reduce((n, m) => n + m.items.length, 0);
+    let done = mods.reduce((n, m) => n + state.done[m.id].size, 0);
+    if (c.modules.includes('misi')) {
+      total += MISSIONS.reduce((n, ms) => n + ms.steps.length, 0);
+      done += MISSIONS.reduce((n, ms) => n + Math.min(state.missions[ms.id] || 0, ms.steps.length), 0);
+    }
     const full = done >= total;
-    const isNew = !state.opened.has(m.id) && done === 0;
+    const isNew = done === 0 && !mods.some((m) => state.opened.has(m.id));
+    const single = c.modules.length === 1;
     cards.push(card({
-      action: 'open', id: m.id, color: m.color, icon: glyph(MODULE_ICON[m.id]), title: m.name,
+      action: single ? 'open' : 'cat', id: single ? c.modules[0] : c.id, color: c.color,
+      icon: glyph(c.icon), title: c.name,
       sub: `<span class="progress"><span style="width:${(done / total) * 100}%"></span></span>`,
       badge: full ? `<span class="card-crown">${CROWN}</span>` : isNew ? '<span class="card-new">Baharu!</span>' : '',
-      peek: render(m.host, 'wave', { anim: null }),
-      label: `${m.name}, ${done} daripada ${total} siap${isNew ? ', baharu' : ''}`,
+      peek: render(c.host, 'wave', { anim: null }),
+      label: `${c.name}, ${done} daripada ${total} siap${isNew ? ', baharu' : ''}`,
     }));
   }
 
@@ -187,7 +191,7 @@ export function home(root) {
   const unbind = bind(root, {
     open: (el) => press(el, () => { markOpened(el.dataset.id); go(`/modul/${el.dataset.id}`); }),
     resume: (el) => press(el, () => go(`/surih/${state.last.m}/${state.last.i}`)),
-    missions: (el) => press(el, () => go('/misi')),
+    cat: (el) => press(el, () => go(`/kategori/${el.dataset.id}`)),
     parent: () => go('/ibubapa'),
     stickers: () => go('/pelekat'),
     poke: (el) => {

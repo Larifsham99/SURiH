@@ -2,6 +2,7 @@
  * Router hash ringkas. Laluan:
  *   #/               splash
  *   #/utama          halaman utama + pilihan modul
+ *   #/kategori/:id   kad modul dalam satu kategori
  *   #/modul/:id      pilihan aktiviti
  *   #/surih/:m/:i    ruang menyurih
  *   #/tahniah/:m/:i  kejayaan
