@@ -80,7 +80,7 @@ export function fill(root, { m, i }) {
         gap.classList.remove('is-hint');
         void gap.offsetWidth;
         gap.classList.add('is-hint');
-        say(`Cuba lagi! ${parts[0]} ${first} disambung dengan huruf apa? Pilih huruf untuk kotak kosong.`, 'think', 'nudge');
+        say(`Cuba sekali lagi! ${parts[0]} … ${parts.slice(1).join(' ')}!`, 'think', 'nudge');
         return;
       }
       done = true;
