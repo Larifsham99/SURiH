@@ -17,7 +17,7 @@ export function category(root, { id }) {
       return { id: mid, name: 'Misi Karakter', color: 'sun', icon: `<span class="cat-char">${render('mimi', 'wave', { anim: null })}</span>`, done, total };
     }
     const m = getModule(mid);
-    return { id: mid, name: m.name, color: m.color, icon: glyph(MODULE_ICON[mid]), done: state.done[mid].size, total: m.items.length };
+    return { id: mid, name: cat.labels?.[mid] || m.name, color: m.color, icon: glyph(MODULE_ICON[mid]), done: state.done[mid].size, total: m.items.length };
   });
 
   root.innerHTML = `
