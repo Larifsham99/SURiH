@@ -49,12 +49,13 @@ export function success(root, { m, i, id }) {
     </div>`}
     <div class="earned" aria-label="Dapat satu bintang">${star('earned-star')}<span>+1</span><span class="earned-sticker"></span></div>
     <div class="success-actions">
-      ${button({ label: 'Ulang', icon: ICON.redo, variant: 'plain', action: 'again' })}
+      ${button({ label: 'Menu', icon: ICON.home, variant: 'plain', action: 'menu', aria: mission ? 'Kembali ke menu misi' : 'Kembali ke menu aktiviti' })}
+      ${button({ label: 'Cuba lagi', icon: ICON.redo, variant: 'mimi', action: 'again', aria: 'Cuba sekali lagi' })}
       ${mission
         ? button({ label: 'Teruskan misi', icon: ICON.next, variant: 'sun', action: 'mission' })
         : next
         ? button({ label: 'Seterusnya', icon: ICON.next, variant: 'sun', action: 'next' })
-        : button({ label: 'Pilih lagi', icon: ICON.home, variant: 'sun', action: 'list' })}
+        : button({ label: 'Modul lain', icon: ICON.next, variant: 'sun', action: 'home' })}
     </div>
   </section>`;
 
@@ -70,8 +71,9 @@ export function success(root, { m, i, id }) {
   return bind(root, {
     again: () => go(`${base}/surih/${m}/${i}`),
     mission: () => go(base),
+    menu: () => go(mission ? base : `/modul/${m}`),
+    home: () => go('/utama'),
     next: () => go(`/surih/${m}/${next.id}`),
-    list: () => go(`/modul/${m}`),
     skipAlive: (el) => el.classList.add('is-skip'),
   });
 }

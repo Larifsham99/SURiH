@@ -144,7 +144,7 @@
   gap: var(--sp-4);
   background: var(--cream);
 }
-.trace-side--start { grid-area: start; }
+.trace-side--start { grid-area: start; display: flex; flex-direction: column; gap: var(--sp-3); }
 .trace-main { grid-area: main; display: flex; flex-direction: column; gap: var(--sp-3); min-height: 0; }
 .trace-side--end { grid-area: end; display: flex; flex-direction: column; gap: var(--sp-4); min-height: 0; align-items: center; }
 .trace-tools { display: flex; gap: var(--sp-3); }
@@ -210,6 +210,7 @@
       'coach coach count';
   }
   .trace-side--end { display: contents; }
+  .trace-side--start { flex-direction: row; }
   .trace-tools { grid-area: tools; }
   .trace-main { display: contents; }
   .trace-instr { grid-area: instr; font-size: var(--fs-sm); text-align: center; flex-wrap: wrap; justify-content: center; row-gap: 4px; }
@@ -247,7 +248,9 @@
 .success-girl { height: 100%; }
 .earned { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-xl); font-weight: 700; color: var(--white); animation: pop var(--t-pop) var(--ease-pop) 300ms both; }
 .earned-star { width: 64px; height: 64px; filter: drop-shadow(0 4px 0 var(--sun-deep)); }
-.success-actions { display: flex; gap: var(--sp-5); flex-wrap: wrap; justify-content: center; }
+.success-actions { display: flex; gap: var(--sp-4); flex-wrap: wrap; justify-content: center; align-items: center; }
+/* Tindakan utama (kanan) paling besar; Menu & Cuba lagi sekunder */
+.success-actions .btn--sun { min-width: 210px; font-size: 1.15em; }
 @media (prefers-reduced-motion: reduce) { .burst { animation: none; } }
 
 /* ---------- Ibu bapa (lebih tenang, untuk dewasa) ---------- */

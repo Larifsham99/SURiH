@@ -22,6 +22,8 @@ export const PATHS = {
   hati: 'M50 86C10 58 12 28 32 22 43 19 50 28 50 34 50 28 57 19 68 22 88 28 90 58 50 86Z',
 };
 
+import { EXTRA_SHAPES } from './shapes-extra.js';
+
 const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const lower = 'abcdefghijklmnopqrstuvwxyz'.split('');
 
@@ -71,7 +73,7 @@ export const MODULES = [
       ['bulatan', 'Bulatan'], ['segitiga', 'Segi tiga'], ['segiempat', 'Segi empat'],
       ['segiempattepat', 'Segi empat tepat'], ['bintang', 'Bintang'],
       ['bujur', 'Bujur'], ['wajik', 'Wajik'], ['hati', 'Hati'],
-    ].map(([id, label]) => ({ id, label, kind: 'path' })),
+    ].map(([id, label]) => ({ id, label, kind: 'path' })).concat(EXTRA_SHAPES),
   },
   {
     id: 'cabaran', name: 'Cabaran', color: 'sun', host: 'yaya',

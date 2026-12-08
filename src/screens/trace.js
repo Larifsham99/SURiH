@@ -72,6 +72,7 @@ export function trace(root, { m, i, id }) {
   <section class="screen trace" style="--c:var(--${mod.color});--c-deep:var(--${mod.color}-deep)">
     <div class="trace-side trace-side--start">
       ${button({ label: 'Kembali', icon: ICON.back, variant: 'plain', action: 'back', round: true })}
+      ${button({ label: 'Menu utama', icon: ICON.home, variant: 'plain', action: 'home', round: true })}
     </div>
 
     <div class="trace-main">
@@ -84,7 +85,7 @@ export function trace(root, { m, i, id }) {
 
     <div class="trace-side trace-side--end">
       <div class="trace-tools">
-        ${button({ label: 'Ulang semula', icon: ICON.redo, variant: 'sun', action: 'redo', round: true })}
+        ${button({ label: 'Cuba sekali lagi', icon: ICON.redo, variant: 'sun', action: 'redo', round: true })}
         ${hasAudio ? button({ label: 'Dengar', icon: ICON.sound, variant: 'mimi', action: 'sound', round: true }) : ''}
       </div>
       ${item.kind === 'number' ? apples(item.count) : ''}
@@ -181,6 +182,7 @@ export function trace(root, { m, i, id }) {
 
   const unbind = bind(root, {
     back: () => go(id ? base : `/modul/${m}`),
+    home: () => go('/utama'),
     redo: () => { tracer?.reset(); show('start'); },
     sound: () => audio.play(soundKey),
     demoDone: () => go(`${base}/tahniah/${m}/${i}`),

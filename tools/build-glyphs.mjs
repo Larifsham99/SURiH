@@ -13,6 +13,7 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { EXTRA_STROKES } from '../src/content/shapes-extra.js';
 
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/content/glyphs');
 const r1 = (v) => Math.round(v * 10) / 10;
@@ -146,6 +147,8 @@ const bentuk = {
   bujur: S(arc(50, 50, 38, 26, -90, -450)),
   wajik: S('M50 10L18 50L50 90L82 50Z'),
   hati: S('M50 32C46 22 40 18 32 18C22 18 15 26 15 36C15 54 34 68 50 84C66 68 85 54 85 36C85 26 78 18 68 18C60 18 54 22 50 32'),
+  // 50 bentuk tambahan: src/content/shapes-extra.js
+  ...Object.fromEntries(Object.entries(EXTRA_STROKES).map(([k, v]) => [k, S(...v)])),
 };
 
 const files = { 'garisan.json': garisan, 'abc.json': { ...upper, ...lower }, 'nombor.json': nombor, 'bentuk.json': bentuk };
