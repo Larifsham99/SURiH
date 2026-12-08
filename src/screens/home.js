@@ -123,13 +123,24 @@ export function home(root) {
       const d = Math.abs(r.top + r.height / 2 - mid);
       if (d < bd) { bd = d; best = c; }
     }
+    // Histeresis: kekal pada kad semasa kecuali kad lain jelas lebih dekat (elak fokus berkelip)
+    if (focused && best !== focused && y > 30) {
+      const r = focused.getBoundingClientRect();
+      if (Math.abs(r.top + r.height / 2 - mid) - bd < 40) best = focused;
+    }
     const on = y > 30 ? best : null;
     if (on && on !== focused) sfx('plip');
     focused = on;
     all.forEach((c) => c.classList.toggle('focus', c === on));
     screen.style.setProperty('--home-bg', on ? on.dataset.bg : '');
   };
-  const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+  let idleT = 0;
+  const onScroll = () => {
+    if (!raf) raf = requestAnimationFrame(update);
+    screen.classList.add('scrolling');
+    clearTimeout(idleT);
+    idleT = setTimeout(() => screen.classList.remove('scrolling'), 180);
+  };
   scroller.addEventListener('scroll', onScroll, { passive: true });
   list.addEventListener('scroll', onScroll, { passive: true });
   portrait.addEventListener('change', onScroll);
@@ -166,7 +177,7 @@ export function home(root) {
   });
 
   return () => {
-    unbind(); io.disconnect(); clearTimeout(pokeT);
+    unbind(); io.disconnect(); clearTimeout(pokeT); clearTimeout(idleT);
     if (raf) cancelAnimationFrame(raf);
     portrait.removeEventListener('change', onScroll);
   };

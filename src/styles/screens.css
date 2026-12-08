@@ -105,9 +105,14 @@
 .home-cast {
   --ch: min(21vh, 170px);
   display: flex; align-items: flex-end; justify-content: center;
-  height: calc(var(--ch) * (1 - 0.58 * var(--t)));
+  height: var(--ch);
   flex: none;
+  /* Kecilkan dengan transform (lancar, tiada susun atur semula setiap bingkai) */
+  transform: scale(calc(1 - 0.58 * var(--t)));
+  transform-origin: 50% 100%;
 }
+/* Semasa skrol: hentikan animasi watak supaya tidak bergetar */
+.home.scrolling .home-cast *, .home.scrolling .card-peek * { animation-play-state: paused !important; }
 .poke {
   position: relative; height: 100%;
   display: flex; align-items: flex-end;
@@ -191,6 +196,8 @@
   pointer-events: none; z-index: -1;
 }
 .module-card.focus .card-peek { opacity: 1; transform: none; }
+/* Watak mengintai statik (tiada lambaian) — elak getaran */
+.card-peek * { animation: none !important; }
 
 /* Lencana */
 .card-new {
