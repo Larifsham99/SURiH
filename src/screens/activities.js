@@ -69,7 +69,7 @@ export function activities(root, { id }) {
       </div>` : ''}
       <div class="tile-grid ${rtl ? 'is-rtl' : ''}" ${rtl ? 'dir="rtl"' : ''}>
         ${items.map((it) => `
-          <button class="tile ${done.has(it.id) ? 'is-done' : ''}" data-action="pick" data-item="${it.id}"
+          <button class="tile ${done.has(it.id) ? 'is-done' : ''} ${Array.from(it.label || '').length > 2 ? 'is-long' : ''}" data-action="pick" data-item="${it.id}"
             aria-label="${it.name || it.label}${done.has(it.id) ? ', sudah siap' : ''}">
             ${it.kind === 'set' ? `<span class="glyph-text">${it.label}</span><span class="tile-sub">Set</span>` : glyph(it)}
             ${done.has(it.id) ? star('tile-star') : ''}

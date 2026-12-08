@@ -326,6 +326,7 @@
 .tile:focus-visible { outline: 4px dashed var(--ink); outline-offset: 4px; }
 .tile .glyph-text { font-size: clamp(2.2rem, 1rem + 5vmin, 3.6rem); }
 .tile .glyph-ar { font-size: clamp(2.4rem, 1rem + 6vmin, 4rem); line-height: 1; margin-top: -0.2em; }
+.tile.is-long .glyph-ar { font-size: clamp(1.6rem, 0.6rem + 4.2vmin, 2.8rem); white-space: nowrap; }
 .tile .glyph-svg { width: 62%; height: 62%; }
 .tile.is-done { background: color-mix(in srgb, var(--c) 14%, var(--white)); }
 .tile-star { position: absolute; top: -10px; right: -10px; width: 36px; height: 36px; filter: drop-shadow(0 2px 0 var(--sun-deep)); }

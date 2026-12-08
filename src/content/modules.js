@@ -40,6 +40,12 @@ export const HIJAIYAH = [
 export const SAMBUNG = [
   ['با', 'Ba Alif'], ['تا', 'Ta Alif'], ['ثا', 'Tha Alif'], ['بر', 'Ba Ra'], ['بت', 'Ba Ta'], ['تب', 'Ta Ba'],
 ];
+// Gabungan tambahan untuk Cantum & Lengkap (belum ada strok surih)
+export const SAMBUNG_EXTRA = [
+  ['جا', 'Jim Alif'], ['نا', 'Nun Alif'], ['يا', 'Ya Alif'], ['سا', 'Sin Alif'], ['كا', 'Kaf Alif'], ['ما', 'Mim Alif'],
+  ['فا', 'Fa Alif'], ['بد', 'Ba Dal'], ['نر', 'Nun Ra'], ['مر', 'Mim Ra'], ['سب', 'Sin Ba'], ['كت', 'Kaf Ta'],
+];
+export const JOIN_SET = [...SAMBUNG, ...SAMBUNG_EXTRA];
 
 // Padan bentuk huruf — [huruf, nama, kedudukan 0 awal / 1 tengah / 2 akhir]; dipilih pemilik
 const T = '\u0640'; // tatweel: paparkan bentuk bersambung
@@ -99,11 +105,11 @@ export const MODULES = [
       // Surih: strok dalam hijaiyah.json (S1…)
       ...SAMBUNG.map(([c, name], i) => ({ id: `S${i + 1}`, label: c, name, kind: 'arabic', group: 'surih', level: 1 })),
       // Cantum: seret huruf berasingan supaya bercantum (skrin join.js)
-      ...SAMBUNG.map(([c, name], i) => ({ id: `J${i + 1}`, label: c, name, kind: 'arabic', group: 'cantum', level: 1, game: 'join', parts: Array.from(c) })),
+      ...JOIN_SET.map(([c, name], i) => ({ id: `J${i + 1}`, label: c, name, kind: 'arabic', group: 'cantum', level: 1, game: 'join', parts: Array.from(c) })),
       // Padan: pilih bentuk huruf di awal / tengah / akhir (skrin match.js)
       ...PADAN.map(([c, name, pos], i) => ({ id: `P${i + 1}`, label: c, name, kind: 'arabic', group: 'padan', level: 1, game: 'match', letter: c, pos })),
       // Lengkap: pilih huruf kedua yang hilang (skrin fill.js)
-      ...SAMBUNG.map(([c, name], i) => ({ id: `L${i + 1}`, label: `${c[0]}${T}؟`, name, kind: 'arabic', group: 'lengkap', level: 1, game: 'fill', parts: Array.from(c) })),
+      ...JOIN_SET.map(([c, name], i) => ({ id: `L${i + 1}`, label: `${c[0]}${T}؟`, name, kind: 'arabic', group: 'lengkap', level: 1, game: 'fill', parts: Array.from(c) })),
     ],
   },
   {

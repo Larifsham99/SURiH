@@ -1,11 +1,11 @@
 import { button, ICON } from '../ui/kit.js';
 import { render } from '../characters/index.js';
-import { getModule, getItem, SAMBUNG, TATWEEL } from '../content/modules.js';
+import { getModule, getItem, JOIN_SET, TATWEEL } from '../content/modules.js';
 import { go, bind } from '../ui/router.js';
 import { sfx } from '../audio/sfx.js';
 
 // Huruf kedua dalam semua gabungan — sumber pilihan pengganggu
-const POOL = [...new Set(SAMBUNG.map(([c]) => Array.from(c)[1]))];
+const POOL = [...new Set(JOIN_SET.map(([c]) => Array.from(c)[1]))];
 
 /**
  * Permainan Lengkapkan perkataan: perkataan bersambung dengan satu petak
