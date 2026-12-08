@@ -235,5 +235,60 @@
       {"dot":[52,84]},
       {"dot":[42,85]}
     ]
+  },
+  "S1": {
+    "dir": "rtl",
+    "note": "Ba+Alif. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M67 32C69 40 70 48 67 53C63 57 55 57 48 56C45 55 43 52 43 47L42 14"},
+      {"dot":[61,70]}
+    ]
+  },
+  "S2": {
+    "dir": "rtl",
+    "note": "Ta+Alif. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M67 32C69 40 70 48 67 53C63 57 55 57 48 56C45 55 43 52 43 47L42 14"},
+      {"dot":[63,24]},
+      {"dot":[54,25]}
+    ]
+  },
+  "S3": {
+    "dir": "rtl",
+    "note": "Tha+Alif. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M67 32C69 40 70 48 67 53C63 57 55 57 48 56C45 55 43 52 43 47L42 14"},
+      {"dot":[63,25]},
+      {"dot":[54,25]},
+      {"dot":[58.5,17]}
+    ]
+  },
+  "S4": {
+    "dir": "rtl",
+    "note": "Ba+Ra. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M69 32C71 40 72 48 68 53C64 56 58 57 53 56C49 55 47 50 46 45L45 36C44 48 42 58 38 64C35 69 30 72 24 70"},
+      {"dot":[63,71]}
+    ]
+  },
+  "S5": {
+    "dir": "rtl",
+    "note": "Ba+Ta. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M82 33C84 40 85 48 80 53C76 56 70 56 67 53C64 50 63 46 63 43C62 49 59 55 52 57C40 60 26 60 21 53C19 49 19 43 20 38"},
+      {"dot":[79,70]},
+      {"dot":[41,30]},
+      {"dot":[33,31]}
+    ]
+  },
+  "S6": {
+    "dir": "rtl",
+    "note": "Ta+Ba. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M82 33C84 40 85 48 80 53C76 56 70 56 67 53C64 50 63 46 63 43C62 49 59 55 52 57C40 60 26 60 21 53C19 49 19 43 20 38"},
+      {"dot":[86,22]},
+      {"dot":[75,24]},
+      {"dot":[37,70]}
+    ]
   }
 }

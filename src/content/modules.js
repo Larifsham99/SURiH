@@ -36,6 +36,11 @@ export const HIJAIYAH = [
   ['ن', 'Nun'], ['و', 'Wau'], ['ه', 'Ha'], ['لا', 'Lam Alif'], ['ء', 'Hamzah'], ['ي', 'Ya'],
 ];
 
+// Sambung huruf — gabungan 2 huruf (strok: hijaiyah.json S1…); senarai disahkan pemilik
+export const SAMBUNG = [
+  ['با', 'Ba Alif'], ['تا', 'Ta Alif'], ['ثا', 'Tha Alif'], ['بر', 'Ba Ra'], ['بت', 'Ba Ta'], ['تب', 'Ta Ba'],
+];
+
 /**
  * kind: 'path' = ikon garisan/bentuk; 'latin' / 'number' / 'arabic' = huruf
  * host: karakter yang menemani modul ini
@@ -65,7 +70,14 @@ export const MODULES = [
   },
   {
     id: 'hijaiyah', name: 'Hijaiyah', color: 'dina', host: 'dina',
-    items: HIJAIYAH.map(([c, name], i) => ({ id: `H${i + 1}`, label: c, name, kind: 'arabic' })),
+    groups: [
+      { id: 'huruf', label: 'ا ب ت' },
+      { id: 'sambung', label: 'بت' },
+    ],
+    items: [
+      ...HIJAIYAH.map(([c, name], i) => ({ id: `H${i + 1}`, label: c, name, kind: 'arabic', group: 'huruf' })),
+      ...SAMBUNG.map(([c, name], i) => ({ id: `S${i + 1}`, label: c, name, kind: 'arabic', group: 'sambung' })),
+    ],
   },
   {
     id: 'bentuk', name: 'Bentuk', color: 'mimi', host: 'dina',
