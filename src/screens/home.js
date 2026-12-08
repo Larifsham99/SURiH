@@ -1,50 +1,181 @@
-import { world, logo, button, ICON, glyph, star } from '../ui/kit.js';
-import { render, GROUP_ORDER } from '../characters/index.js';
-import { MODULES, MODULE_ICON } from '../content/modules.js';
-import { state } from '../ui/state.js';
+import { logo, button, ICON, glyph, star } from '../ui/kit.js';
+import { render, GROUP_ORDER, CHARACTERS } from '../characters/index.js';
+import { MODULES, MODULE_ICON, getModule, getItem } from '../content/modules.js';
+import { state, markOpened } from '../ui/state.js';
 import { go, bind } from '../ui/router.js';
 
-// Pose kumpulan di halaman utama (ikut lembaran rujukan): Dina tangan di pipi, Hana menuding, Yaya melambai
-const HOME_POSE = { dina: 'cheeks', hana: 'point', yaya: 'wave' };
+// Konsep B: wira (watak) mengecil bila skrol, kad di tengah skrin difokus & latar ikut warna kad.
 
-/** Skrin 2 + 3: Halaman utama dengan kad modul */
+/** Sapaan ikut waktu (jam 0–23). Malam: Mimi tidur. */
+export function greetingFor(hour) {
+  if (hour >= 5 && hour < 12) return { text: 'Selamat pagi!', night: false };
+  if (hour >= 12 && hour < 14) return { text: 'Selamat tengah hari!', night: false };
+  if (hour >= 14 && hour < 19) return { text: 'Selamat petang!', night: false };
+  return { text: 'Selamat malam!', night: true };
+}
+
+// Latar lembut (lebih pekat) ikut warna kad yang difokus
+const BG = { orange: '#ffd3a8', hana: '#dcc6ff', yaya: '#ffc2cc', dina: '#b4eef1', mimi: '#c4d7ff', sun: '#ffe48a' };
+const POKE = {
+  hana: ['Jom menyurih!', 'Hihi!', 'Saya Hana!'],
+  dina: ['Hai kawan!', 'Seronoknya!', 'Saya Dina!'],
+  yaya: ['Wah, hebat!', 'Jom main!', 'Saya Yaya!'],
+  mimi: ['Meow!', 'Meow meow!', 'Purrr…'],
+};
+const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5Z" fill="#ffc531" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+
+let greeted = false; // suara sapaan sekali sahaja setiap sesi
+
+function speak(text) {
+  if (greeted || !state.settings.sound || !('speechSynthesis' in window)) return;
+  const say = () => {
+    const v = speechSynthesis.getVoices().find((x) => /^(ms|id)/i.test(x.lang));
+    if (!v) return; // tiada suara Melayu → senyap (tiada suara asing)
+    greeted = true;
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = v; u.lang = v.lang; u.rate = 0.95; u.pitch = 1.15;
+    speechSynthesis.speak(u);
+  };
+  if (speechSynthesis.getVoices().length) say();
+  else speechSynthesis.addEventListener('voiceschanged', say, { once: true });
+}
+
+function card({ action, id = '', color, cls = '', icon, title, sub, badge = '', peek = '', label }) {
+  return `
+  <button class="module-card ${cls}" data-action="${action}" data-id="${id}" data-bg="${BG[color]}"
+    style="--c:var(--${color});--c-deep:var(--${color}-deep)" aria-label="${label}">
+    ${peek ? `<span class="card-peek" aria-hidden="true">${peek}</span>` : ''}
+    ${badge}
+    <span class="card-ico">${icon}</span>
+    <span class="card-txt"><span class="card-name">${title}</span>${sub}</span>
+    <span class="card-go" aria-hidden="true">${ICON.next}</span>
+  </button>`;
+}
+
+/** Skrin 2 + 3: Halaman utama */
 export function home(root) {
+  const g = greetingFor(new Date().getHours());
+  const pose = { dina: 'cheeks', hana: 'point', yaya: 'wave' };
+  const last = state.last && getModule(state.last.m);
+  const lastItem = last && getItem(last, state.last.i);
+
+  const cards = [];
+  if (lastItem) {
+    cards.push(card({
+      action: 'resume', color: last.color, cls: 'card-resume', icon: ICON.play,
+      title: 'Sambung', sub: `<span class="card-sub">${last.name} · ${lastItem.label}</span>`,
+      label: `Sambung ${last.name}, ${lastItem.label}`,
+    }));
+  }
+  cards.push(card({
+    action: 'missions', color: 'sun', cls: 'card-misi', icon: ICON.play,
+    title: 'Misi Karakter', sub: '<span class="card-sub">Jom bantu kawan-kawan!</span>',
+    peek: render('mimi', 'wave', { anim: null }), label: 'Misi Karakter',
+  }));
+  for (const m of MODULES) {
+    const total = m.items.length;
+    const done = state.done[m.id].size;
+    const full = done >= total;
+    const isNew = !state.opened.has(m.id) && done === 0;
+    cards.push(card({
+      action: 'open', id: m.id, color: m.color, icon: glyph(MODULE_ICON[m.id]), title: m.name,
+      sub: `<span class="progress"><span style="width:${(done / total) * 100}%"></span></span>`,
+      badge: full ? `<span class="card-crown">${CROWN}</span>` : isNew ? '<span class="card-new">Baharu!</span>' : '',
+      peek: render(m.host, 'wave', { anim: null }),
+      label: `${m.name}, ${done} daripada ${total} siap${isNew ? ', baharu' : ''}`,
+    }));
+  }
+
   root.innerHTML = `
   <section class="screen home">
-    ${world()}
-    <header class="home-top">
-      ${logo('sm')}
-      <button class="star-count" data-action="stickers" aria-label="${state.stars} bintang, ${state.stickers.size} pelekat. Buka koleksi pelekat">${star()}<span>${state.stars}</span><span class="sticker-mini" aria-hidden="true"></span><span>${state.stickers.size}</span></button>
-      ${button({ label: 'Untuk ibu bapa', icon: ICON.gear, variant: 'plain', action: 'parent', round: true })}
-    </header>
-    <div class="home-body">
-      <div class="home-hero">
-        <p class="bubble">Assalamualaikum! Jom menyurih bersama Hana, Dina dan Yaya!</p>
-        ${button({ label: 'Misi', icon: ICON.play, variant: 'sun', action: 'missions' })}
-        <div class="cast">
-          ${GROUP_ORDER.map((id) => render(id, HOME_POSE[id])).join('')}
-          ${render('mimi')}
+    <div class="home-scroll">
+      <header class="home-hero">
+        <div class="hero-bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="home-top">
+          <span class="home-logo">${logo('sm')}</span>
+          <button class="star-count" data-action="stickers" aria-label="${state.stars} bintang, ${state.stickers.size} pelekat. Buka koleksi pelekat">${star()}<span>${state.stars}</span><span class="sticker-mini" aria-hidden="true"></span><span>${state.stickers.size}</span></button>
+          ${button({ label: 'Untuk ibu bapa', icon: ICON.gear, variant: 'plain', action: 'parent', round: true })}
         </div>
-      </div>
-      <nav class="module-grid" aria-label="Modul">
-        ${MODULES.map((m) => {
-          const total = m.items.length;
-          const done = state.done[m.id].size;
-          return `
-          <button class="module-card" data-action="open" data-id="${m.id}" style="--c:var(--${m.color});--c-deep:var(--${m.color}-deep)"
-            aria-label="${m.name}, ${done} daripada ${total} siap">
-            <span class="module-art">${glyph(MODULE_ICON[m.id])}</span>
-            <span class="module-name">${m.name}</span>
-            <span class="progress" style="--c:var(--${m.color})"><span style="width:${(done / total) * 100}%"></span></span>
-          </button>`;
-        }).join('')}
-      </nav>
+        <p class="hello">Assalamualaikum! ${g.text}<small>Pilih satu untuk mula menyurih</small></p>
+        <div class="home-cast">
+          ${GROUP_ORDER.map((id) => `<button class="poke" data-action="poke" data-id="${id}" aria-label="${CHARACTERS[id].name}">${render(id, pose[id])}</button>`).join('')}
+          <button class="poke" data-action="poke" data-id="mimi" aria-label="Mimi">${render('mimi', g.night ? 'sleep' : 'idle')}</button>
+        </div>
+      </header>
+      <nav class="home-list" aria-label="Modul">${cards.join('')}</nav>
     </div>
   </section>`;
-  return bind(root, {
-    open: (el) => go(`/modul/${el.dataset.id}`),
+
+  const screen = root.querySelector('.home');
+  const scroller = root.querySelector('.home-scroll');
+  const list = root.querySelector('.home-list');
+  const hero = root.querySelector('.home-hero');
+  const all = [...list.children];
+  const portrait = matchMedia('(orientation: portrait)');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Kad muncul bila masuk skrin
+  const io = new IntersectionObserver((es) => es.forEach((x) => {
+    if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); }
+  }), { threshold: 0.2 });
+  all.forEach((c, i) => { c.style.setProperty('--r', i % 2 ? '3deg' : '-3deg'); io.observe(c); });
+
+  // Skrol: wira mengecil (potret), kad tengah difokus, latar ikut warna
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const src = portrait.matches ? scroller : list;
+    const y = src.scrollTop;
+    hero.style.setProperty('--t', portrait.matches ? Math.min(1, y / 200).toFixed(3) : 0);
+    const box = src.getBoundingClientRect();
+    const mid = box.top + box.height * 0.6;
+    let best = null, bd = Infinity;
+    for (const c of all) {
+      const r = c.getBoundingClientRect();
+      const d = Math.abs(r.top + r.height / 2 - mid);
+      if (d < bd) { bd = d; best = c; }
+    }
+    const on = y > 30 ? best : null;
+    all.forEach((c) => c.classList.toggle('focus', c === on));
+    screen.style.setProperty('--home-bg', on ? on.dataset.bg : '');
+  };
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+  scroller.addEventListener('scroll', onScroll, { passive: true });
+  list.addEventListener('scroll', onScroll, { passive: true });
+  portrait.addEventListener('change', onScroll);
+  update();
+
+  speak(`Assalamualaikum! ${g.text}`);
+
+  // Tekan: picit + getaran ringan, kemudian buka
+  const press = (el, then) => {
+    navigator.vibrate?.(12);
+    if (reduce) return then();
+    el.classList.remove('squish'); void el.offsetWidth; el.classList.add('squish');
+    setTimeout(then, 160);
+  };
+  let pokeT = 0;
+  const unbind = bind(root, {
+    open: (el) => press(el, () => { markOpened(el.dataset.id); go(`/modul/${el.dataset.id}`); }),
+    resume: (el) => press(el, () => go(`/surih/${state.last.m}/${state.last.i}`)),
+    missions: (el) => press(el, () => go('/misi')),
     parent: () => go('/ibubapa'),
     stickers: () => go('/pelekat'),
-    missions: () => go('/misi'),
+    poke: (el) => {
+      navigator.vibrate?.(8);
+      const w = el.querySelector('.char-wrap');
+      w.classList.remove('char-hop'); void w.offsetWidth; w.classList.add('char-hop');
+      const lines = POKE[el.dataset.id];
+      el.querySelector('.poke-say')?.remove();
+      el.insertAdjacentHTML('beforeend', `<span class="poke-say">${lines[Math.floor(Math.random() * lines.length)]}</span>`);
+      clearTimeout(pokeT);
+      pokeT = setTimeout(() => { el.querySelector('.poke-say')?.remove(); w.classList.remove('char-hop'); }, 1400);
+    },
   });
+
+  return () => {
+    unbind(); io.disconnect(); clearTimeout(pokeT);
+    if (raf) cancelAnimationFrame(raf);
+    portrait.removeEventListener('change', onScroll);
+  };
 }
