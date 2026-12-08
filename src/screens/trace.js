@@ -164,7 +164,7 @@ export function trace(root, { m, i, id }) {
             later(nextStep, 900);
           } else {
             show('complete');
-            later(() => go(`${base}/tahniah/${m}/${i}`), 900);
+            later(() => go(`${base}/tahniah/${m}/${i}`, { replace: true }), 900);
           }
         }
       },
@@ -186,7 +186,7 @@ export function trace(root, { m, i, id }) {
     home: () => go('/utama'),
     redo: () => { tracer?.reset(); show('start'); },
     sound: () => audio.play(soundKey),
-    demoDone: () => go(`${base}/tahniah/${m}/${i}`),
+    demoDone: () => go(`${base}/tahniah/${m}/${i}`, { replace: true }),
   });
   return () => {
     unbind();

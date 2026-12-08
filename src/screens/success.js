@@ -69,11 +69,11 @@ export function success(root, { m, i, id }) {
   });
 
   return bind(root, {
-    again: () => go(`${base}/surih/${m}/${i}`),
+    again: () => go(`${base}/surih/${m}/${i}`, { replace: true }),
     mission: () => go(base),
     menu: () => go(mission ? base : `/modul/${m}`),
     home: () => go('/utama'),
-    next: () => go(`/surih/${m}/${next.id}`),
+    next: () => go(`/surih/${m}/${next.id}`, { replace: true }),
     skipAlive: (el) => el.classList.add('is-skip'),
   });
 }

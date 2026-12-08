@@ -10,6 +10,10 @@
  */
 const routes = [];
 let cleanup = null;
+// Salinan ringkas sejarah navigasi, supaya butang "Kembali" & butang back
+// peranti sama-sama pulang ke menu (bukan ke aktiviti sebelumnya).
+const stack = [];
+let replacing = false;
 
 export function route(pattern, screen) {
   const keys = [];
@@ -21,11 +25,27 @@ export function route(pattern, screen) {
 
 export function go(path, { replace = false } = {}) {
   const hash = '#' + path;
+  if (hash === location.hash) return;
+  // Sasaran ialah halaman sebelumnya → berundur, jangan tambah entri baharu
+  if (!replace && stack.length > 1 && stack[stack.length - 2] === hash) {
+    history.back();
+    return;
+  }
+  replacing = replace;
   if (replace) location.replace(hash);
   else location.hash = hash;
 }
 
+function track() {
+  const hash = location.hash || '#/';
+  if (stack.length > 1 && stack[stack.length - 2] === hash) stack.pop();
+  else if (replacing && stack.length) stack[stack.length - 1] = hash;
+  else if (stack[stack.length - 1] !== hash) stack.push(hash);
+  replacing = false;
+}
+
 function resolve() {
+  track();
   const path = location.hash.slice(1) || '/';
   for (const r of routes) {
     const m = path.match(r.re);
