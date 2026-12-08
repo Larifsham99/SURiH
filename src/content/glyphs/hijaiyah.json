@@ -516,5 +516,166 @@
       {"d":"M26 14L42 45"},
       {"dot":[72,68]}
     ]
+  },
+  "S35": {
+    "dir": "rtl",
+    "note": "Ta+Ra. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S4 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M69 32C71 40 72 48 68 53C64 56 58 57 53 56C49 55 47 50 46 45L45 36C44 48 42 58 38 64C35 69 30 72 24 70"},
+      {"dot":[73,22]},
+      {"dot":[64,22]}
+    ]
+  },
+  "S36": {
+    "dir": "rtl",
+    "note": "Tha+Ra. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S4 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M69 32C71 40 72 48 68 53C64 56 58 57 53 56C49 55 47 50 46 45L45 36C44 48 42 58 38 64C35 69 30 72 24 70"},
+      {"dot":[72,23]},
+      {"dot":[63,23]},
+      {"dot":[67.5,15]}
+    ]
+  },
+  "S37": {
+    "dir": "rtl",
+    "note": "Ta+Zai. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S16 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M72 42L72 50C72 54 69 56 64 56L56 56C51 55 48 52 47 47L46 42C46 50 46 56 45 60C44 65 41 69 36 71C31 73 26 73 20 73"},
+      {"dot":[74,23]},
+      {"dot":[65,23]},
+      {"dot":[36,23]}
+    ]
+  },
+  "S38": {
+    "dir": "rtl",
+    "note": "Tha+Ba. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S6 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M82 33C84 40 85 48 80 53C76 56 70 56 67 53C64 50 63 46 63 43C62 49 59 55 52 57C40 60 26 60 21 53C19 49 19 43 20 38"},
+      {"dot":[87,22]},
+      {"dot":[77,22]},
+      {"dot":[82,14]},
+      {"dot":[37,70]}
+    ]
+  },
+  "S39": {
+    "dir": "rtl",
+    "note": "Nun+Ba. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S6 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M82 33C84 40 85 48 80 53C76 56 70 56 67 53C64 50 63 46 63 43C62 49 59 55 52 57C40 60 26 60 21 53C19 49 19 43 20 38"},
+      {"dot":[78,19]},
+      {"dot":[37,70]}
+    ]
+  },
+  "S40": {
+    "dir": "rtl",
+    "note": "Ya+Ba. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S6 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M82 33C84 40 85 48 80 53C76 56 70 56 67 53C64 50 63 46 63 43C62 49 59 55 52 57C40 60 26 60 21 53C19 49 19 43 20 38"},
+      {"dot":[84,70]},
+      {"dot":[74,70]},
+      {"dot":[37,70]}
+    ]
+  },
+  "S41": {
+    "dir": "rtl",
+    "note": "Ba+Tha. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S5 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M82 33C84 40 85 48 80 53C76 56 70 56 67 53C64 50 63 46 63 43C62 49 59 55 52 57C40 60 26 60 21 53C19 49 19 43 20 38"},
+      {"dot":[79,70]},
+      {"dot":[41,31]},
+      {"dot":[33,31]},
+      {"dot":[37,23]}
+    ]
+  },
+  "S42": {
+    "dir": "rtl",
+    "note": "Ta+Dal. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S12 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M72 33C74 40 75 47 71 52C67 56 60 57 54 56C50 55 48 48 46 40L44 30C47 40 50 48 49 53C46 58 34 59 27 57C24 56 23 53 24 50"},
+      {"dot":[75,22]},
+      {"dot":[66,22]}
+    ]
+  },
+  "S43": {
+    "dir": "rtl",
+    "note": "Nun+Dal. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S12 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M72 33C74 40 75 47 71 52C67 56 60 57 54 56C50 55 48 48 46 40L44 30C47 40 50 48 49 53C46 58 34 59 27 57C24 56 23 53 24 50"},
+      {"dot":[69,19]}
+    ]
+  },
+  "S44": {
+    "dir": "rtl",
+    "note": "Ya+Dal. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S12 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M72 33C74 40 75 47 71 52C67 56 60 57 54 56C50 55 48 48 46 40L44 30C47 40 50 48 49 53C46 58 34 59 27 57C24 56 23 53 24 50"},
+      {"dot":[71,71]},
+      {"dot":[61,71]}
+    ]
+  },
+  "S45": {
+    "dir": "rtl",
+    "note": "Syin+Ba. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S32 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M92 43L92 52C92 55 90 57 86 57C81 57 78 54 78 50L78 46C78 52 77 56 72 57C67 57 64 54 63 50L63 46C63 52 61 56 56 57C50 57 46 55 45 51L44 44C44 51 41 54 36 55C31 56 24 57 15 57C10 56 7 53 7 49L8 45"},
+      {"dot":[82,34]},
+      {"dot":[73,34]},
+      {"dot":[77.5,26]},
+      {"dot":[24,67]}
+    ]
+  },
+  "S46": {
+    "dir": "rtl",
+    "note": "Kaf+Tha. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S33 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M85 23C80 25 74 27 70 29L69 34C70 37 73 40 75 42L77 46L77 51C77 55 75 57 70 57L62 57C58 56 55 54 55 50L54 44C54 49 53 52 50 53C46 55 41 57 35 57L24 57C20 56 17 54 16 50C16 47 17 45 19 44"},
+      {"dot":[37,35]},
+      {"dot":[29,35]},
+      {"dot":[33,27]}
+    ]
+  },
+  "S47": {
+    "dir": "rtl",
+    "note": "Mim+Zai. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S31 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M63 54C62 47 65 41 71 41C77 41 80 47 80 52C80 56 77 57 72 57L66 57C62 57 59 56 55 56L45 56C41 55 39 51 38 47L37 43C37 50 37 56 36 60C35 65 31 70 25 72C21 73 16 73 11 73"},
+      {"dot":[33,22]}
+    ]
+  },
+  "S48": {
+    "dir": "rtl",
+    "note": "Lam+Ta. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S27 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M86 9L86 50C86 54 84 56 79 56L72 56C67 56 63 54 62 50L62 39C62 46 61 50 56 52C50 55 44 56 34 57L26 57C18 56 13 52 12 46C12 42 13 40 15 38"},
+      {"dot":[45,29]},
+      {"dot":[36,29]}
+    ]
+  },
+  "S49": {
+    "dir": "rtl",
+    "note": "Nun+Wau. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S28 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M69 42L69 50C69 54 66 56 61 56L48 56C46 52 46 46 46 44C45 42 42 41 39 41C35 41 32 43 31 47C31 52 33 55 38 55L45 56C46 60 46 64 44 67C41 71 35 73 24 73"},
+      {"dot":[68,21]}
+    ]
+  },
+  "S50": {
+    "dir": "rtl",
+    "note": "Ya+Wau. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S28 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M69 42L69 50C69 54 66 56 61 56L48 56C46 52 46 46 46 44C45 42 42 41 39 41C35 41 32 43 31 47C31 52 33 55 38 55L45 56C46 60 46 64 44 67C41 71 35 73 24 73"},
+      {"dot":[73,68]},
+      {"dot":[64,68]}
+    ]
+  },
+  "S51": {
+    "dir": "rtl",
+    "note": "Ta+Zal. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Badan sama seperti S15 (titik berbeza). Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M69 42L69 50C69 54 66 56 61 56L52 56C48 55 46 52 45 46L43 37C41 33 37 30 31 29C37 30 41 33 43 37L45 46C45 52 43 55 39 56L28 57"},
+      {"dot":[74,22]},
+      {"dot":[65,22]},
+      {"dot":[35,20]}
+    ]
   }
 }

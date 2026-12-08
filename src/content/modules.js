@@ -46,6 +46,13 @@ export const SAMBUNG = [
 export const SAMBUNG_EXTRA = [
   ['جا', 'Jim Alif'], ['نا', 'Nun Alif'], ['يا', 'Ya Alif'], ['سا', 'Sin Alif'], ['كا', 'Kaf Alif'], ['ما', 'Mim Alif'],
   ['فا', 'Fa Alif'], ['بد', 'Ba Dal'], ['نر', 'Nun Ra'], ['مر', 'Mim Ra'], ['سب', 'Sin Ba'], ['كت', 'Kaf Ta'],
+  // +32 gabungan pelbagai huruf (Peringkat 1: 50 soalan Cantum & Lengkap)
+  ['حب', 'Ha Ba'], ['خد', 'Kha Dal'], ['شر', 'Syin Ra'], ['صب', 'Sad Ba'], ['ضر', 'Dad Ra'], ['طب', 'Ta Ba'],
+  ['ظا', 'Za Alif'], ['عب', 'Ain Ba'], ['غر', 'Ghain Ra'], ['فت', 'Fa Ta'], ['قد', 'Qaf Dal'], ['كر', 'Kaf Ra'],
+  ['لب', 'Lam Ba'], ['مد', 'Mim Dal'], ['نب', 'Nun Ba'], ['هد', 'Ha Dal'], ['يد', 'Ya Dal'], ['ثر', 'Tha Ra'],
+  ['جد', 'Jim Dal'], ['حر', 'Ha Ra'], ['خا', 'Kha Alif'], ['يس', 'Ya Sin'], ['شب', 'Syin Ba'], ['صا', 'Sad Alif'],
+  ['بع', 'Ba Ain'], ['فر', 'Fa Ra'], ['قا', 'Qaf Alif'], ['لم', 'Lam Mim'], ['من', 'Mim Nun'], ['نو', 'Nun Wau'],
+  ['بز', 'Ba Zai'], ['تذ', 'Ta Zal'],
 ];
 export const JOIN_SET = [...SAMBUNG, ...SAMBUNG_EXTRA];
 // Gabungan yang ada strok surih (S1… dalam hijaiyah.json, ikut urutan ini)
@@ -56,6 +63,10 @@ const SURIH_MORE = [
   ['فا', 'Fa Alif'], ['قا', 'Qaf Alif'], ['لب', 'Lam Ba'], ['بو', 'Ba Wau'], ['ها', 'Ha Alif'],
   ['نر', 'Nun Ra'], ['مر', 'Mim Ra'], ['سب', 'Sin Ba'], ['كت', 'Kaf Ta'],
   ['بلا', 'Ba Lam Alif', 2],
+  // S35–S51: badan sama seperti sambungan sedia ada, titik berbeza
+  ['تر', 'Ta Ra'], ['ثر', 'Tha Ra'], ['تز', 'Ta Zai'], ['ثب', 'Tha Ba'], ['نب', 'Nun Ba'], ['يب', 'Ya Ba'],
+  ['بث', 'Ba Tha'], ['تد', 'Ta Dal'], ['ند', 'Nun Dal'], ['يد', 'Ya Dal'], ['شب', 'Syin Ba'], ['كث', 'Kaf Tha'],
+  ['مز', 'Mim Zai'], ['لت', 'Lam Ta'], ['نو', 'Nun Wau'], ['يو', 'Ya Wau'], ['تذ', 'Ta Zal'],
 ];
 const SURIH_SET = [...SAMBUNG, ...SAMBUNG_EXTRA.filter(([c]) => ['جا', 'نا', 'يا', 'كا', 'ما', 'بد'].includes(c)), ...SURIH_MORE];
 
@@ -66,6 +77,15 @@ export const FORMS = [(c) => c + T, (c) => T + c + T, (c) => T + c];
 export const POS_NAME = ['awal', 'tengah', 'akhir'];
 export const PADAN = [
   ['ع', 'Ain', 0], ['ه', 'Ha', 1], ['ك', 'Kaf', 2], ['ب', 'Ba', 0], ['ج', 'Jim', 1], ['م', 'Mim', 2],
+  // +44 (Peringkat 1: 50 soalan Padan) — hanya huruf yang bersambung kedua-dua belah
+  ['ت', 'Ta', 1], ['س', 'Sin', 2], ['ف', 'Fa', 0], ['ن', 'Nun', 1], ['ص', 'Sad', 2], ['ل', 'Lam', 0],
+  ['ح', 'Ha', 2], ['ق', 'Qaf', 1], ['ي', 'Ya', 0], ['غ', 'Ghain', 2], ['ش', 'Syin', 1], ['ط', 'Ta', 0],
+  ['ث', 'Tha', 2], ['خ', 'Kha', 0], ['ض', 'Dad', 1], ['ظ', 'Za', 2], ['ك', 'Kaf', 0], ['م', 'Mim', 1],
+  ['ع', 'Ain', 2], ['ب', 'Ba', 1], ['ه', 'Ha', 0], ['ج', 'Jim', 2], ['ل', 'Lam', 1], ['ن', 'Nun', 2],
+  ['س', 'Sin', 0], ['ف', 'Fa', 1], ['ت', 'Ta', 2], ['ص', 'Sad', 0], ['ح', 'Ha', 1], ['ي', 'Ya', 2],
+  ['ق', 'Qaf', 0], ['غ', 'Ghain', 1], ['ش', 'Syin', 2], ['ث', 'Tha', 0], ['ط', 'Ta', 1], ['خ', 'Kha', 2],
+  ['ض', 'Dad', 0], ['ظ', 'Za', 1], ['ع', 'Ain', 1], ['ه', 'Ha', 2], ['ب', 'Ba', 2], ['م', 'Mim', 0],
+  ['ك', 'Kaf', 1], ['ج', 'Jim', 0],
 ];
 
 /**
