@@ -45,16 +45,31 @@ function apples(n) {
   return `<div class="count-card" aria-label="${n} biji epal">${apple.repeat(n)}</div>`;
 }
 
-/** Skrin 5: Ruang menyurih */
-export function trace(root, { m, i, id }) {
+/** Uji Kemahiran: tahap yang ada (bertahap, bantuan makin kurang) */
+export const SKILL_LEVELS = [
+  { name: 'Surih', verb: 'Surih' },                       // 1: dengan garis panduan
+  { name: 'Tiru', verb: 'Tiru', blank: true, tol: 13 },   // 2: lihat contoh, tulis di kotak kosong
+];
+
+/** Kad contoh huruf untuk tahap Tiru */
+function modelCard(item) {
+  return `<div class="model-card" aria-label="Contoh: ${item.name || item.label}">
+    <span class="model-tag">Contoh</span>${glyph(item)}</div>`;
+}
+
+/** Skrin 5: Ruang menyurih (juga Uji Kemahiran: lvl = '1' | '2') */
+export function trace(root, { m, i, id, lvl }) {
   // Dalam misi: laluan bermula /misi/:id (kembali & tahniah ikut misi)
   const base = id ? `/misi/${id}` : '';
   const mod = getModule(m);
   const item = getItem(mod, i);
   if (!item) return go('/utama', { replace: true });
-  if (!id) setLast(m, i);
+  const level = lvl ? Number(lvl) : 0;
+  const L = SKILL_LEVELS[level - 1];
+  if (lvl && (!L || item.kind === 'set')) return go(`/modul/${m}`, { replace: true });
+  if (!id && !level) setLast(m, i);
   const soundKey = clipKey(m, item);
-  const hasAudio = audio.has(soundKey); // butang hanya jika rakaman wujud
+  const hasAudio = !level && audio.has(soundKey); // butang hanya jika rakaman wujud (Uji: tiada audio — VO ditangguh)
   // Cabaran: 5 surihan berturut-turut; modul lain: satu surihan
   const steps = item.kind === 'set'
     ? buildChallenge(i, state.done)
@@ -67,6 +82,8 @@ export function trace(root, { m, i, id }) {
   };
   const glyph = stepGlyph(0);
   const isSet = steps.length > 1;
+  const levelDots = () => SKILL_LEVELS.map((_, k) => `<i class="${k < level - 1 ? 'is-done' : k === level - 1 ? 'is-now' : ''}"></i>`).join('');
+  const title = level ? `Tahap ${level}: ${L.verb} ${KIND_WORD[item.kind]} ${item.name || item.label}` : null;
   const dots = () => steps.map((_, k) => `<i class="${k < step ? 'is-done' : k === step ? 'is-now' : ''}"></i>`).join('');
 
   root.innerHTML = `
@@ -77,11 +94,13 @@ export function trace(root, { m, i, id }) {
     </div>
 
     <div class="trace-main">
-      <p class="trace-instr">${ICON.finger}<span>${isSet ? stepInstr(0) : instruction(mod, item)}</span>${isSet ? `<span class="set-dots" role="img" aria-label="Cabaran ${item.label}: ${steps.length} surihan">${dots()}</span>` : ''}</p>
-      <div class="slate" id="slate">
+      <p class="trace-instr">${ICON.finger}<span>${title || (isSet ? stepInstr(0) : instruction(mod, item))}</span>${isSet ? `<span class="set-dots" role="img" aria-label="Cabaran ${item.label}: ${steps.length} surihan">${dots()}</span>` : ''}${level ? `<span class="set-dots" role="img" aria-label="Tahap ${level} daripada ${SKILL_LEVELS.length}">${levelDots()}</span>` : ''}</p>
+      ${L?.blank ? `<div class="copy-row">${modelCard(item)}` : ''}
+      <div class="slate ${L?.blank ? 'slate--copy' : ''}" id="slate">
         ${glyph ? '' : guidePreview(item)}
         ${!glyph && import.meta.env.DEV ? '<span class="dev-tag">Pratonton — data laluan: Fasa 4</span>' : ''}
       </div>
+      ${L?.blank ? '</div>' : ''}
     </div>
 
     <div class="trace-side trace-side--end">
@@ -91,7 +110,7 @@ export function trace(root, { m, i, id }) {
       </div>
       ${item.kind === 'number' ? apples(item.count) : ''}
       <div class="coach">
-        <p class="bubble coach-bubble">Mula di titik hijau!</p>
+        <p class="bubble coach-bubble">${L?.blank ? 'Lihat contoh, tulis sendiri!' : 'Mula di titik hijau!'}</p>
         <div class="coach-char">${render(mod.host, 'idle')}</div>
       </div>
       ${!glyph && import.meta.env.DEV ? button({ label: 'Selesai (demo)', variant: 'plain', action: 'demoDone' }).replace('btn ', 'btn dev-btn ') : ''}
@@ -145,6 +164,7 @@ export function trace(root, { m, i, id }) {
     if (import.meta.env.DEV) root.querySelector('#slate').dataset.glyph = `${steps[step].module}/${steps[step].id}`; // untuk ujian e2e
     tracer = createTracer(root.querySelector('#slate'), g, {
       colors: { main, deep, soft: withAlpha(main, 0.15), ink: withAlpha(main, 0.45) },
+      ...(L?.blank ? { blank: true, tolerance: L.tol } : {}),
       onEvent(type, d) {
         if (type === 'badStart') {
           badStarts++;
@@ -162,6 +182,12 @@ export function trace(root, { m, i, id }) {
             show('stepDone');
             root.querySelector('.set-dots').innerHTML = steps.map((_, k) => `<i class="${k <= step ? 'is-done' : ''}"></i>`).join('');
             later(nextStep, 900);
+          } else if (level && level < SKILL_LEVELS.length) {
+            show('stepDone');
+            later(() => go(`/uji/${m}/${i}/${level + 1}`, { replace: true }), 900);
+          } else if (level) {
+            show('complete');
+            later(() => go(`/uji/${m}/${i}/tahniah`, { replace: true }), 900);
           } else {
             show('complete');
             later(() => go(`${base}/tahniah/${m}/${i}`, { replace: true }), 900);

@@ -1,7 +1,7 @@
 import { button, ICON, star } from '../ui/kit.js';
 import { render, PRAISE, pick, nextCheerer } from '../characters/index.js';
 import { getModule, getItem, nextItem, playPath } from '../content/modules.js';
-import { markDone, advanceMission, state } from '../ui/state.js';
+import { markDone, markSkill, advanceMission, state } from '../ui/state.js';
 import { getMission } from '../content/missions.js';
 import { getSticker } from '../content/stickers.js';
 import { stickerHTML } from '../ui/sticker.js';
@@ -20,10 +20,11 @@ function confetti() {
 }
 
 /** Skrin 6: Kejayaan */
-export function success(root, { m, i, id }) {
+export function success(root, { m, i, id, uji }) {
   const mod = getModule(m);
   const item = getItem(mod, i);
   if (!item) return go('/utama', { replace: true });
+  if (uji) markSkill(m, i);
   const saved = markDone(m, i);
   const next = nextItem(mod, i);
   // Fasa C: dalam misi — tandakan langkah semasa & butang kembali ke misi
@@ -42,7 +43,7 @@ export function success(root, { m, i, id }) {
   <section class="screen success" style="--c:var(--${mod.color});--c-deep:var(--${mod.color}-deep)">
     <div class="burst" aria-hidden="true"></div>
     <div class="confetti" aria-hidden="true">${confetti()}</div>
-    <h1 class="praise">${pick(PRAISE)}</h1>
+    <h1 class="praise">${uji ? 'Lulus Uji!' : pick(PRAISE)}</h1>
     ${alive || `<div class="success-cast">
       <div class="success-girl">${render(who, 'cheer', { anim: 'cheer' })}</div>
       <div class="success-mimi">${render('mimi', 'cheer', { anim: 'hop-loop' })}</div>
@@ -69,11 +70,11 @@ export function success(root, { m, i, id }) {
   });
 
   return bind(root, {
-    again: () => go(`${base}${playPath(m, item)}`, { replace: true }),
+    again: () => go(uji ? `/uji/${m}/${i}/1` : `${base}${playPath(m, item)}`, { replace: true }),
     mission: () => go(base),
     menu: () => go(mission ? base : `/modul/${m}`),
     home: () => go('/utama'),
-    next: () => go(playPath(m, next), { replace: true }),
+    next: () => go(uji ? `/uji/${m}/${next.id}/1` : playPath(m, next), { replace: true }),
     skipAlive: (el) => el.classList.add('is-skip'),
   });
 }

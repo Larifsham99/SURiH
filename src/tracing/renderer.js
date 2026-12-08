@@ -73,10 +73,30 @@ function arrowHead(ctx, a, b, color) {
  * @param current indeks strok semasa
  * @param colors { main, deep, soft }
  */
-export function drawGuide(ctx, view, strokes, current, colors) {
+/** Mod "Tiru": tiada panduan — lukis hanya bahagian yang sudah ditulis anak. */
+function drawWritten(ctx, strokes, current, colors) {
+  ctx.strokeStyle = colors.main;
+  ctx.fillStyle = colors.main;
+  ctx.lineWidth = SOLID_W;
+  strokes.forEach((s, i) => {
+    const pts = s.checkpoints;
+    if (s.isDot) {
+      if (!s.isDone) return;
+      ctx.beginPath();
+      ctx.arc(pts[0][0], pts[0][1], 4.6, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    const reached = s.isDone ? pts.length - 1 : i === current ? s.index - 1 : 0;
+    if (reached > 0) polyline(ctx, pts, 0, reached);
+  });
+}
+
+export function drawGuide(ctx, view, strokes, current, colors, blank = false) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   boxTransform(ctx, view);
+  if (blank) return drawWritten(ctx, strokes, current, colors);
 
   // 1. Trek lembut semua strok
   ctx.strokeStyle = colors.soft;
