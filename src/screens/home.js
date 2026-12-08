@@ -110,11 +110,14 @@ export function home(root) {
   // Skrol: wira mengecil (potret), kad tengah difokus, latar ikut warna
   let raf = 0;
   let focused = null;
+  let range = 0; // jarak skrol untuk wira mengecil sepenuhnya (= tinggi maks − min)
+  const measure = () => { range = Math.max(1, -parseFloat(getComputedStyle(hero).top) || 200); };
+  measure();
   const update = () => {
     raf = 0;
+    // Baca dahulu (elak susun atur paksa), tulis kemudian
     const src = portrait.matches ? scroller : list;
     const y = src.scrollTop;
-    hero.style.setProperty('--t', portrait.matches ? Math.min(1, y / 200).toFixed(3) : 0);
     const box = src.getBoundingClientRect();
     const mid = box.top + box.height * 0.6;
     let best = null, bd = Infinity;
@@ -129,11 +132,15 @@ export function home(root) {
       if (Math.abs(r.top + r.height / 2 - mid) - bd < 40) best = focused;
     }
     const on = y > 30 ? best : null;
-    if (on && on !== focused) sfx('plip');
+    hero.style.setProperty('--t', portrait.matches ? Math.min(1, y / range).toFixed(3) : 0);
+    if (on === focused) return;
+    if (on) sfx('plip');
+    focused?.classList.remove('focus');
+    on?.classList.add('focus');
     focused = on;
-    all.forEach((c) => c.classList.toggle('focus', c === on));
     screen.style.setProperty('--home-bg', on ? on.dataset.bg : '');
   };
+  const onResize = () => { measure(); onScroll(); };
   let idleT = 0;
   const onScroll = () => {
     if (!raf) raf = requestAnimationFrame(update);
@@ -143,7 +150,8 @@ export function home(root) {
   };
   scroller.addEventListener('scroll', onScroll, { passive: true });
   list.addEventListener('scroll', onScroll, { passive: true });
-  portrait.addEventListener('change', onScroll);
+  portrait.addEventListener('change', onResize);
+  window.addEventListener('resize', onResize);
   update();
 
   if (!chimed) { chimed = true; sfx('chime'); }
@@ -179,6 +187,7 @@ export function home(root) {
   return () => {
     unbind(); io.disconnect(); clearTimeout(pokeT); clearTimeout(idleT);
     if (raf) cancelAnimationFrame(raf);
-    portrait.removeEventListener('change', onScroll);
+    portrait.removeEventListener('change', onResize);
+    window.removeEventListener('resize', onResize);
   };
 }
