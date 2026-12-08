@@ -95,6 +95,11 @@ export function mountPlayground(screen, { reduce, colors, onBead }) {
   beads.forEach((b, i) => b.addEventListener('click', () => onBead(i)));
 
   return {
+    /** Cuitan di ruang kosong karusel: cari mainan di bawah titik itu & cetuskan. */
+    tapAt: (x, y) => {
+      const toy = document.elementsFromPoint(x, y).map((el) => el.closest('.pg > *')).find((el) => el && el.parentElement === back);
+      toy?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    },
     setActive: (i) => beads.forEach((b, k) => b.classList.toggle('on', k === i)),
     destroy: () => { clearInterval(timer); back.remove(); front.remove(); },
   };
