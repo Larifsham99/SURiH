@@ -23,7 +23,7 @@ Live: https://larifsham99.github.io/SURiH/ (auto-deploy setiap push ke `claude/j
 | Bentuk strok huruf/nombor/bentuk | `src/content/glyphs/*.json` (jana: `npm run glyphs` ← `tools/build-glyphs.mjs`); hijaiyah disunting dengan `tools/stroke-editor.html` |
 | Set Cabaran | `src/content/challenge.js` |
 | Pelekat & syarat | `src/content/stickers.js`, paparan `src/ui/sticker.js` |
-| Enjin menyurih | `src/tracing/`: `tracer.js` (komponen), `session.js` (aliran strok), `evaluator.js` (penilaian), `input.js` (sentuhan/stylus), `renderer.js` (kanvas), `geometry.js`, `tracer.css` — dok: `docs/tracing-engine.md` |
+| Enjin menyurih | `src/tracing/`: `tracer.js` (komponen), `session.js` (aliran strok), `evaluator.js` (penilaian), `input.js` (sentuhan/stylus), `renderer.js` (kanvas), `geometry.js`, `tracer.css`; pad lakaran bebas `sketch.js` + padanan longgar `sketch-match.js` (Latih & Uji: Tiru/Sendiri/soalan Tulis) — dok: `docs/tracing-engine.md` |
 | Misi Karakter (4 misi × 3 langkah) | data `src/content/missions.js`; skrin `src/screens/mission.js` (`/misi`, `/misi/:id`; surih/tahniah dalam misi ikut laluan `/misi/:id/…`); kemajuan `state.missions` |
 | Permainan Cantum huruf (seret huruf hijaiyah → bersambung) | skrin `src/screens/join.js` (`/cantum/:m/:i`); item `game: 'join'` dalam `modules.js` (tab `cantum`), `playPath()` pilih laluan; gaya `.join-*` dalam `screens.css` |
 | Permainan Padan bentuk huruf (awal/tengah/akhir) | skrin `src/screens/match.js` (`/padan/:m/:i`); data `PADAN`, `FORMS` dalam `modules.js` (tab `padan`, `game: 'match'`); gaya `.match-*` |

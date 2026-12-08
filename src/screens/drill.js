@@ -2,6 +2,7 @@
  * Latih & Uji (Tulisan Arab)
  *   /latih              Peta Mahkota: 8 set huruf, status setiap huruf
  *   /latih/:set/tubi    Latih tubi: setiap huruf × 4 peringkat (Surih → Pudar → Tiru → Sendiri)
+ *                       Tiru, Sendiri & soalan Tulis = pad lakaran bebas (padanan longgar, butang Siap)
  *   /latih/:set/uji     Ujian rawak 10 soalan (cari sama, kira titik, tulis, bentuk awal/tengah/akhir)
  * Tiada bunyi gagal / markah rendah: salah → "Cuba sekali lagi!" dan boleh cuba lagi.
  */
@@ -9,6 +10,7 @@ import { button, ICON } from '../ui/kit.js';
 import { render, react } from '../characters/index.js';
 import { getGlyph } from '../content/glyphs/index.js';
 import { createTracer } from '../tracing/tracer.js';
+import { createSketch } from '../tracing/sketch.js';
 import { go, bind } from '../ui/router.js';
 import { sfx } from '../audio/sfx.js';
 import { state, startDrillSession, recordAnswer, markTrained } from '../ui/state.js';
@@ -20,8 +22,8 @@ const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L1
 export const STAGES = [
   { name: 'Surih' },                                 // garis panduan penuh
   { name: 'Pudar', faint: true },                    // garis panduan pudar
-  { name: 'Tiru', blank: true, model: true, tol: 13 }, // lihat contoh, tulis di kotak kosong
-  { name: 'Sendiri', blank: true, tol: 14 },          // tanpa contoh
+  { name: 'Tiru', blank: true, model: true },        // lihat contoh, lakar bebas di kotak kosong
+  { name: 'Sendiri', blank: true },                  // tanpa contoh, lakar bebas
 ];
 
 const ar = (c) => `<span class="glyph-ar" dir="rtl" lang="ar">${c}</span>`;
@@ -65,16 +67,17 @@ function shell(root, { title, main, coachText }) {
   return { say, show, stop: () => clearTimeout(poseT) };
 }
 
-/** Pasang enjin menyurih dalam slate; pulang tracer */
+/** Pasang enjin menyurih (atau pad lakaran bebas untuk peringkat blank) dalam slate */
 function mountTracer(root, letterId, stage, onEvent) {
   const slate = root.querySelector('#slate');
   if (import.meta.env.DEV) slate.dataset.glyph = `hijaiyah/${letterId}`; // untuk ujian e2e
   const cs = getComputedStyle(root.querySelector('.drill'));
   const main = cs.getPropertyValue('--c').trim();
   const deep = cs.getPropertyValue('--c-deep').trim();
-  return createTracer(slate, getGlyph('hijaiyah', letterId), {
+  const glyph = getGlyph('hijaiyah', letterId);
+  if (stage.blank) return createSketch(slate, glyph, { colors: { main: deep, soft: withAlpha(main, 0.22) } });
+  return createTracer(slate, glyph, {
     colors: { main, deep, soft: withAlpha(main, 0.15), ink: withAlpha(main, 0.45) },
-    ...(stage.blank ? { blank: true, tolerance: stage.tol } : {}),
     ...(stage.faint ? { faint: true } : {}),
     onEvent,
   });
@@ -84,7 +87,26 @@ function slateHtml(letter, stage) {
   const model = stage.model
     ? `<div class="model-card" aria-label="Contoh: ${letter.name}"><span class="model-tag">Contoh</span>${ar(letter.label)}</div>`
     : '';
-  return stage.model ? `<div class="copy-row">${model}<div class="slate slate--copy" id="slate"></div></div>` : '<div class="slate" id="slate"></div>';
+  const slate = stage.model ? `<div class="copy-row">${model}<div class="slate slate--copy" id="slate"></div></div>` : '<div class="slate" id="slate"></div>';
+  return stage.blank ? `${slate}<div class="dr-act">${SKETCH_BTNS}</div>` : slate;
+}
+
+const SKETCH_BTNS = button({ label: 'Padam', icon: ICON.redo, variant: 'sun', action: 'erase' })
+  + button({ label: 'Siap', icon: ICON.check, variant: 'dina', action: 'done' });
+
+/**
+ * Semak lakaran bebas. Tiada bunyi gagal: salah → "Cuba sekali lagi!" & kotak dikosongkan;
+ * selepas 2 kali, bentuk huruf pudar ditunjuk sebagai bantuan.
+ * @returns true jika diterima
+ */
+function checkSketch(pad, ui, fails, later) {
+  if (pad.empty) { ui.say('Lukis huruf dahulu!', 'point', 'nudge'); return null; }
+  if (pad.check().ok) return true;
+  sfx('tryAgain');
+  if (fails + 1 >= 2) { pad.hint(); ui.say('Ikut bentuk pudar ini ya!', 'point', 'bob'); }
+  else ui.say('Cuba sekali lagi!', 'think', 'nudge');
+  later(() => pad.clear(), 700);
+  return false;
 }
 
 // ================================================================ Peta Mahkota
@@ -144,11 +166,16 @@ export function drillTrain(root, { set }) {
   const titleEl = root.querySelector('.dr-title');
   const dotsEl = root.querySelector('.set-dots');
   const mainEl = root.querySelector('.dr-main');
-  root.querySelector('.trace-tools').innerHTML = button({ label: 'Cuba sekali lagi', icon: ICON.redo, variant: 'sun', action: 'redo', round: true });
+  const tools = root.querySelector('.trace-tools');
+  const REDO = button({ label: 'Cuba sekali lagi', icon: ICON.redo, variant: 'sun', action: 'redo', round: true });
+  let fails = 0;
+  let busy = false;
 
   function load() {
     tracer?.destroy();
     badStarts = 0;
+    fails = 0;
+    busy = false;
     const { letter, stage, k } = steps[step];
     const li = Math.floor(step / STAGES.length);
     titleEl.innerHTML = `${stage.name} huruf ${letter.name} <small class="dr-count">${li + 1}/${S.letters.length}</small>`;
@@ -156,8 +183,16 @@ export function drillTrain(root, { set }) {
     dotsEl.setAttribute('aria-label', `Peringkat ${k + 1} daripada ${STAGES.length}`);
     dotsEl.innerHTML = STAGES.map((_, j) => `<i class="${j < k ? 'is-done' : j === k ? 'is-now' : ''}"></i>`).join('');
     mainEl.innerHTML = slateHtml(letter, stage);
-    ui.say(stage.blank ? (stage.model ? 'Lihat contoh, tulis sendiri!' : 'Tulis sendiri tanpa contoh!') : stage.faint ? 'Garisan semakin pudar!' : 'Mula di titik hijau!');
+    tools.innerHTML = stage.blank ? '' : REDO;
+    ui.say(stage.blank ? (stage.model ? 'Lihat contoh, tulis sendiri! Kemudian tekan Siap.' : 'Tulis sendiri tanpa contoh! Kemudian tekan Siap.') : stage.faint ? 'Garisan semakin pudar!' : 'Mula di titik hijau!');
     tracer = mountTracer(root, letter.id, stage, onEvent);
+  }
+
+  function sketchDone() {
+    if (busy || !tracer) return;
+    const r = checkSketch(tracer, ui, fails, later);
+    if (r === false) fails++;
+    if (r) { busy = true; onEvent('complete'); }
   }
 
   function onEvent(type, d) {
@@ -203,6 +238,8 @@ export function drillTrain(root, { set }) {
     back: () => go('/latih'),
     home: () => go('/utama'),
     redo: () => { tracer?.reset(); ui.show('start'); },
+    erase: () => { if (!busy) tracer?.clear(); },
+    done: sketchDone,
     uji: () => go(`/latih/${S.id}/uji`, { replace: true }),
     map: () => go('/latih'),
   });
@@ -251,13 +288,8 @@ export function drillQuiz(root, { set }) {
 
     if (q.type === 'tulis') {
       mainEl.innerHTML = slateHtml(letter, STAGES[2]);
-      ui.say('Lihat contoh, tulis sendiri!');
-      tracer = mountTracer(root, letter.id, STAGES[2], (type, d) => {
-        if (type === 'retry') { retries = d.retries; sfx('tryAgain'); ui.show('retry'); if (d.retries >= 2) tracer.demo(); }
-        else if (type === 'off') ui.show('off');
-        else if (type === 'strokeDone' && d.index < d.count - 1) sfx('strokeOk');
-        else if (type === 'complete') { sfx('letterDone'); answered(retries <= 1); }
-      });
+      ui.say('Lihat contoh, tulis sendiri! Kemudian tekan Siap.');
+      tracer = mountTracer(root, letter.id, STAGES[2]);
       return;
     }
     let ask;
@@ -348,6 +380,14 @@ export function drillQuiz(root, { set }) {
     back: () => go('/latih'),
     home: () => go('/utama'),
     pick,
+    erase: () => { if (!locked) tracer?.clear(); },
+    done: () => {
+      if (locked || !tracer) return;
+      const r = checkSketch(tracer, ui, retries, later);
+      if (r === false) retries++;
+      // dikira betul untuk penguasaan jika diterima dalam 2 cubaan pertama (sebelum bantuan)
+      if (r) { sfx('letterDone'); answered(retries <= 1); }
+    },
     again: () => drillQuizAgain(),
     map: () => go('/latih'),
   });
