@@ -735,6 +735,7 @@ button.star-count:active { transform: translateY(2px); }
   font-size: var(--fs-lg); font-weight: 800; text-align: center;
 }
 .fill-ask svg { width: 1.3em; height: 1.3em; color: var(--c); flex-shrink: 0; }
+.fill-gap.is-hint { animation: join-pop 500ms var(--ease-pop) 2; background: color-mix(in srgb, var(--c) 20%, var(--white)); }
 .fill-ask.is-nudge { animation: pop 320ms var(--ease-pop); background: color-mix(in srgb, var(--c) 18%, var(--white)); }
 .fill-slate.is-solved .fill-ask, .fill-slate.is-solved .fill-word, .fill-slate.is-solved .match-choices { display: none; }
 .fill-slate.is-solved .fill-done { display: flex; animation: join-pop var(--t-pop) var(--ease-pop); }

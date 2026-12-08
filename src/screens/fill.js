@@ -56,6 +56,7 @@ export function fill(root, { m, i }) {
 
   const slate = root.querySelector('.fill-slate');
   const ask = root.querySelector('.fill-ask');
+  const gap = root.querySelector('.fill-gap');
   const bubble = root.querySelector('.coach-bubble');
   const coach = root.querySelector('.coach-char');
   const say = (text, pose = 'idle', anim = 'bob') => {
@@ -76,12 +77,15 @@ export function fill(root, { m, i }) {
         ask.classList.remove('is-nudge');
         void ask.offsetWidth;
         ask.classList.add('is-nudge');
-        say('Cuba yang lain!', 'think', 'nudge');
+        gap.classList.remove('is-hint');
+        void gap.offsetWidth;
+        gap.classList.add('is-hint');
+        say('Hampir! Pilih huruf yang hilang dalam kotak itu.', 'think', 'nudge');
         return;
       }
       done = true;
       el.classList.add('is-ok');
-      root.querySelector('.fill-gap').textContent = answer;
+      gap.textContent = answer;
       sfx('pop');
       say(`Hebat! ${item.name}`, 'cheer', 'cheer');
       later(() => { slate.classList.add('is-solved'); sfx('chime'); }, 700);
