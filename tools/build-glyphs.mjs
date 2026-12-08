@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { EXTRA_STROKES } from '../src/content/shapes-extra.js';
 import { EXTRA_LINE_STROKES } from '../src/content/lines-extra.js';
+import { MORE_STROKES } from '../src/content/shapes-more.js';
 
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/content/glyphs');
 const r1 = (v) => Math.round(v * 10) / 10;
@@ -152,6 +153,8 @@ const bentuk = {
   hati: S('M50 32C46 22 40 18 32 18C22 18 15 26 15 36C15 54 34 68 50 84C66 68 85 54 85 36C85 26 78 18 68 18C60 18 54 22 50 32'),
   // 50 bentuk tambahan: src/content/shapes-extra.js
   ...Object.fromEntries(Object.entries(EXTRA_STROKES).map(([k, v]) => [k, S(...v)])),
+  // 142 bentuk bertema: src/content/shapes-more.js
+  ...Object.fromEntries(Object.entries(MORE_STROKES).map(([k, v]) => [k, S(...v)])),
 };
 
 const files = { 'garisan.json': garisan, 'abc.json': { ...upper, ...lower }, 'nombor.json': nombor, 'bentuk.json': bentuk };

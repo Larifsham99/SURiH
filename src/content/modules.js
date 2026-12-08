@@ -24,6 +24,7 @@ export const PATHS = {
 
 import { EXTRA_SHAPES } from './shapes-extra.js';
 import { EXTRA_LINES, LINE_GROUPS } from './lines-extra.js';
+import { MORE_SHAPES, SHAPE_GROUPS, GROUP_OF } from './shapes-more.js';
 
 const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const lower = 'abcdefghijklmnopqrstuvwxyz'.split('');
@@ -123,7 +124,11 @@ export const MODULES = [
       ['bulatan', 'Bulatan'], ['segitiga', 'Segi tiga'], ['segiempat', 'Segi empat'],
       ['segiempattepat', 'Segi empat tepat'], ['bintang', 'Bintang'],
       ['bujur', 'Bujur'], ['wajik', 'Wajik'], ['hati', 'Hati'],
-    ].map(([id, label]) => ({ id, label, kind: 'path' })).concat(EXTRA_SHAPES),
+    ].map(([id, label]) => ({ id, label, kind: 'path' })).concat(EXTRA_SHAPES)
+      .map((it) => ({ ...it, group: GROUP_OF[it.id] }))
+      // 200 bentuk dalam 8 tab bertema (shapes-more.js)
+      .concat(MORE_SHAPES),
+    groups: SHAPE_GROUPS,
   },
   {
     id: 'cabaran', name: 'Cabaran', color: 'sun', host: 'yaya',
