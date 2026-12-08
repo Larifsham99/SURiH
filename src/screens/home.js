@@ -173,6 +173,9 @@ export function home(root) {
     let best = null, bp = 0;
     ps.forEach((p, i) => { all[i].style.setProperty('--p', p.toFixed(3)); if (p > bp) { bp = p; best = all[i]; } });
     hero.style.setProperty('--t', portrait.matches ? Math.min(1, y / range).toFixed(3) : 0);
+    // Ruang di bawah kad → manik penunjuk diletak di bawah kad (tidak menindih kad di telefon potret)
+    const cb = all.reduce((m, c) => Math.max(m, c.getBoundingClientRect().bottom), 0);
+    if (cb) screen.style.setProperty('--cards-b', Math.round(screen.getBoundingClientRect().bottom - cb) + 'px');
     const on = bp > 0.6 ? best : focused;
     if (on === focused) return;
     if (focused) sfx('plip');

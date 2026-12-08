@@ -452,7 +452,7 @@
   50% { transform: translate(66vw, -4px) rotate(-6deg); } 75% { transform: translate(36vw, -34px) rotate(8deg); }
 }
 @keyframes pg-loop { 50% { transform: scale(1.5) rotate(360deg); } }
-.pg-beads { left: 0; right: 0; bottom: calc(100px + var(--safe-b)); display: flex; justify-content: center; gap: 8px; pointer-events: none !important; }
+.pg-beads { left: 0; right: 0; bottom: clamp(calc(8px + var(--safe-b)), calc(var(--cards-b, 130px) - 30px), calc(100px + var(--safe-b))); display: flex; justify-content: center; gap: 8px; pointer-events: none !important; }
 .pg-bead {
   width: 16px; height: 16px; border-radius: 50%;
   background: var(--c) !important; border: 3px solid var(--white) !important;

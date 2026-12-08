@@ -31,7 +31,7 @@ export function createTracer(container, glyph, opts = {}) {
   const colors = { main: '#7b3fe4', deep: '#5a24b8', soft: 'rgba(123,63,228,.14)', ink: 'rgba(123,63,228,.45)', inkOff: 'rgba(43,35,80,.18)', ...opts.colors };
   const emit = opts.onEvent || (() => {});
   const tolerance = opts.tolerance ?? DEFAULT_TOLERANCE;
-  const session = createGlyphSession(glyph, { tolerance });
+  const session = createGlyphSession(glyph, { tolerance, ...(opts.completeRatio ? { completeRatio: opts.completeRatio } : {}) });
 
   // --- DOM ---
   container.classList.add('tracer');
