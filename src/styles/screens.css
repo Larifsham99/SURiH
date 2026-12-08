@@ -193,6 +193,8 @@
 }
 .card-ico .glyph-svg, .card-ico > svg { width: 50px; height: 50px; }
 .card-ico .glyph-text { font-size: 2.3rem; }
+/* "123" (3 aksara) — kecilkan sedikit supaya muat dalam kotak ikon */
+.module-card[data-id='nombor'] .card-ico .glyph-text { font-size: 1.8rem; letter-spacing: -0.02em; }
 .module-card.focus .card-ico { animation: wiggle 1.3s ease-in-out infinite; }
 @keyframes wiggle { 25% { rotate: -8deg; } 75% { rotate: 8deg; } }
 .card-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -286,6 +288,12 @@
 /* ---------- 4. Pilihan aktiviti ---------- */
 .activities { background: var(--c-soft); gap: var(--sp-4); }
 .activities .host { height: clamp(72px, 12vmin, 110px); }
+/* Skrin sempit (telefon potret): tajuk tidak pecah baris; butang Uji turun ke baris sendiri supaya tidak terpotong */
+@media (max-width: 560px) {
+  .activities .topbar { flex-wrap: wrap; row-gap: var(--sp-3); }
+  .activities .title-sticker { white-space: nowrap; }
+  .activities .topbar [data-action='test'] { order: 9; flex-basis: 100%; justify-content: center; }
+}
 .segmented {
   align-self: center;
   display: inline-flex; gap: var(--sp-2);
