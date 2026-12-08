@@ -3,6 +3,7 @@ import { render, GROUP_ORDER, CHARACTERS } from '../characters/index.js';
 import { MODULES, MODULE_ICON, getModule, getItem } from '../content/modules.js';
 import { state, markOpened } from '../ui/state.js';
 import { go, bind } from '../ui/router.js';
+import { sfx } from '../audio/sfx.js';
 
 // Konsep B: wira (watak) mengecil bila skrol, kad di tengah skrin difokus & latar ikut warna kad.
 
@@ -24,21 +25,7 @@ const POKE = {
 };
 const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5Z" fill="#ffc531" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 
-let greeted = false; // suara sapaan sekali sahaja setiap sesi
-
-function speak(text) {
-  if (greeted || !state.settings.sound || !('speechSynthesis' in window)) return;
-  const say = () => {
-    const v = speechSynthesis.getVoices().find((x) => /^(ms|id)/i.test(x.lang));
-    if (!v) return; // tiada suara Melayu → senyap (tiada suara asing)
-    greeted = true;
-    const u = new SpeechSynthesisUtterance(text);
-    u.voice = v; u.lang = v.lang; u.rate = 0.95; u.pitch = 1.15;
-    speechSynthesis.speak(u);
-  };
-  if (speechSynthesis.getVoices().length) say();
-  else speechSynthesis.addEventListener('voiceschanged', say, { once: true });
-}
+let chimed = false; // loceng sapaan sekali sahaja setiap sesi
 
 function card({ action, id = '', color, cls = '', icon, title, sub, badge = '', peek = '', label }) {
   return `
@@ -122,6 +109,7 @@ export function home(root) {
 
   // Skrol: wira mengecil (potret), kad tengah difokus, latar ikut warna
   let raf = 0;
+  let focused = null;
   const update = () => {
     raf = 0;
     const src = portrait.matches ? scroller : list;
@@ -136,6 +124,8 @@ export function home(root) {
       if (d < bd) { bd = d; best = c; }
     }
     const on = y > 30 ? best : null;
+    if (on && on !== focused) sfx('plip');
+    focused = on;
     all.forEach((c) => c.classList.toggle('focus', c === on));
     screen.style.setProperty('--home-bg', on ? on.dataset.bg : '');
   };
@@ -145,11 +135,12 @@ export function home(root) {
   portrait.addEventListener('change', onScroll);
   update();
 
-  speak(`Assalamualaikum! ${g.text}`);
+  if (!chimed) { chimed = true; sfx('chime'); }
 
   // Tekan: picit + getaran ringan, kemudian buka
   const press = (el, then) => {
     navigator.vibrate?.(12);
+    sfx('pop');
     if (reduce) return then();
     el.classList.remove('squish'); void el.offsetWidth; el.classList.add('squish');
     setTimeout(then, 160);
@@ -163,6 +154,7 @@ export function home(root) {
     stickers: () => go('/pelekat'),
     poke: (el) => {
       navigator.vibrate?.(8);
+      sfx(el.dataset.id === 'mimi' ? 'meow' : 'boing');
       const w = el.querySelector('.char-wrap');
       w.classList.remove('char-hop'); void w.offsetWidth; w.classList.add('char-hop');
       const lines = POKE[el.dataset.id];
