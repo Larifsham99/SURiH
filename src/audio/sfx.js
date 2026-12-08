@@ -138,7 +138,7 @@ const SOUNDS = {
   toggleOn: { p: 1, len: 0.12, jit: 0.01, play: (S) => { tone(S, { f0: 700, dur: 0.04, vol: 0.07, type: 'triangle' }); tone(S, { f0: 1050, dur: 0.06, vol: 0.07, at: 0.055 }); } },
   toggleOff: { p: 1, len: 0.12, jit: 0.01, play: (S) => { tone(S, { f0: 1050, dur: 0.04, vol: 0.07, type: 'triangle' }); tone(S, { f0: 700, dur: 0.06, vol: 0.06, at: 0.055 }); } },
   // fokus kad bertukar semasa skrol: "plip" sangat lembut
-  plip: { p: 0, len: 0.06, gap: 70, play: (S) => tone(S, { f0: 1300, f1: 1700, dur: 0.06, vol: 0.035 }) },
+  plip: { p: 1, len: 0.07, gap: 70, play: (S) => { tone(S, { f0: 1200, f1: 1650, dur: 0.07, vol: 0.07 }); tone(S, { f0: 2400, dur: 0.04, vol: 0.02, at: 0.02 }); } },
 
   // ── Sedia ada (dikekalkan) ───────────────────────────────────
   // tekan kad / pilih jawapan: "pop" naik
@@ -202,6 +202,9 @@ export function sfx(name) {
     if (s.p === 0) return;                                          // bunyi halus diam semasa bunyi lain
     if (now - ring.t < 150) return;                                 // jangan tindih permulaan bunyi kejayaan
   }
+  // Belum ada sentuhan pengguna (cth. loceng semasa aplikasi baru dibuka): pelayar telefon
+  // menyekat audio — jangan beratur, nanti semua berbunyi serentak pada sentuhan pertama.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   const c = ac();
   if (!c) return;
   const jit = s.jit ?? 0.05;
