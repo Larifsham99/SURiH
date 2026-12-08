@@ -1,6 +1,6 @@
 import { logo, button, ICON, glyph, star } from '../ui/kit.js';
 import { render, GROUP_ORDER, CHARACTERS } from '../characters/index.js';
-import { CATEGORIES, getModule, getItem } from '../content/modules.js';
+import { CATEGORIES, getModule, getItem, playPath } from '../content/modules.js';
 import { MISSIONS } from '../content/missions.js';
 import { state, markOpened } from '../ui/state.js';
 import { go, bind } from '../ui/router.js';
@@ -29,6 +29,28 @@ const POKE = {
 };
 const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5Z" fill="#ffc531" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 
+/**
+ * Kad "Fokus Sekarang": dari aktiviti terakhir, cari item pertama yang belum siap
+ * dalam kumpulan yang sama (hab: kumpulan + peringkat). Pulang null jika tiada aktiviti terakhir.
+ */
+export function focusOf(last, done) {
+  const mod = last && getModule(last.m);
+  const at = mod && getItem(mod, last.i);
+  if (!at) return null;
+  const scope = mod.items.filter((x) => x.group === at.group && x.level === at.level);
+  const doneSet = done[mod.id] || new Set();
+  const start = scope.indexOf(at);
+  const order = [...scope.slice(start), ...scope.slice(0, start)];
+  const current = order.find((x) => !doneSet.has(x.id)) || at;
+  const ci = scope.indexOf(current);
+  const from = Math.max(0, Math.min(ci - 4, scope.length - 6));
+  return {
+    mod, current, all: !order.some((x) => !doneSet.has(x.id)),
+    row: scope.slice(from, from + 6).map((x) => ({ item: x, done: doneSet.has(x.id), now: x === current })),
+    done: scope.filter((x) => doneSet.has(x.id)).length, total: scope.length,
+  };
+}
+
 let chimed = false; // loceng sapaan sekali sahaja setiap sesi
 
 function card({ action, id = '', color, cls = '', icon, title, sub, badge = '', peek = '', label }) {
@@ -48,15 +70,20 @@ function card({ action, id = '', color, cls = '', icon, title, sub, badge = '', 
 export function home(root) {
   const g = greetingFor(new Date().getHours());
   const pose = { dina: 'cheeks', hana: 'point', yaya: 'wave' };
-  const last = state.last && getModule(state.last.m);
-  const lastItem = last && getItem(last, state.last.i);
 
   const cards = [];
-  if (lastItem) {
+  const f = focusOf(state.last, state.done);
+  if (f) {
+    const ar = f.current.kind === 'arabic';
+    const row = f.row.map(({ item, done, now }) =>
+      `<i class="${now ? 'is-now' : done ? 'is-done' : ''}">${glyph(item)}</i>`).join('');
     cards.push(card({
-      action: 'resume', color: last.color, cls: 'card-resume', icon: ICON.play,
-      title: 'Sambung', sub: `<span class="card-sub">${last.name} · ${lastItem.label}</span>`,
-      label: `Sambung ${last.name}, ${lastItem.label}`,
+      action: 'focus', id: f.mod.id, color: f.mod.color, cls: 'card-focus', icon: glyph(f.current),
+      title: f.mod.name,
+      badge: `<span class="focus-badge">${star()} Fokus Sekarang</span>`,
+      sub: `<span class="focus-row" ${ar ? 'dir="rtl"' : ''} aria-hidden="true">${row}</span>
+        <span class="progress"><span style="width:${(f.done / f.total) * 100}%"></span></span>`,
+      label: `Fokus sekarang: ${f.mod.name}, ${f.current.name || f.current.label}. ${f.done} daripada ${f.total} siap`,
     }));
   }
   // Kad kategori (CATEGORIES): kemajuan = jumlah modul di dalamnya (+ langkah Misi Karakter)
@@ -193,7 +220,7 @@ export function home(root) {
   let closeSheet = () => {};
   const unbind = bind(root, {
     open: (el) => press(el, () => { markOpened(el.dataset.id); go(`/modul/${el.dataset.id}`); }),
-    resume: (el) => press(el, () => go(`/surih/${state.last.m}/${state.last.i}`)),
+    focus: (el) => press(el, () => { const f = focusOf(state.last, state.done); go(playPath(f.mod.id, f.current)); }),
     cat: (el) => press(el, () => go(`/kategori/${el.dataset.id}`)),
     parent: () => go('/ibubapa'),
     progress: () => { closeSheet = openProgress(screen, { onParent: () => go('/ibubapa') }); },
