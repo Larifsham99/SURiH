@@ -31,7 +31,7 @@ export function createTracer(container, glyph, opts = {}) {
   const colors = { main: '#7b3fe4', deep: '#5a24b8', soft: 'rgba(123,63,228,.14)', ink: 'rgba(123,63,228,.45)', inkOff: 'rgba(43,35,80,.18)', ...opts.colors };
   const emit = opts.onEvent || (() => {});
   const tolerance = opts.tolerance ?? DEFAULT_TOLERANCE;
-  const session = createGlyphSession(glyph, { tolerance, ...(opts.completeRatio ? { completeRatio: opts.completeRatio } : {}) });
+  const session = createGlyphSession(glyph, { tolerance, ...(opts.completeRatio ? { completeRatio: opts.completeRatio } : {}), ...(opts.free ? { free: true } : {}) });
 
   // --- DOM ---
   container.classList.add('tracer');
@@ -61,6 +61,7 @@ export function createTracer(container, glyph, opts = {}) {
       checkpoints: s.checkpoints,
       isDone: s.isDone,
       index: s.index,
+      covered: s.covered, // mod bebas: titik semak yang sudah dilalui
       isDot: s.checkpoints.length === 1,
     }));
   }
@@ -125,7 +126,7 @@ export function createTracer(container, glyph, opts = {}) {
     }
     if (r.off && !off) emit('off', {});
     off = !!r.off;
-    const idx = session.strokeIndex * 1000 + (session.strokes[session.strokeIndex]?.index ?? 0);
+    const idx = session.strokeIndex * 1000 + Math.round((session.strokes[session.strokeIndex]?.progress ?? 0) * 999);
     if (idx !== lastIndex || r.strokeDone || r.retry) {
       lastIndex = idx;
       schedule();

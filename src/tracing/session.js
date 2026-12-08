@@ -3,13 +3,14 @@
  * Glif: { id, dir?, strokes: [ { d: 'M.. L..' } | { dot: [x, y] } ] }
  */
 import { parsePath } from './geometry.js';
-import { createStrokeEvaluator } from './evaluator.js';
+import { createStrokeEvaluator, createFreeStrokeEvaluator } from './evaluator.js';
 
 export function strokePoints(stroke) {
   return stroke.dot ? [stroke.dot] : parsePath(stroke.d);
 }
 
 export function createGlyphSession(glyph, options = {}) {
+  if (options.free) return createFreeGlyphSession(glyph, options);
   const strokes = glyph.strokes.map((s) => createStrokeEvaluator(strokePoints(s), options));
   let idx = 0;
   let retries = 0;
@@ -77,6 +78,95 @@ export function createGlyphSession(glyph, options = {}) {
       strokes.forEach((s) => s.reset());
       idx = 0;
       retries = 0;
+      needBegin = false;
+    },
+  };
+}
+
+/**
+ * Sesi BEBAS: strok boleh disurih mengikut apa-apa urutan dan arah.
+ * Sentuhan dihalakan ke strok belum siap yang paling hampir.
+ */
+function createFreeGlyphSession(glyph, options = {}) {
+  const strokes = glyph.strokes.map((s) => createFreeStrokeEvaluator(strokePoints(s), options));
+  const tol = options.tolerance ?? 8;
+  let idx = 0;
+  let needBegin = false;
+
+  const doneCount = () => strokes.filter((s) => s.isDone).length;
+  const progress = () => strokes.reduce((a, s) => a + s.progress, 0) / strokes.length;
+  const nearest = (p) => {
+    let bi = -1;
+    let bd = Infinity;
+    strokes.forEach((s, i) => {
+      if (s.isDone) return;
+      const d = s.distance(p);
+      if (d < bd) { bd = d; bi = i; }
+    });
+    return bi;
+  };
+  function tryBegin(p) {
+    const i = nearest(p);
+    if (i < 0) return null;
+    const r = strokes[i].begin(p);
+    if (!r.ok) return null;
+    idx = i;
+    return r;
+  }
+  function wrap(r) {
+    const out = { ...r, strokeIndex: idx, strokeDone: false, glyphDone: false };
+    if (r.done) {
+      out.strokeDone = true;
+      out.doneIndex = doneCount() - 1; // bilangan siap (bukan kedudukan) — "bukan terakhir" kekal betul
+      const nx = strokes.findIndex((s) => !s.isDone);
+      if (nx < 0) out.glyphDone = true;
+      else { idx = nx; needBegin = true; }
+    }
+    out.progress = progress();
+    return out;
+  }
+
+  return {
+    get strokeIndex() { return idx; },
+    get strokeCount() { return strokes.length; },
+    get retries() { return 0; },
+    get isDone() { return strokes.every((s) => s.isDone); },
+    get progress() { return progress(); },
+    get currentCheckpoints() { return strokes[idx].checkpoints; },
+    get strokes() { return strokes; },
+
+    begin(p) {
+      if (this.isDone) return { ok: false };
+      needBegin = false;
+      const r = tryBegin(p);
+      if (!r) return { ok: false, strokeIndex: idx };
+      return { ok: true, ...wrap(r) };
+    },
+    move(p) {
+      if (this.isDone) return { progress: 1 };
+      if (needBegin) {
+        const r = tryBegin(p);
+        if (!r) return { progress: progress(), strokeIndex: idx };
+        needBegin = false;
+        return wrap(r);
+      }
+      // jari beralih ke strok lain yang belum siap: teruskan di situ
+      const i = nearest(p);
+      if (i >= 0 && i !== idx && strokes[i].distance(p) <= tol && strokes[idx].distance(p) > tol) {
+        strokes[idx].end();
+        const r = strokes[i].begin(p);
+        if (r.ok) { idx = i; return wrap(r); }
+      }
+      return wrap(strokes[idx].move(p));
+    },
+    end() {
+      if (this.isDone) return {};
+      needBegin = false;
+      return wrap(strokes[idx].end());
+    },
+    reset() {
+      strokes.forEach((s) => s.reset());
+      idx = 0;
       needBegin = false;
     },
   };

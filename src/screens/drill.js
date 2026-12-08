@@ -84,6 +84,7 @@ function mountTracer(root, letterId, stage, onEvent) {
   return createTracer(slate, glyph, {
     colors: { main, deep, soft: withAlpha(main, 0.15), ink: withAlpha(main, 0.45) },
     ...(stage.faint ? { faint: true } : {}),
+    free: true, // tidak wajib ikut titik mula, arah atau urutan strok
     onEvent,
   });
 }

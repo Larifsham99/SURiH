@@ -150,8 +150,19 @@ export function drawGuide(ctx, view, strokes, current, colors, blank = false) {
       polyline(ctx, pts);
       return;
     }
-    const reached = i === current ? s.index - 1 : 0; // titik semak terakhir yang dikena
-    if (reached > 0) {
+    const reached = s.covered ? 0 : i === current ? s.index - 1 : 0; // titik semak terakhir yang dikena
+    if (s.covered) {
+      // mod bebas: lukis bahagian yang sudah dilalui (apa-apa arah/urutan)
+      ctx.strokeStyle = colors.main;
+      ctx.lineWidth = SOLID_W * lw;
+      ctx.beginPath();
+      for (let k = 0; k < pts.length - 1; k++) {
+        if (!s.covered[k] || !s.covered[k + 1]) continue;
+        ctx.moveTo(pts[k][0], pts[k][1]);
+        ctx.lineTo(pts[k + 1][0], pts[k + 1][1]);
+      }
+      ctx.stroke();
+    } else if (reached > 0) {
       ctx.strokeStyle = colors.main;
       ctx.lineWidth = SOLID_W * lw;
       polyline(ctx, pts, 0, reached);

@@ -89,3 +89,77 @@ export function createStrokeEvaluator(points, options = {}) {
     reset,
   };
 }
+
+/**
+ * Penilai BEBAS (tulisan Arab, atas arahan pemilik): tidak mewajibkan titik mula,
+ * arah atau urutan. Setiap titik semak yang dilalui jari (dalam toleransi) ditanda;
+ * strok siap bila nisbah liputan >= completeRatio. Tiada `retry`.
+ */
+export function createFreeStrokeEvaluator(points, options = {}) {
+  const o = { ...DEFAULTS, ...options };
+  const cps = points.length === 1 ? [[...points[0]]] : resample(points, o.spacing);
+  const n = cps.length;
+  const covered = new Array(n).fill(false);
+  let count = 0;
+  let done = false;
+  let active = false;
+
+  const state = (extra = {}) => ({ progress: done ? 1 : count / n, off: false, done, retry: false, ...extra });
+
+  function distance(p) {
+    if (n === 1) return dist(p, cps[0]);
+    let best = Infinity;
+    for (let k = 0; k < n - 1; k++) best = Math.min(best, distToSegment(p, cps[k], cps[k + 1]));
+    return best;
+  }
+
+  function mark(p) {
+    for (let k = 0; k < n; k++) {
+      if (!covered[k] && dist(p, cps[k]) <= o.tolerance) {
+        covered[k] = true;
+        count++;
+      }
+    }
+    if (!done && count / n >= o.completeRatio) {
+      done = true;
+      active = false;
+      covered.fill(true);
+      count = n;
+      return state();
+    }
+    return state({ done: false, off: distance(p) > o.tolerance * o.offFactor });
+  }
+
+  function reset() {
+    covered.fill(false);
+    count = 0;
+    done = false;
+    active = false;
+  }
+
+  return {
+    checkpoints: cps,
+    covered,
+    distance,
+    get progress() { return done ? 1 : count / n; },
+    get index() { return done ? n : 0; },
+    get isDone() { return done; },
+
+    /** Sentuhan di mana-mana berhampiran laluan diterima. */
+    begin(p) {
+      if (done) return state({ ok: false });
+      if (distance(p) > o.tolerance * o.offFactor) return { ...state(), ok: false };
+      active = true;
+      return { ...mark(p), ok: true };
+    },
+    move(p) {
+      if (!active || done) return { ...state(), done: false };
+      return mark(p);
+    },
+    end() {
+      active = false;
+      return { ...state(), done: false };
+    },
+    reset,
+  };
+}

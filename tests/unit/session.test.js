@@ -93,3 +93,34 @@ describe('createGlyphSession', () => {
     expect(s.progress).toBe(0);
   });
 });
+
+describe('sesi bebas (tulisan Arab)', () => {
+  const glyph = { strokes: [{ d: 'M10 50L90 50' }, { dot: [50, 80] }] };
+  const trace = (s, from, to) => {
+    for (let t = 0; t <= 1.0001; t += 0.02) {
+      const p = [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
+      if (t === 0) s.begin(p); else s.move(p);
+    }
+    return s.end();
+  };
+
+  it('terima arah terbalik dan urutan strok berbeza', () => {
+    const s = createGlyphSession(glyph, { free: true, tolerance: 8 });
+    expect(s.begin([50, 80]).ok).toBe(true); // titik dahulu
+    s.end();
+    trace(s, [90, 50], [10, 50]); // kiri ke kanan terbalik
+    expect(s.isDone).toBe(true);
+  });
+
+  it('boleh mula di tengah strok', () => {
+    const s = createGlyphSession(glyph, { free: true, tolerance: 8 });
+    trace(s, [50, 50], [10, 50]);
+    trace(s, [50, 50], [90, 50]);
+    expect(s.strokes[0].isDone).toBe(true);
+  });
+
+  it('tolak sentuhan jauh dari laluan', () => {
+    const s = createGlyphSession(glyph, { free: true, tolerance: 8 });
+    expect(s.begin([50, 10]).ok).toBe(false);
+  });
+});

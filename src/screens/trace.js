@@ -167,6 +167,8 @@ export function trace(root, { m, i, id, lvl }) {
     tracer = createTracer(root.querySelector('#slate'), g, {
       colors: { main, deep, soft: withAlpha(main, 0.15), ink: withAlpha(main, 0.45) },
       ...(L?.blank ? { blank: true, tolerance: L.tol } : steps[step].module === 'garisan' ? { tolerance: 15, completeRatio: 0.65 } : {}), // Garisan: lebih longgar
+      // Tulisan Arab: tidak wajib ikut titik mula, arah atau urutan strok (arahan pemilik)
+      ...(!L?.blank && ['hijaiyah', 'sambung'].includes(steps[step].module) ? { free: true } : {}),
       onEvent(type, d) {
         if (type === 'badStart') {
           badStarts++;
