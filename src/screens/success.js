@@ -50,12 +50,12 @@ export function success(root, { m, i, id }) {
     <div class="earned" aria-label="Dapat satu bintang">${star('earned-star')}<span>+1</span><span class="earned-sticker"></span></div>
     <div class="success-actions">
       ${button({ label: 'Menu', icon: ICON.home, variant: 'plain', action: 'menu', aria: mission ? 'Kembali ke menu misi' : 'Kembali ke menu aktiviti' })}
-      ${button({ label: 'Cuba lagi', icon: ICON.redo, variant: 'mimi', action: 'again', aria: 'Cuba sekali lagi' })}
       ${mission
         ? button({ label: 'Teruskan misi', icon: ICON.next, variant: 'sun', action: 'mission' })
         : next
         ? button({ label: 'Seterusnya', icon: ICON.next, variant: 'sun', action: 'next' })
         : button({ label: 'Modul lain', icon: ICON.next, variant: 'sun', action: 'home' })}
+      ${button({ label: 'Cuba lagi', icon: ICON.redo, variant: 'mimi', action: 'again', aria: 'Cuba sekali lagi' })}
     </div>
   </section>`;
 

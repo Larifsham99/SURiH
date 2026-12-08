@@ -444,9 +444,16 @@
 .success-girl { height: 100%; }
 .earned { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-xl); font-weight: 700; color: var(--white); animation: pop var(--t-pop) var(--ease-pop) 300ms both; }
 .earned-star { width: 64px; height: 64px; filter: drop-shadow(0 4px 0 var(--sun-deep)); }
-.success-actions { display: flex; gap: var(--sp-4); flex-wrap: wrap; justify-content: center; align-items: center; }
-/* Tindakan utama (kanan) paling besar; Menu & Cuba lagi sekunder */
-.success-actions .btn--sun { min-width: 210px; font-size: 1.15em; }
+/* Butang di bahagian bawah skrin (zon ibu jari). Tindakan utama di TENGAH & paling besar;
+   Menu (kiri) & Cuba lagi (kanan) sekunder. Skrin sempit: utama di baris bawah, lebar penuh. */
+.success-actions {
+  display: flex; gap: var(--sp-4); flex-wrap: wrap; justify-content: center; align-items: center;
+  margin-top: auto; padding-bottom: max(var(--sp-4), env(safe-area-inset-bottom));
+}
+.success-actions .btn--sun { min-width: 240px; min-height: 84px; font-size: 1.3em; }
+@media (max-width: 560px) {
+  .success-actions .btn--sun { order: 3; flex: 1 1 100%; }
+}
 @media (prefers-reduced-motion: reduce) { .burst { animation: none; } }
 
 /* ---------- Ibu bapa (lebih tenang, untuk dewasa) ---------- */
