@@ -3,6 +3,7 @@
  * Hanya masa aplikasi kelihatan dikira. Peringatan dipaparkan dengan lembut
  * pada pertukaran skrin seterusnya — tidak di tengah surihan — dan tidak mengunci aplikasi.
  */
+import { sfx } from '../audio/sfx.js';
 import { render } from '../characters/index.js';
 import { button } from './kit.js';
 import { state } from './state.js';
@@ -49,5 +50,6 @@ function show(onOk) {
       ${button({ label: 'Baik!', variant: 'sun', action: 'rest-ok' })}
     </div>`;
   document.body.append(el);
-  el.querySelector('[data-action="rest-ok"]').addEventListener('click', () => { el.remove(); onOk(); }, { once: true });
+  sfx('open');
+  el.querySelector('[data-action="rest-ok"]').addEventListener('click', () => { sfx('close'); el.remove(); onOk(); }, { once: true });
 }

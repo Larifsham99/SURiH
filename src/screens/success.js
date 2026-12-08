@@ -8,6 +8,7 @@ import { stickerHTML } from '../ui/sticker.js';
 import { go, bind } from '../ui/router.js';
 import { getAlive } from '../content/alive.js';
 import { aliveHTML } from '../ui/alive.js';
+import { sfx } from '../audio/sfx.js';
 
 // Konfeti ringan: 18 kepingan, CSS transform sahaja
 const CONF_COLORS = ['var(--sun)', 'var(--white)', 'var(--hana-soft)', 'var(--dina-soft)', 'var(--yaya-soft)'];
@@ -60,16 +61,23 @@ export function success(root, { m, i, id, uji }) {
     </div>
   </section>`;
 
+  // Bunyi: sorakan → bintang (seiring animasi .earned ~300ms) → pelekat baharu
+  const timers = [];
+  let live = true;
+  sfx('celebrate');
+  timers.push(setTimeout(() => sfx('star'), 950));
+
   // Pelekat baharu (jika layak) muncul di sebelah bintang
   saved.then(({ newStickers }) => {
     const slot = root.querySelector('.earned-sticker');
     if (!slot || !newStickers.length) return;
+    if (live) timers.push(setTimeout(() => sfx('reward'), 1500));
     slot.innerHTML = newStickers.map((id) => stickerHTML(getSticker(id), { size: 'sm' })).join('')
       + `<span class="earned-sticker-label">Pelekat baharu!</span>`;
     slot.setAttribute('aria-label', `Pelekat baharu: ${newStickers.map((id) => getSticker(id).name).join(', ')}`);
   });
 
-  return bind(root, {
+  const unbind = bind(root, {
     again: () => go(uji ? `/uji/${m}/${i}/1` : `${base}${playPath(m, item)}`, { replace: true }),
     mission: () => go(base),
     menu: () => go(mission ? base : `/modul/${m}`),
@@ -77,4 +85,5 @@ export function success(root, { m, i, id, uji }) {
     next: () => go(uji ? `/uji/${m}/${next.id}/1` : playPath(m, next), { replace: true }),
     skipAlive: (el) => el.classList.add('is-skip'),
   });
+  return () => { live = false; timers.forEach(clearTimeout); unbind(); };
 }

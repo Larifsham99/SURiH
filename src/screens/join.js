@@ -69,7 +69,7 @@ export function join(root, { m, i }) {
       tile.classList.remove('is-bounce');
       void tile.offsetWidth;
       tile.classList.add('is-bounce');
-      sfx('boing');
+      sfx('tryAgain');
       say(filled === 0 ? 'Mula dengan huruf di kanan!' : 'Cuba huruf yang lain!', 'think', 'nudge');
       return false;
     }
@@ -87,7 +87,7 @@ export function join(root, { m, i }) {
       later(() => {
         zone.classList.add('is-joined');
         root.querySelector('.join-sum').classList.add('is-shown');
-        sfx('chime');
+        sfx('correct');
         say(`Hebat! ${item.name}`, 'cheer', 'cheer');
       }, 450);
       later(() => go(`/tahniah/${m}/${i}`, { replace: true }), 2400);
@@ -108,6 +108,7 @@ export function join(root, { m, i }) {
       active = true; moved = false; sx = e.clientX; sy = e.clientY;
       tile.setPointerCapture(e.pointerId);
       tile.classList.add('is-drag');
+      sfx('select'); // angkat huruf
     });
     tile.addEventListener('pointermove', (e) => {
       if (!active) return;

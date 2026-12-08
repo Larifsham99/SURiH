@@ -28,7 +28,7 @@ Live: https://larifsham99.github.io/SURiH/ (auto-deploy setiap push ke `claude/j
 | Uji Kemahiran ABC (Tahap 1 Surih → Tahap 2 Tiru) | tahap `SKILL_LEVELS` dalam `src/screens/trace.js` (laluan `/uji/:m/:i/:lvl`, mod `blank` enjin); tahniah `/uji/:m/:i/tahniah` → `success.js`; butang dalam `activities.js`; kemajuan `state.skill` |
 | Surih & Hidupkan (objek hidup selepas menyurih) | data `src/content/alive.js`; lukisan + animasi `src/ui/alive.js`, `alive.css`; dipapar dalam `success.js` |
 | Karakter (lukisan SVG, pose, ekspresi) | `src/characters/art.js`; reaksi/teks galakan `reactions.js`; senarai `meta.js`; API `index.js`; animasi `characters.css`; imej ganti `assets.js` + `src/assets/characters/` |
-| Audio | `src/audio/player.js` (satu saluran), `index.js` (kesan fail), `sfx.js` (kesan bunyi comel Web Audio — tiada TTS); rakaman `src/assets/audio/abc/a.mp3…` |
+| Audio | `src/audio/player.js` (satu saluran), `index.js` (kesan fail), `sfx.js` (katalog SFX Web Audio sintetik: bus master, variasi, anti-tindih — tiada TTS/fail), `ui-sfx.js` (SFX global: tekan butang/kad/tab/nav, suis, swoosh tukar halaman); rakaman `src/assets/audio/abc/a.mp3…` |
 | Kemajuan, bintang, tetapan | `src/ui/state.js`; simpanan `src/storage/db.js` (IndexedDB/localStorage) |
 | Peringatan rehat | `src/ui/reminder.js` |
 | Router, komponen HTML (butang, ikon) | `src/ui/router.js`, `src/ui/kit.js` |

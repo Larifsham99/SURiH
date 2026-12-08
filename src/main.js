@@ -21,6 +21,7 @@ import { loadState } from './ui/state.js';
 import { createKV, requestPersist } from './storage/db.js';
 import { installReminder } from './ui/reminder.js';
 import { registerSW } from './pwa/register.js';
+import { installUiSfx } from './audio/ui-sfx.js';
 
 route('/', splash);
 route('/utama', home);
@@ -45,6 +46,8 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 // Muat kemajuan & tetapan dari peranti dahulu, kemudian mulakan
 loadState(createKV()).finally(() => { installReminder(); start(); });
+// Kesan bunyi antara muka (tekan, navigasi, suis, tukar halaman)
+installUiSfx();
 // Minta simpanan kekal (iOS/Android mungkin memadam data laman yang jarang dibuka)
 document.addEventListener('pointerdown', () => requestPersist(), { once: true });
 // Offline: Service Worker (versi produksi sahaja)

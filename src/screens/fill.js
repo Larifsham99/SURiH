@@ -72,7 +72,7 @@ export function fill(root, { m, i }) {
         el.classList.remove('is-wiggle');
         void el.offsetWidth;
         el.classList.add('is-wiggle');
-        sfx('boing');
+        sfx('tryAgain');
         ask.classList.remove('is-nudge');
         void ask.offsetWidth;
         ask.classList.add('is-nudge');
@@ -84,7 +84,7 @@ export function fill(root, { m, i }) {
       root.querySelector('.fill-gap').textContent = answer;
       sfx('pop');
       say(`Hebat! ${item.name}`, 'cheer', 'cheer');
-      later(() => { slate.classList.add('is-solved'); sfx('chime'); }, 700);
+      later(() => { slate.classList.add('is-solved'); sfx('correct'); }, 700);
       later(() => go(`/tahniah/${m}/${i}`, { replace: true }), 3000);
     },
   });
