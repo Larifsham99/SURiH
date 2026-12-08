@@ -18,7 +18,7 @@ const ALIAS = { sambung: 'hijaiyah' };
 
 // Hijaiyah dikarang pada saiz fon (rujukan Naskh); dibesarkan & dipusatkan
 // untuk disurih. Rumi kekal pada garis panduan KSPK.
-const FIT = { hijaiyah: { size: 80, maxScale: 1.8 }, sambung: { size: 80, maxScale: 1.8 } };
+const FIT = { hijaiyah: { size: 80, maxScale: 1.8 }, sambung: { size: 80, maxScale: 1.8, wide: true } };
 const cache = new Map();
 
 /** Glif untuk paparan aplikasi (hijaiyah sudah dimuatkan). */

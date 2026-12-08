@@ -103,7 +103,7 @@ export function validateGlyph(glyph) {
  * = size (dihadkan maxScale), dipusatkan di (50, 50). Untuk hijaiyah,
  * yang dikarang pada saiz fon dan perlu dibesarkan untuk disurih.
  */
-export function fitGlyph(glyph, { size = 80, maxScale = 1.8 } = {}) {
+export function fitGlyph(glyph, { size = 80, maxScale = 1.8, wide = false } = {}) {
   const pts = glyph.strokes.flatMap(strokePoints);
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
@@ -122,8 +122,14 @@ export function fitGlyph(glyph, { size = 80, maxScale = 1.8 } = {}) {
     if (C === 'V') return `V${n.map(ty).join(' ')}`;
     return C + n.map((v, i) => (i % 2 ? ty(v) : tx(v))).join(' ');
   });
+  // Ketebalan garisan ikut saiz huruf yang dipaparkan (em × skala): huruf tunggal kekal 1,
+  // sambungan/perkataan yang hurufnya lebih kecil diberi garisan lebih nipis supaya tidak sesak
+  const lineScale = r(Math.min(1, Math.max(0.55, Math.sqrt(((glyph.em || 72) * k) / 130))));
   return {
     ...glyph,
+    lineScale,
+    // Kotak kandungan: tracer boleh guna ruang mendatar untuk perkataan lebar
+    ...(wide ? { box: [tx(x0), ty(y0), tx(x1), ty(y1)] } : {}),
     strokes: glyph.strokes.map((s) => (s.dot ? { ...s, dot: [tx(s.dot[0]), ty(s.dot[1])] } : { ...s, d: mapD(s.d) })),
   };
 }

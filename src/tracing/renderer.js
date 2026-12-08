@@ -13,9 +13,18 @@ const SOLID_W = 7;
 const DOT_W = 2.6;
 const INK_W = 5;
 
-export function computeView(w, h, dpr) {
+export function computeView(w, h, dpr, box) {
   const size = Math.min(w, h) * 0.88;
-  return { w, h, dpr, scale: size / 100, ox: (w - size) / 2, oy: (h - size) / 2 };
+  const view = { w, h, dpr, scale: size / 100, ox: (w - size) / 2, oy: (h - size) / 2 };
+  if (!box) return view;
+  // Perkataan lebar: besarkan guna lebar papan, tinggi tidak melebihi had asal (80 unit)
+  const pad = 7;
+  const [x0, y0, x1, y1] = box;
+  const cw = x1 - x0 + pad * 2;
+  const ch = Math.max(y1 - y0 + pad * 2, 1);
+  const base = view.scale;
+  const k = Math.max(base, Math.min((w * 0.9) / cw, (base * 88) / ch, base * 1.6));
+  return { ...view, scale: k, ox: w / 2 - ((x0 + x1) / 2) * k, oy: h / 2 - ((y0 + y1) / 2) * k };
 }
 
 export function toPx(view, [x, y]) {
@@ -48,11 +57,12 @@ function polyline(ctx, pts, from = 0, to = pts.length - 1) {
   ctx.stroke();
 }
 
-function arrowHead(ctx, a, b, color) {
+function arrowHead(ctx, a, b, color, lw = 1) {
   const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
   ctx.save();
   ctx.translate(a[0], a[1]);
   ctx.rotate(ang);
+  ctx.scale(lw, lw);
   ctx.setLineDash([]);
   ctx.beginPath();
   ctx.moveTo(3.6, 0);
@@ -74,16 +84,16 @@ function arrowHead(ctx, a, b, color) {
  * @param colors { main, deep, soft }
  */
 /** Mod "Tiru": tiada panduan — lukis hanya bahagian yang sudah ditulis anak. */
-function drawWritten(ctx, strokes, current, colors) {
+function drawWritten(ctx, strokes, current, colors, lw = 1) {
   ctx.strokeStyle = colors.main;
   ctx.fillStyle = colors.main;
-  ctx.lineWidth = SOLID_W;
+  ctx.lineWidth = SOLID_W * lw;
   strokes.forEach((s, i) => {
     const pts = s.checkpoints;
     if (s.isDot) {
       if (!s.isDone) return;
       ctx.beginPath();
-      ctx.arc(pts[0][0], pts[0][1], 4.6, 0, Math.PI * 2);
+      ctx.arc(pts[0][0], pts[0][1], 4.6 * lw, 0, Math.PI * 2);
       ctx.fill();
       return;
     }
@@ -96,16 +106,17 @@ export function drawGuide(ctx, view, strokes, current, colors, blank = false) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   boxTransform(ctx, view);
-  if (blank) return drawWritten(ctx, strokes, current, colors);
+  const lw = view.lw ?? 1; // skala ketebalan (glif kecil = garisan lebih nipis)
+  if (blank) return drawWritten(ctx, strokes, current, colors, lw);
 
   // 1. Trek lembut semua strok
   ctx.strokeStyle = colors.soft;
   ctx.fillStyle = colors.soft;
-  ctx.lineWidth = TRACK_W;
+  ctx.lineWidth = TRACK_W * lw;
   for (const s of strokes) {
     if (s.isDot) {
       ctx.beginPath();
-      ctx.arc(s.checkpoints[0][0], s.checkpoints[0][1], TRACK_W / 2, 0, Math.PI * 2);
+      ctx.arc(s.checkpoints[0][0], s.checkpoints[0][1], TRACK_W * lw / 2, 0, Math.PI * 2);
       ctx.fill();
     } else polyline(ctx, s.checkpoints);
   }
@@ -116,15 +127,15 @@ export function drawGuide(ctx, view, strokes, current, colors, blank = false) {
     if (s.isDot) {
       const [x, y] = pts[0];
       ctx.beginPath();
-      ctx.arc(x, y, s.isDone ? 4.6 : 3.6, 0, Math.PI * 2);
+      ctx.arc(x, y, (s.isDone ? 4.6 : 3.6) * lw, 0, Math.PI * 2);
       if (s.isDone) {
         ctx.fillStyle = colors.main;
         ctx.fill();
       } else {
-        ctx.setLineDash([0.1, 2.6]);
+        ctx.setLineDash([0.1, 2.6 * lw]);
         ctx.strokeStyle = colors.main;
         ctx.globalAlpha = i === current ? 1 : 0.4;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.6 * lw;
         ctx.stroke();
         ctx.globalAlpha = 1;
         ctx.setLineDash([]);
@@ -133,20 +144,20 @@ export function drawGuide(ctx, view, strokes, current, colors, blank = false) {
     }
     if (s.isDone) {
       ctx.strokeStyle = colors.main;
-      ctx.lineWidth = SOLID_W;
+      ctx.lineWidth = SOLID_W * lw;
       polyline(ctx, pts);
       return;
     }
     const reached = i === current ? s.index - 1 : 0; // titik semak terakhir yang dikena
     if (reached > 0) {
       ctx.strokeStyle = colors.main;
-      ctx.lineWidth = SOLID_W;
+      ctx.lineWidth = SOLID_W * lw;
       polyline(ctx, pts, 0, reached);
     }
     ctx.globalAlpha = i === current ? 1 : 0.35;
-    ctx.setLineDash([0.1, 4]);
+    ctx.setLineDash([0.1, 4 * lw]);
     ctx.strokeStyle = colors.main;
-    ctx.lineWidth = DOT_W;
+    ctx.lineWidth = DOT_W * lw;
     polyline(ctx, pts, Math.max(0, reached), pts.length - 1);
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
@@ -155,7 +166,7 @@ export function drawGuide(ctx, view, strokes, current, colors, blank = false) {
       // Anak panah arah: 3 di hadapan kemajuan semasa
       let count = 0;
       for (let k = Math.max(reached, 0) + 3; k < pts.length - 2 && count < 3; k += 6, count++) {
-        arrowHead(ctx, pts[k], pts[k + 1], colors.deep);
+        arrowHead(ctx, pts[k], pts[k + 1], colors.deep, lw);
       }
     }
   });
@@ -169,7 +180,7 @@ export function clearInk(ctx) {
 export function drawInk(ctx, view, a, b, color) {
   boxTransform(ctx, view);
   ctx.strokeStyle = color;
-  ctx.lineWidth = INK_W;
+  ctx.lineWidth = INK_W * (view.lw ?? 1);
   ctx.beginPath();
   ctx.moveTo(a[0], a[1]);
   ctx.lineTo(b[0], b[1]);

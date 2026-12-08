@@ -95,7 +95,8 @@ export function createTracer(container, glyph, opts = {}) {
     const r = container.getBoundingClientRect();
     if (!r.width || !r.height) return;
     const budget = Math.sqrt(MAX_CANVAS_PX / (r.width * r.height));
-    view = computeView(r.width, r.height, Math.max(1, Math.min(window.devicePixelRatio || 1, 2, budget)));
+    view = computeView(r.width, r.height, Math.max(1, Math.min(window.devicePixelRatio || 1, 2, budget)), glyph.box);
+    view.lw = glyph.lineScale ?? 1; // ketebalan garisan ikut saiz huruf
     sizeCanvas(guide, view);
     sizeCanvas(ink, view);
     clearInk(ictx);
