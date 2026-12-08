@@ -38,6 +38,11 @@
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
   gap: var(--sp-5);
   align-items: center;
+  /* Skrin kecil: benarkan skrol jika kandungan melebihi skrin */
+  overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 .home-hero { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); height: 100%; justify-content: center; min-height: 0; }
 .home-hero .bubble { --tail-x: 50%; }
@@ -284,10 +289,11 @@
 
 /* ---------- Susun atur potret: utama ---------- */
 @media (orientation: portrait) {
-  .home-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; gap: var(--sp-4); }
-  .home-hero { height: auto; }
+  .home-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: start; align-items: stretch; gap: var(--sp-4); }
+  .home-hero { height: auto; min-height: auto; }
+  .home-hero > * { flex: none; }
   .cast { width: min(100%, 26vh * 2.15); }
-  .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--sp-3); align-content: stretch; padding-bottom: calc(var(--depth) + 4px); }
+  .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(108px, auto); gap: var(--sp-3); align-content: start; padding-bottom: calc(var(--depth) + var(--sp-4)); }
   .module-card { padding: var(--sp-2); justify-content: center; gap: 4px; }
   .module-art { max-height: 7vh; aspect-ratio: auto; height: 7vh; }
   .module-art .glyph-text { font-size: clamp(1.8rem, 5vh, 3rem); }
