@@ -21,6 +21,8 @@ export const state = {
   stars: 0,
   stickers: new Set(),        // id pelekat yang diperoleh
   missions: {},               // { [misiId]: bilangan langkah siap } (medan tambahan, versi kekal 1)
+  opened: new Set(),          // id modul yang pernah dibuka (lencana "Baharu!")
+  last: null,                 // aktiviti terakhir { m, i } (butang "Sambung")
   settings: { ...DEFAULT_SETTINGS },
   parentUnlocked: false,      // sesi sahaja, tidak disimpan
 };
@@ -39,6 +41,8 @@ export function serializeProgress(s) {
     stars: s.stars,
     stickers: [...s.stickers],
     missions: { ...s.missions },
+    opened: [...s.opened],
+    last: s.last ? { ...s.last } : null,
   };
 }
 
@@ -47,6 +51,8 @@ export function applyProgress(s, blob) {
   s.stars = 0;
   s.stickers = new Set();
   s.missions = {};
+  s.opened = new Set();
+  s.last = null;
   if (!blob || typeof blob !== 'object' || blob.v !== VERSION) return;
   if (blob.done && typeof blob.done === 'object') {
     for (const m of MODULES) {
@@ -63,6 +69,12 @@ export function applyProgress(s, blob) {
       const k = Number(blob.missions[ms.id]);
       if (Number.isInteger(k) && k > 0) s.missions[ms.id] = Math.min(k, ms.steps.length);
     }
+  }
+  if (Array.isArray(blob.opened)) for (const id of blob.opened) if (MODULES.some((m) => m.id === id)) s.opened.add(id);
+  const l = blob.last;
+  if (l && typeof l === 'object') {
+    const mod = MODULES.find((m) => m.id === l.m);
+    if (mod && mod.items.some((it) => it.id === l.i)) s.last = { m: l.m, i: l.i };
   }
 }
 
@@ -100,6 +112,20 @@ export async function markDone(moduleId, itemId) {
   for (const id of fresh) state.stickers.add(id);
   await saveProgress();
   return { stars: state.stars, newStickers: fresh };
+}
+
+/** Modul dibuka buat kali pertama (buang lencana "Baharu!"). */
+export async function markOpened(moduleId) {
+  if (state.opened.has(moduleId)) return;
+  state.opened.add(moduleId);
+  await saveProgress();
+}
+
+/** Ingat aktiviti terakhir untuk butang "Sambung". */
+export async function setLast(m, i) {
+  if (state.last && state.last.m === m && state.last.i === i) return;
+  state.last = { m, i };
+  await saveProgress();
 }
 
 /** Misi: langkah ke-`step` siap (hanya jika ia langkah semasa). Pulang bilangan langkah siap. */

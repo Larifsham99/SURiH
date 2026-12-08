@@ -6,7 +6,7 @@ import { createTracer } from '../tracing/tracer.js';
 import { go, bind } from '../ui/router.js';
 import { audio, clipKey } from '../audio/index.js';
 import { buildChallenge } from '../content/challenge.js';
-import { state } from '../ui/state.js';
+import { state, setLast } from '../ui/state.js';
 
 const KIND_WORD = { latin: 'huruf', arabic: 'huruf', number: 'nombor' };
 
@@ -52,6 +52,7 @@ export function trace(root, { m, i, id }) {
   const mod = getModule(m);
   const item = getItem(mod, i);
   if (!item) return go('/utama', { replace: true });
+  if (!id) setLast(m, i);
   const soundKey = clipKey(m, item);
   const hasAudio = audio.has(soundKey); // butang hanya jika rakaman wujud
   // Cabaran: 5 surihan berturut-turut; modul lain: satu surihan
