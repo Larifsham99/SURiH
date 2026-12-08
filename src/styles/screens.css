@@ -605,6 +605,7 @@
   .trace-instr { grid-area: instr; font-size: var(--fs-sm); text-align: center; flex-wrap: wrap; justify-content: center; row-gap: 4px; }
   .set-dots { flex-basis: 100%; justify-content: center; margin-left: 0; }
   .slate { grid-area: main; }
+  .dr-main { grid-area: main; } /* Latih & Uji: pembalut slate perlu kawasan penuh */
   .copy-row { grid-area: main; flex-direction: column; }
   .copy-row .model-card { flex: 0 0 auto; padding: var(--sp-2) 0; }
   .copy-row .model-card .glyph-text { font-size: clamp(48px, 10vh, 96px); }
@@ -954,6 +955,11 @@ button.star-count:active { transform: translateY(2px); }
 .cat-crown svg { width: 100%; height: auto; display: block; }
 .dr-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .drill .model-card .glyph-ar { font-size: clamp(64px, 16vmin, 160px); line-height: 1.3; }
+/* Pad lakaran bebas (Tiru, Sendiri, soalan Tulis): ruang lukis penuh + butang Padam / Siap di bawah */
+.dr-main { gap: var(--sp-3); }
+.dr-act { flex: none; display: flex; gap: var(--sp-3); justify-content: center; }
+.dr-act .btn { min-width: clamp(120px, 22vmin, 180px); justify-content: center; }
+.dr-act .btn svg { width: 1.3em; height: 1.3em; }
 .dr-count { font-size: var(--fs-sm); color: var(--ink-soft); margin-inline-start: 6px; }
 .dr-bar { width: clamp(90px, 18vw, 220px); height: 14px; border-radius: 99px; background: var(--white); box-shadow: inset 0 0 0 2.5px var(--c); overflow: hidden; margin-inline-start: var(--sp-2); }
 .dr-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--sun), var(--orange)); transition: width 400ms ease; }
