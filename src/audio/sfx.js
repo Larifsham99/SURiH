@@ -24,6 +24,8 @@ function ac() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
   if (!ctx) {
+    // iOS 17+: bunyi tetap keluar walaupun suis senyap (ring/silent) hidup
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* abai */ }
     ctx = new AC();
     const comp = ctx.createDynamicsCompressor(); // elak bunyi pecah bila bertindih
     comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 4;
@@ -32,8 +34,32 @@ function ac() {
     bus.gain.value = MASTER_VOL;
     bus.connect(comp).connect(ctx.destination);
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  // iOS: keadaan boleh jadi 'suspended' atau 'interrupted' (selepas ke latar belakang)
+  if (ctx.state !== 'running') ctx.resume?.()?.catch?.(() => {});
   return ctx;
+}
+
+/**
+ * iPhone/iPad hanya membenarkan audio dihidupkan dalam sentuhan pengguna.
+ * Pada setiap sentuhan, hidupkan semula enjin & mainkan bunyi kosong (tidak kedengaran)
+ * sehingga enjin benar-benar berjalan.
+ */
+function unlock() {
+  const c = ac();
+  if (!c) return;
+  try {
+    const src = c.createBufferSource();
+    src.buffer = c.createBuffer(1, 1, 22050);
+    src.connect(c.destination);
+    src.start(0);
+  } catch { /* abai */ }
+}
+if (typeof document !== 'undefined') {
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach((ev) =>
+    document.addEventListener(ev, () => { if (!ctx || ctx.state !== 'running') unlock(); }, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running') ctx.resume?.()?.catch?.(() => {});
+  });
 }
 
 /** Hingar putih 1 s (dikongsi) untuk swoosh & krayon. */
