@@ -166,7 +166,7 @@ export function trace(root, { m, i, id, lvl }) {
     if (import.meta.env.DEV) root.querySelector('#slate').dataset.glyph = `${steps[step].module}/${steps[step].id}`; // untuk ujian e2e
     tracer = createTracer(root.querySelector('#slate'), g, {
       colors: { main, deep, soft: withAlpha(main, 0.15), ink: withAlpha(main, 0.45) },
-      ...(L?.blank ? { blank: true, tolerance: L.tol } : {}),
+      ...(L?.blank ? { blank: true, tolerance: L.tol } : steps[step].module === 'garisan' ? { tolerance: 15, completeRatio: 0.65 } : {}), // Garisan: lebih longgar
       onEvent(type, d) {
         if (type === 'badStart') {
           badStarts++;
