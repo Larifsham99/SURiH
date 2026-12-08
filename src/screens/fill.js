@@ -33,8 +33,8 @@ export function fill(root, { m, i }) {
     </div>
 
     <div class="trace-main">
-      <p class="trace-instr">${ICON.finger}<span>Huruf apa hilang?</span></p>
       <div class="slate fill-slate">
+        <p class="fill-ask" role="status">${ICON.finger}<span>Pilih huruf yang hilang</span></p>
         <div class="fill-word" dir="rtl" lang="ar" aria-label="${parts[0]} dan satu huruf hilang">
           <span>${first}${TATWEEL}</span><span class="fill-gap"></span>
         </div>
@@ -55,6 +55,7 @@ export function fill(root, { m, i }) {
   </section>`;
 
   const slate = root.querySelector('.fill-slate');
+  const ask = root.querySelector('.fill-ask');
   const bubble = root.querySelector('.coach-bubble');
   const coach = root.querySelector('.coach-char');
   const say = (text, pose = 'idle', anim = 'bob') => {
@@ -72,6 +73,9 @@ export function fill(root, { m, i }) {
         void el.offsetWidth;
         el.classList.add('is-wiggle');
         sfx('boing');
+        ask.classList.remove('is-nudge');
+        void ask.offsetWidth;
+        ask.classList.add('is-nudge');
         say('Cuba yang lain!', 'think', 'nudge');
         return;
       }
