@@ -334,14 +334,22 @@
 .card-misi, .module-card[style*='--sun'] { color: var(--ink); }
 .card-misi .card-name { text-shadow: 0 2px 0 rgb(255 255 255 / 0.4); }
 .card-misi .card-ico { color: var(--ink); }
-.card-resume {
-  background: var(--white); color: var(--ink);
-  border-color: var(--c);
-  box-shadow: 0 6px 0 var(--c-deep), 0 12px 20px rgb(43 35 80 / 0.16);
+.card-focus { border-color: var(--sun); }
+.focus-badge {
+  position: absolute; top: -16px; left: 50%; translate: -50% 0; z-index: 3;
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  padding: 5px 14px; border-radius: var(--r-pill); background: var(--sun); color: var(--ink);
+  font-size: 0.85rem; font-weight: 700; text-transform: uppercase; box-shadow: 0 3px 0 rgb(43 35 80 / 0.18);
 }
-.card-resume .card-ico { width: 60px; height: 60px; border-radius: 50%; background: var(--c); color: var(--white); box-shadow: 0 4px 0 var(--c-deep); }
-.card-resume .card-ico svg { width: 30px; height: 30px; }
-.card-resume .card-go { background: var(--c); color: var(--white); }
+.focus-badge svg { width: 16px; height: 16px; }
+.focus-row { display: flex; gap: 4px; justify-content: center; }
+.focus-row i {
+  font-style: normal; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+  background: rgb(255 255 255 / 0.3); color: var(--white); font-size: 18px; line-height: 1;
+}
+.focus-row i .glyph-svg { width: 70%; height: 70%; }
+.focus-row i.is-done { background: var(--white); color: var(--c-deep); }
+.focus-row i.is-now { background: var(--sun); color: var(--ink); box-shadow: 0 0 0 3px var(--white); }
 
 /* Landskap (tablet/telefon melintang): wira di kiri, kad 2 lajur di kanan */
 @media (orientation: landscape) {
