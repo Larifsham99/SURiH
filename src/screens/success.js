@@ -1,6 +1,6 @@
 import { button, ICON, star } from '../ui/kit.js';
 import { render, PRAISE, pick, nextCheerer } from '../characters/index.js';
-import { getModule, getItem, nextItem } from '../content/modules.js';
+import { getModule, getItem, nextItem, playPath } from '../content/modules.js';
 import { markDone, advanceMission, state } from '../ui/state.js';
 import { getMission } from '../content/missions.js';
 import { getSticker } from '../content/stickers.js';
@@ -69,11 +69,11 @@ export function success(root, { m, i, id }) {
   });
 
   return bind(root, {
-    again: () => go(`${base}/surih/${m}/${i}`, { replace: true }),
+    again: () => go(`${base}${playPath(m, item)}`, { replace: true }),
     mission: () => go(base),
     menu: () => go(mission ? base : `/modul/${m}`),
     home: () => go('/utama'),
-    next: () => go(`/surih/${m}/${next.id}`, { replace: true }),
+    next: () => go(playPath(m, next), { replace: true }),
     skipAlive: (el) => el.classList.add('is-skip'),
   });
 }

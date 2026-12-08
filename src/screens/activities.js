@@ -1,6 +1,6 @@
 import { button, ICON, glyph, star } from '../ui/kit.js';
 import { render } from '../characters/index.js';
-import { getModule } from '../content/modules.js';
+import { getModule, getItem, playPath } from '../content/modules.js';
 import { state } from '../ui/state.js';
 import { go, bind } from '../ui/router.js';
 
@@ -41,6 +41,6 @@ export function activities(root, { id }) {
   return bind(root, {
     back: () => go('/utama'),
     group: (el) => { group = lastGroup[id] = el.dataset.g; draw(); },
-    pick: (el) => go(`/surih/${id}/${el.dataset.item}`),
+    pick: (el) => go(playPath(id, getItem(mod, el.dataset.item))),
   });
 }

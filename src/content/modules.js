@@ -73,10 +73,13 @@ export const MODULES = [
     groups: [
       { id: 'huruf', label: 'ا ب ت' },
       { id: 'sambung', label: 'بت' },
+      { id: 'cantum', label: 'ب+ا' },
     ],
     items: [
       ...HIJAIYAH.map(([c, name], i) => ({ id: `H${i + 1}`, label: c, name, kind: 'arabic', group: 'huruf' })),
       ...SAMBUNG.map(([c, name], i) => ({ id: `S${i + 1}`, label: c, name, kind: 'arabic', group: 'sambung' })),
+      // Permainan Cantum huruf: seret huruf berasingan supaya bercantum (skrin join.js)
+      ...SAMBUNG.map(([c, name], i) => ({ id: `J${i + 1}`, label: c, name, kind: 'arabic', group: 'cantum', game: 'join', parts: Array.from(c) })),
     ],
   },
   {
@@ -103,6 +106,11 @@ export function getItem(mod, itemId) {
 }
 
 /** Aktiviti seterusnya dalam modul yang sama (atau null di hujung) */
+/** Laluan untuk memainkan item: permainan cantum atau menyurih. */
+export function playPath(moduleId, item) {
+  return `/${item?.game === 'join' ? 'cantum' : 'surih'}/${moduleId}/${item.id}`;
+}
+
 export function nextItem(mod, itemId) {
   const i = mod.items.findIndex((x) => x.id === itemId);
   return mod.items[i + 1] || null;
