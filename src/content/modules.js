@@ -79,22 +79,31 @@ export const MODULES = [
   },
   {
     id: 'hijaiyah', name: 'Hijaiyah', color: 'dina', host: 'dina',
+    items: HIJAIYAH.map(([c, name], i) => ({ id: `H${i + 1}`, label: c, name, kind: 'arabic' })),
+  },
+  {
+    // Sambung Huruf: 4 permainan × peringkat (paparan hab dalam activities.js)
+    id: 'sambung', name: 'Sambung Huruf', color: 'dina', host: 'dina',
+    hub: true,
+    levels: [
+      { id: 1, label: 'Peringkat 1 · 2 huruf' },
+      { id: 2, label: 'Peringkat 2 · 3 huruf' },
+    ],
     groups: [
-      { id: 'huruf', label: 'ا ب ت' },
-      { id: 'sambung', label: 'بت' },
-      { id: 'cantum', label: 'ب+ا' },
-      { id: 'padan', label: 'عـ' },
-      { id: 'lengkap', label: 'بـ؟' },
+      { id: 'surih', label: 'Surih', desc: 'Surih sambungan huruf', color: 'dina', icon: 'با' },
+      { id: 'cantum', label: 'Cantum', desc: 'Seret huruf supaya bersambung', color: 'hana', icon: 'ب + ا' },
+      { id: 'padan', label: 'Padan', desc: 'Cari bentuk awal, tengah, akhir', color: 'orange', icon: `ع${'\u0640'} ${'\u0640'}ع${'\u0640'} ${'\u0640'}ع` },
+      { id: 'lengkap', label: 'Lengkap', desc: 'Pilih huruf yang hilang', color: 'yaya', icon: `ب${'\u0640'} ؟` },
     ],
     items: [
-      ...HIJAIYAH.map(([c, name], i) => ({ id: `H${i + 1}`, label: c, name, kind: 'arabic', group: 'huruf' })),
-      ...SAMBUNG.map(([c, name], i) => ({ id: `S${i + 1}`, label: c, name, kind: 'arabic', group: 'sambung' })),
-      // Permainan Cantum huruf: seret huruf berasingan supaya bercantum (skrin join.js)
-      ...SAMBUNG.map(([c, name], i) => ({ id: `J${i + 1}`, label: c, name, kind: 'arabic', group: 'cantum', game: 'join', parts: Array.from(c) })),
-      // Permainan Padan bentuk: pilih bentuk huruf di awal / tengah / akhir (skrin match.js)
-      // Permainan Lengkapkan perkataan: pilih huruf kedua yang hilang (skrin fill.js)
-      ...SAMBUNG.map(([c, name], i) => ({ id: `L${i + 1}`, label: `${c[0]}${T}؟`, name, kind: 'arabic', group: 'lengkap', game: 'fill', parts: Array.from(c) })),
-      ...PADAN.map(([c, name, pos], i) => ({ id: `P${i + 1}`, label: c, name, kind: 'arabic', group: 'padan', game: 'match', letter: c, pos })),
+      // Surih: strok dalam hijaiyah.json (S1…)
+      ...SAMBUNG.map(([c, name], i) => ({ id: `S${i + 1}`, label: c, name, kind: 'arabic', group: 'surih', level: 1 })),
+      // Cantum: seret huruf berasingan supaya bercantum (skrin join.js)
+      ...SAMBUNG.map(([c, name], i) => ({ id: `J${i + 1}`, label: c, name, kind: 'arabic', group: 'cantum', level: 1, game: 'join', parts: Array.from(c) })),
+      // Padan: pilih bentuk huruf di awal / tengah / akhir (skrin match.js)
+      ...PADAN.map(([c, name, pos], i) => ({ id: `P${i + 1}`, label: c, name, kind: 'arabic', group: 'padan', level: 1, game: 'match', letter: c, pos })),
+      // Lengkap: pilih huruf kedua yang hilang (skrin fill.js)
+      ...SAMBUNG.map(([c, name], i) => ({ id: `L${i + 1}`, label: `${c[0]}${T}؟`, name, kind: 'arabic', group: 'lengkap', level: 1, game: 'fill', parts: Array.from(c) })),
     ],
   },
   {
@@ -129,7 +138,10 @@ export function playPath(moduleId, item) {
 
 export function nextItem(mod, itemId) {
   const i = mod.items.findIndex((x) => x.id === itemId);
-  return mod.items[i + 1] || null;
+  const next = mod.items[i + 1] || null;
+  // Hab: "Seterusnya" kekal dalam permainan & peringkat yang sama
+  if (mod.hub && next && (next.group !== mod.items[i].group || next.level !== mod.items[i].level)) return null;
+  return next;
 }
 
 /** Ikon besar kad modul */
@@ -138,6 +150,7 @@ export const MODULE_ICON = {
   abc: { kind: 'latin', text: 'Aa' },
   nombor: { kind: 'number', text: '123' },
   hijaiyah: { kind: 'arabic', text: 'ب' },
+  sambung: { kind: 'arabic', text: 'با' },
   bentuk: { kind: 'path', d: PATHS.bintang },
   cabaran: { kind: 'path', d: 'M30 20H70V44A20 20 0 0 1 30 44ZM50 64V78M36 84H64M30 26H16Q16 46 32 48M70 26H84Q84 46 68 48' },
 };

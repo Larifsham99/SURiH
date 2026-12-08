@@ -14,7 +14,7 @@ function instruction(mod, item) {
   if (item.kind === 'set') return `Cabaran ${item.label}`;
   if (mod.id === 'garisan') return `Surih garisan ${item.label.toLowerCase()}`;
   if (mod.id === 'bentuk') return `Surih ${item.label.toLowerCase()}`;
-  return `Surih ${item.group === 'sambung' ? 'sambungan' : KIND_WORD[item.kind]} ${item.name || item.label}`;
+  return `Surih ${mod.id === 'sambung' ? 'sambungan' : KIND_WORD[item.kind]} ${item.name || item.label}`;
 }
 
 /** Pratonton panduan statik. Fasa 3 menggantikan ini dengan enjin Canvas. */

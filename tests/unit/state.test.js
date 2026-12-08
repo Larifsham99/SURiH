@@ -13,6 +13,12 @@ function fresh() {
 describe('serialize / apply kemajuan', () => {
   beforeEach(fresh);
 
+  it('kemajuan sambung huruf lama (di bawah hijaiyah) dipindah ke modul sambung', () => {
+    applyProgress(state, { v: 1, done: { hijaiyah: ['H1', 'J2', 'P1'] } });
+    expect([...state.done.hijaiyah]).toEqual(['H1']);
+    expect([...state.done.sambung].sort()).toEqual(['J2', 'P1']);
+  });
+
   it('pusingan penuh mengekalkan kemajuan', () => {
     state.done.abc.add('UA');
     state.done.hijaiyah.add('H2');

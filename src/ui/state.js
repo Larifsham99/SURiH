@@ -5,7 +5,7 @@
  * Data yang dimuatkan disahkan: modul/item yang tidak wujud diabaikan,
  * nilai rosak kembali ke lalai. Simpanan yang gagal tidak menghentikan aplikasi.
  */
-import { MODULES } from '../content/modules.js';
+import { MODULES, getItem } from '../content/modules.js';
 import { memoryKV } from '../storage/db.js';
 import { newStickers } from '../content/stickers.js';
 import { MISSIONS } from '../content/missions.js';
@@ -60,6 +60,9 @@ export function applyProgress(s, blob) {
       const valid = new Set(m.items.map((it) => it.id));
       for (const id of ids) if (valid.has(id)) s.done[m.id].add(id);
     }
+    // Versi lama: permainan sambung huruf dahulu di bawah modul hijaiyah
+    const moved = (Array.isArray(blob.done.hijaiyah) ? blob.done.hijaiyah : []).filter((id) => /^[SJPL]\d+$/.test(id));
+    for (const id of moved) if (s.done.sambung && getItem(MODULES.find((m) => m.id === 'sambung'), id)) s.done.sambung.add(id);
   }
   const n = Number(blob.stars);
   s.stars = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;

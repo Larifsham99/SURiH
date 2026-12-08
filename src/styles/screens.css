@@ -708,3 +708,32 @@ button.star-count:active { transform: translateY(2px); }
 .fill-slate.is-solved .fill-word, .fill-slate.is-solved .match-choices { display: none; }
 .fill-slate.is-solved .fill-done { display: flex; animation: join-pop var(--t-pop) var(--ease-pop); }
 .fill-slate.is-solved .join-sum { opacity: 1; }
+
+/* ---------- Hab permainan (modul Sambung Huruf) ---------- */
+.hub-levels { display: flex; gap: var(--sp-3); justify-content: center; }
+.hub-levels button {
+  border: 0; border-radius: 999px; padding: var(--sp-2) var(--sp-5); cursor: pointer;
+  background: var(--white); color: var(--ink-soft); font: 700 var(--fs-sm) var(--font-ui);
+}
+.hub-levels button[aria-selected="true"] { background: var(--sun); color: var(--ink); box-shadow: 0 4px 0 var(--sun-deep); }
+.hub-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 44%), 1fr)); gap: var(--sp-4);
+  width: min(100%, 1000px); margin-inline: auto;
+}
+.hub-card {
+  border: 0; border-radius: 28px; padding: var(--sp-4) var(--sp-3); cursor: pointer; background: var(--white);
+  box-shadow: 0 7px 0 var(--k-deep); display: flex; flex-direction: column; align-items: center; gap: 6px;
+  transition: transform var(--t-pop) var(--ease-pop);
+}
+.hub-card:active { transform: translateY(4px); box-shadow: 0 3px 0 var(--k-deep); }
+.hub-card:disabled { opacity: 0.45; cursor: default; }
+.hub-icon {
+  width: 100%; height: clamp(80px, 16vmin, 120px); border-radius: 20px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--k) 16%, var(--white)); color: var(--k);
+  font: 700 clamp(2.2rem, 6.5vmin, 3.4rem) / 1 var(--font-arabic); white-space: nowrap;
+}
+.hub-name { font: 700 var(--fs-lg) var(--font-ui); color: var(--ink); }
+.hub-desc { font-size: var(--fs-sm); color: var(--ink-soft); text-align: center; min-height: 2.6em; }
+.hub-prog { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--grass-deep); }
+.hub-star { width: 1.3em; height: 1.3em; }
+.hub-hint { margin: 0; text-align: center; font: 600 var(--fs-md) var(--font-ui); color: var(--ink-soft); }

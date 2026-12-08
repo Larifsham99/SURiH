@@ -16,7 +16,7 @@ Live: https://larifsham99.github.io/SURiH/ (auto-deploy setiap push ke `claude/j
 |---|---|
 | Laluan skrin, permulaan aplikasi | `src/main.js` (route → screens) |
 | Skrin: splash / utama / senarai aktiviti / menyurih / tahniah / pelekat / ibu bapa / misi | `src/screens/{splash,home,activities,trace,success,stickers,parent,mission}.js` |
-| Senarai modul & aktiviti (nama, warna, item) | `src/content/modules.js`; 50 bentuk tambahan (ikon + strok) `src/content/shapes-extra.js` |
+| Senarai modul & aktiviti (nama, warna, item) | `src/content/modules.js` (modul `sambung` = hab 4 permainan × peringkat, paparan hab dalam `activities.js`); 50 bentuk tambahan (ikon + strok) `src/content/shapes-extra.js` |
 | Bentuk strok huruf/nombor/bentuk | `src/content/glyphs/*.json` (jana: `npm run glyphs` ← `tools/build-glyphs.mjs`); hijaiyah disunting dengan `tools/stroke-editor.html` |
 | Set Cabaran | `src/content/challenge.js` |
 | Pelekat & syarat | `src/content/stickers.js`, paparan `src/ui/sticker.js` |

@@ -13,15 +13,17 @@ import bentuk from './bentuk.json';
 import { fitGlyph } from '../../tracing/session.js';
 
 const BY_MODULE = { garisan, abc, nombor, hijaiyah, bentuk };
+// Strok Surih sambungan (S1…) disimpan dalam hijaiyah.json
+const ALIAS = { sambung: 'hijaiyah' };
 
 // Hijaiyah dikarang pada saiz fon (rujukan Naskh); dibesarkan & dipusatkan
 // untuk disurih. Rumi kekal pada garis panduan KSPK.
-const FIT = { hijaiyah: { size: 80, maxScale: 1.8 } };
+const FIT = { hijaiyah: { size: 80, maxScale: 1.8 }, sambung: { size: 80, maxScale: 1.8 } };
 const cache = new Map();
 
 /** Glif untuk paparan aplikasi (hijaiyah sudah dimuatkan). */
 export function getGlyph(moduleId, itemId) {
-  const raw = BY_MODULE[moduleId]?.[itemId];
+  const raw = BY_MODULE[ALIAS[moduleId] || moduleId]?.[itemId];
   if (!raw) return null;
   if (!FIT[moduleId]) return raw;
   const key = `${moduleId}/${itemId}`;
