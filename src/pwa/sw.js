@@ -8,7 +8,11 @@ const CACHE = `surih-${VERSION}`;
 // terus aktif. register.js memuat semula halaman secara automatik (kecuali
 // ketika anak sedang menyurih / di skrin tahniah).
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  // cache: 'reload' — ambil terus dari pelayan, bukan cache HTTP pelayar. Tanpanya,
+  // index.html lama (merujuk CSS/JS lama yang sudah dibuang) boleh tersimpan
+  // bersama fail baharu → halaman tanpa gaya selepas deploy.
+  const reqs = PRECACHE.map((u) => new Request(u, { cache: 'reload' }));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(reqs)).then(() => self.skipWaiting()));
 });
 
 // Butang "Kemas kini" di ruang ibu bapa (jika versi baharu masih menunggu)
