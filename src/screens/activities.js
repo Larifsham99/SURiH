@@ -5,6 +5,7 @@ import { state } from '../ui/state.js';
 import { go, bind } from '../ui/router.js';
 
 const lastGroup = {};
+const SKILL_MODULES = new Set(['abc']); // modul yang ada Uji Kemahiran
 
 /** Skrin 4: Pilihan aktiviti dalam satu modul */
 export function activities(root, { id }) {
@@ -15,12 +16,14 @@ export function activities(root, { id }) {
   const draw = () => {
     const items = mod.groups ? mod.items.filter((i) => i.group === group) : mod.items;
     const done = state.done[id];
+    const skill = state.skill[id];
     root.innerHTML = `
     <section class="screen activities" style="--c:var(--${mod.color});--c-deep:var(--${mod.color}-deep);--c-soft:var(--${mod.color}-soft, var(--cream))">
       <header class="topbar">
         ${button({ label: 'Kembali', icon: ICON.back, variant: 'plain', action: 'back', round: true })}
         <h1 class="title-sticker">${mod.name}</h1>
         <div class="grow"></div>
+        ${SKILL_MODULES.has(id) ? button({ label: 'Uji Kemahiran', icon: ICON.finger, variant: 'sun', action: 'test' }) : ''}
         <div class="host">${render(mod.host, 'idle')}</div>
       </header>
       ${mod.groups ? `
@@ -33,6 +36,7 @@ export function activities(root, { id }) {
             aria-label="${it.name || it.label}${done.has(it.id) ? ', sudah siap' : ''}">
             ${it.kind === 'set' ? `<span class="glyph-text">${it.label}</span><span class="tile-sub">Set</span>` : glyph(it)}
             ${done.has(it.id) ? star('tile-star') : ''}
+            ${skill.has(it.id) ? '<span class="tile-skill" aria-label="Lulus uji">✓</span>' : ''}
           </button>`).join('')}
       </div>
     </section>`;
@@ -42,5 +46,11 @@ export function activities(root, { id }) {
     back: () => go('/utama'),
     group: (el) => { group = lastGroup[id] = el.dataset.g; draw(); },
     pick: (el) => go(`/surih/${id}/${el.dataset.item}`),
+    // Uji: mula dari huruf pertama (dalam kumpulan semasa) yang belum lulus
+    test: () => {
+      const items = mod.groups ? mod.items.filter((i) => i.group === group) : mod.items;
+      const it = items.find((x) => !state.skill[id].has(x.id)) || items[0];
+      go(`/uji/${id}/${it.id}/1`);
+    },
   });
 }

@@ -1,7 +1,8 @@
 /**
  * ENJIN MENYURIH — API awam
  *
- *   const t = createTracer(containerEl, glyph, { colors, tolerance, onEvent });
+ *   const t = createTracer(containerEl, glyph, { colors, tolerance, blank, onEvent });
+ *   blank: true → tiada garis panduan (mod Tiru), hanya titik mula & dakwat yang ditulis
  *   t.reset(); t.demo(); t.destroy();
  *
  * Acara (onEvent(type, detail)):
@@ -80,7 +81,7 @@ export function createTracer(container, glyph, opts = {}) {
     raf = 0;
     if (!dirty || !view || destroyed) return;
     dirty = false;
-    drawGuide(gctx, view, strokeStates(), session.strokeIndex, colors);
+    drawGuide(gctx, view, strokeStates(), session.strokeIndex, colors, !!opts.blank);
     placeStart();
   }
   const schedule = () => {

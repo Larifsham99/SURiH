@@ -24,6 +24,8 @@ route('/utama', home);
 route('/modul/:id', activities);
 route('/surih/:m/:i', trace);
 route('/tahniah/:m/:i', success);
+route('/uji/:m/:i/tahniah', (root, p) => success(root, { ...p, uji: true })); // Uji Kemahiran (sebelum :lvl)
+route('/uji/:m/:i/:lvl', trace);
 route('/ibubapa', parent);
 route('/pelekat', stickers);
 route('/misi', missions);
