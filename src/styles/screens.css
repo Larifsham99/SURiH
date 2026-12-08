@@ -590,12 +590,13 @@
 /* Potret: alat di atas, slate penuh, jurulatih di bawah */
 @media (orientation: portrait) {
   .trace {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    /* 4 lajur: kad epal merentas lajur fleksibel supaya tidak melebarkan lajur butang ulang */
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
     grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      'start instr tools'
-      'main  main  main'
-      'coach coach count';
+      'start instr instr tools'
+      'main  main  main  main'
+      'coach coach count count';
   }
   .trace-side--end { display: contents; }
   .trace-side--start { flex-direction: row; }
