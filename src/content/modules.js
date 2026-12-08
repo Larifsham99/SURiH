@@ -41,6 +41,14 @@ export const SAMBUNG = [
   ['با', 'Ba Alif'], ['تا', 'Ta Alif'], ['ثا', 'Tha Alif'], ['بر', 'Ba Ra'], ['بت', 'Ba Ta'], ['تب', 'Ta Ba'],
 ];
 
+// Padan bentuk huruf — [huruf, nama, kedudukan 0 awal / 1 tengah / 2 akhir]; dipilih pemilik
+const T = '\u0640'; // tatweel: paparkan bentuk bersambung
+export const FORMS = [(c) => c + T, (c) => T + c + T, (c) => T + c];
+export const POS_NAME = ['awal', 'tengah', 'akhir'];
+export const PADAN = [
+  ['ع', 'Ain', 0], ['ه', 'Ha', 1], ['ك', 'Kaf', 2], ['ب', 'Ba', 0], ['ج', 'Jim', 1], ['م', 'Mim', 2],
+];
+
 /**
  * kind: 'path' = ikon garisan/bentuk; 'latin' / 'number' / 'arabic' = huruf
  * host: karakter yang menemani modul ini
@@ -74,12 +82,15 @@ export const MODULES = [
       { id: 'huruf', label: 'ا ب ت' },
       { id: 'sambung', label: 'بت' },
       { id: 'cantum', label: 'ب+ا' },
+      { id: 'padan', label: 'عـ' },
     ],
     items: [
       ...HIJAIYAH.map(([c, name], i) => ({ id: `H${i + 1}`, label: c, name, kind: 'arabic', group: 'huruf' })),
       ...SAMBUNG.map(([c, name], i) => ({ id: `S${i + 1}`, label: c, name, kind: 'arabic', group: 'sambung' })),
       // Permainan Cantum huruf: seret huruf berasingan supaya bercantum (skrin join.js)
       ...SAMBUNG.map(([c, name], i) => ({ id: `J${i + 1}`, label: c, name, kind: 'arabic', group: 'cantum', game: 'join', parts: Array.from(c) })),
+      // Permainan Padan bentuk: pilih bentuk huruf di awal / tengah / akhir (skrin match.js)
+      ...PADAN.map(([c, name, pos], i) => ({ id: `P${i + 1}`, label: c, name, kind: 'arabic', group: 'padan', game: 'match', letter: c, pos })),
     ],
   },
   {
@@ -108,7 +119,8 @@ export function getItem(mod, itemId) {
 /** Aktiviti seterusnya dalam modul yang sama (atau null di hujung) */
 /** Laluan untuk memainkan item: permainan cantum atau menyurih. */
 export function playPath(moduleId, item) {
-  return `/${item?.game === 'join' ? 'cantum' : 'surih'}/${moduleId}/${item.id}`;
+  const screen = { join: 'cantum', match: 'padan' }[item?.game] || 'surih';
+  return `/${screen}/${moduleId}/${item.id}`;
 }
 
 export function nextItem(mod, itemId) {

@@ -664,3 +664,30 @@ button.star-count:active { transform: translateY(2px); }
 @keyframes join-pop { 0% { transform: scale(0.7); } 70% { transform: scale(1.1); } }
 @keyframes join-bounce { 25% { transform: translateX(-10px) rotate(-6deg); } 50% { transform: translateX(10px) rotate(6deg); } 75% { transform: translateX(-5px); } }
 @media (prefers-reduced-motion: reduce) { .join-tile.is-bounce, .join-slot.is-filled { animation: none; } }
+
+/* ---------- Padan bentuk huruf (match.js) ---------- */
+.match-slate { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: var(--sp-4); }
+.match-letter {
+  width: clamp(100px, 20vmin, 160px); aspect-ratio: 1.1; border-radius: 26px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--c) 15%, var(--white)); color: var(--c-deep);
+  font: 700 clamp(4rem, 12vmin, 6.5rem) / 1 var(--font-arabic);
+}
+.match-pos { display: flex; gap: 8px; }
+.match-pos i { width: clamp(34px, 6vmin, 48px); height: clamp(20px, 3.6vmin, 28px); border-radius: 8px; background: #ece9f3; }
+.match-pos i.is-on { background: var(--sun); box-shadow: 0 4px 0 #d99a00; }
+.match-choices, .match-forms { display: flex; gap: var(--sp-4); }
+.match-tile {
+  width: clamp(80px, 15vmin, 118px); aspect-ratio: 1; border: 0; border-radius: 22px; display: grid; place-items: center;
+  background: var(--c); color: var(--white); box-shadow: 0 6px 0 var(--c-deep); cursor: pointer;
+  font: 700 clamp(2.6rem, 8vmin, 4.4rem) / 1 var(--font-arabic);
+  transition: transform 200ms var(--ease-pop), background 200ms ease;
+}
+.match-tile.is-ok { background: var(--grass-deep); box-shadow: 0 6px 0 #357a2e, 0 0 0 6px color-mix(in srgb, var(--grass) 45%, transparent); transform: scale(1.08); }
+.match-tile.is-wiggle { animation: join-bounce 420ms ease; }
+.match-forms { display: none; }
+.match-forms > div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.match-forms small { font: 600 var(--fs-sm) var(--font-ui); color: var(--ink-soft); }
+.match-forms .match-tile { cursor: default; }
+.match-slate.is-solved .match-pos, .match-slate.is-solved .match-choices { display: none; }
+.match-slate.is-solved .match-forms { display: flex; animation: join-pop var(--t-pop) var(--ease-pop); }
+@media (prefers-reduced-motion: reduce) { .match-tile.is-wiggle { animation: none; } }
