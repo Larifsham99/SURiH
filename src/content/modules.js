@@ -68,7 +68,6 @@ const SURIH_MORE = [
   ['بث', 'Ba Tha'], ['تد', 'Ta Dal'], ['ند', 'Nun Dal'], ['يد', 'Ya Dal'], ['شب', 'Syin Ba'], ['كث', 'Kaf Tha'],
   ['مز', 'Mim Zai'], ['لت', 'Lam Ta'], ['نو', 'Nun Wau'], ['يو', 'Ya Wau'], ['تذ', 'Ta Zal'],
 ];
-const SURIH_SET = [...SAMBUNG, ...SAMBUNG_EXTRA.filter(([c]) => ['جا', 'نا', 'يا', 'كا', 'ما', 'بد'].includes(c)), ...SURIH_MORE];
 
 // Padan bentuk huruf — [huruf, nama, kedudukan 0 awal / 1 tengah / 2 akhir]; dipilih pemilik
 const T = '\u0640'; // tatweel: paparkan bentuk bersambung
@@ -86,6 +85,46 @@ export const PADAN = [
   ['ق', 'Qaf', 0], ['غ', 'Ghain', 1], ['ش', 'Syin', 2], ['ث', 'Tha', 0], ['ط', 'Ta', 1], ['خ', 'Kha', 2],
   ['ض', 'Dad', 0], ['ظ', 'Za', 1], ['ع', 'Ain', 1], ['ه', 'Ha', 2], ['ب', 'Ba', 2], ['م', 'Mim', 0],
   ['ك', 'Kaf', 1], ['ج', 'Jim', 0],
+];
+
+// Peringkat 2: perkataan 3 huruf (Surih, Cantum, Lengkap, Padan) — pelbagai huruf
+export const WORDS3 = [
+  'بيت', 'قلم', 'باب', 'كلب', 'ولد', 'بنت', 'شمس', 'قمر', 'سمك', 'جمل',
+  'فيل', 'نمر', 'ورد', 'عين', 'رجل', 'بحر', 'نهر', 'جبل', 'حبل', 'ثوب',
+  'كتب', 'شجر', 'زيت', 'تمر', 'لبن', 'خبز', 'ملح', 'ذهب', 'نحل', 'نمل',
+  'ثلج', 'صوت', 'عسل', 'عنب', 'موز', 'تين', 'حوت', 'طير', 'بقر', 'غنم',
+  'حجر', 'مطر', 'نجم', 'صقر', 'بطن', 'طبل', 'قرد', 'ظهر', 'ضرس', 'فجر',
+];
+const NAME_OF = Object.fromEntries(HIJAIYAH);
+const nameOf = (w) => Array.from(w).map((c) => NAME_OF[c]).join(' ');
+// Huruf yang bersambung dengan huruf selepasnya (bukan ا د ذ ر ز و)
+export const CONNECTS = (c) => !'اأدذرزوء'.includes(c);
+// Perkataan dengan petak kosong pada huruf ke-`miss`, cth. قـ؟ـم
+export function gapWord(parts, miss) {
+  const before = parts.slice(0, miss).join('') + (CONNECTS(parts[miss - 1]) ? TATWEEL : '');
+  const after = parts[miss + 1] ? (CONNECTS(parts[miss]) ? TATWEEL : '') + parts.slice(miss + 1).join('') : '';
+  return [before, after];
+}
+// Surih Peringkat 2 (S52–S100): perkataan 3 huruf kecuali سمك (kaf akhir bertanda kecil)
+const SURIH_SET = [
+  ...SAMBUNG, ...SAMBUNG_EXTRA.filter(([c]) => ['جا', 'نا', 'يا', 'كا', 'ما', 'بد'].includes(c)), ...SURIH_MORE,
+  ...WORDS3.filter((w) => w !== 'سمك').map((w) => [w, nameOf(w), 2]),
+];
+// Kedudukan sebenar huruf ke-i dalam perkataan: 0 awal / 1 tengah / 2 akhir
+const posIn = (w, i) => {
+  const prev = i > 0 && CONNECTS(w[i - 1]);
+  return prev ? (i < w.length - 1 ? 1 : 2) : 0;
+};
+
+// Padan Peringkat 2: [perkataan, indeks huruf] — huruf bersambung kedua-dua belah sahaja
+export const PADAN2 = [
+  ['بيت', 0], ['قلم', 1], ['باب', 0], ['كلب', 2], ['ولد', 1], ['بنت', 1], ['شمس', 2], ['قمر', 1],
+  ['سمك', 2], ['جمل', 0], ['فيل', 1], ['نمر', 0], ['عين', 2], ['رجل', 2], ['بحر', 1], ['نهر', 1],
+  ['جبل', 0], ['حبل', 2], ['ثوب', 0], ['كتب', 1], ['شجر', 0], ['زيت', 2], ['تمر', 1], ['لبن', 2],
+  ['خبز', 0], ['ملح', 2], ['ذهب', 1], ['نحل', 1], ['نمل', 1], ['ثلج', 2], ['صوت', 0], ['عسل', 1],
+  ['عنب', 2], ['موز', 0], ['تين', 1], ['حوت', 0], ['طير', 1], ['بقر', 1], ['غنم', 2], ['حجر', 0],
+  ['مطر', 1], ['نجم', 2], ['صقر', 0], ['بطن', 2], ['طبل', 2], ['قرد', 0], ['ظهر', 1], ['ضرس', 0],
+  ['فجر', 1], ['بيت', 2],
 ];
 
 /**
@@ -144,6 +183,15 @@ export const MODULES = [
       ...PADAN.map(([c, name, pos], i) => ({ id: `P${i + 1}`, label: c, name, kind: 'arabic', group: 'padan', level: 1, game: 'match', letter: c, pos })),
       // Lengkap: pilih huruf kedua yang hilang (skrin fill.js)
       ...JOIN_SET.map(([c, name], i) => ({ id: `L${i + 1}`, label: `${c[0]}${T}؟`, name, kind: 'arabic', group: 'lengkap', level: 1, game: 'fill', parts: Array.from(c) })),
+      // Peringkat 2 (3 huruf): Cantum J51–J100, Lengkap L51–L100 (huruf tengah/akhir bergilir), Padan P51–P100
+      ...WORDS3.map((c, i) => ({ id: `J${51 + i}`, label: c, name: nameOf(c), kind: 'arabic', group: 'cantum', level: 2, game: 'join', parts: Array.from(c) })),
+      ...WORDS3.map((c, i) => {
+        const parts = Array.from(c);
+        const miss = i % 2 ? 2 : 1;
+        const [a, b] = gapWord(parts, miss);
+        return { id: `L${51 + i}`, label: `${a}؟${b}`, name: nameOf(c), kind: 'arabic', group: 'lengkap', level: 2, game: 'fill', parts, miss };
+      }),
+      ...PADAN2.map(([w, k], i) => ({ id: `P${51 + i}`, label: w[k], name: NAME_OF[w[k]], kind: 'arabic', group: 'padan', level: 2, game: 'match', letter: w[k], pos: posIn(w, k), word: w, at: k })),
     ],
   },
   {

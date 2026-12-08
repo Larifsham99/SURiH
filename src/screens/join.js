@@ -1,6 +1,6 @@
 import { button, ICON } from '../ui/kit.js';
 import { render } from '../characters/index.js';
-import { getModule, getItem, JOIN_SET } from '../content/modules.js';
+import { getModule, getItem } from '../content/modules.js';
 import { go, bind } from '../ui/router.js';
 import { sfx } from '../audio/sfx.js';
 
@@ -16,7 +16,8 @@ export function join(root, { m, i }) {
 
   const parts = item.parts;
   // 2 pengganggu: utamakan cantuman yang berkongsi huruf (lebih mengelirukan)
-  const others = JOIN_SET.map(([c]) => c).filter((c) => c !== item.label);
+  // Pengganggu daripada peringkat yang sama (2 huruf / 3 huruf)
+  const others = mod.items.filter((x) => x.game === 'join' && x.level === item.level).map((x) => x.label).filter((c) => c !== item.label);
   const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(([, v]) => v);
   const near = shuffle(others.filter((c) => parts.some((p) => c.includes(p))));
   const far = shuffle(others.filter((c) => !near.includes(c)));

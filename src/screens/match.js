@@ -1,6 +1,6 @@
 import { button, ICON } from '../ui/kit.js';
 import { render } from '../characters/index.js';
-import { getModule, getItem, FORMS, POS_NAME } from '../content/modules.js';
+import { getModule, getItem, FORMS, POS_NAME, CONNECTS } from '../content/modules.js';
 import { go, bind } from '../ui/router.js';
 import { sfx } from '../audio/sfx.js';
 
@@ -15,6 +15,14 @@ export function match(root, { m, i }) {
   if (!item?.letter) return go(mod ? `/modul/${m}` : '/utama', { replace: true });
 
   const { letter, pos, name } = item;
+  // Peringkat 2: perkataan 3 huruf, huruf sasaran ditanda (ZWJ kekalkan sambungan huruf)
+  const shown = (() => {
+    if (!item.word) return letter;
+    const { word, at } = item;
+    const zl = at > 0 && CONNECTS(word[at - 1]) ? '\u200d' : '';
+    const zr = at < word.length - 1 && CONNECTS(letter) ? '\u200d' : '';
+    return `<span>${word.slice(0, at)}${zl}<span class="match-hl">${zl}${letter}${zr}</span>${zr}${word.slice(at + 1)}</span>`;
+  })();
   // Pilihan dikocok supaya jawapan tidak sentiasa sejajar dengan petak kuning
   const choices = [0, 1, 2].sort(() => Math.random() - 0.5);
   let done = false;
@@ -31,7 +39,7 @@ export function match(root, { m, i }) {
     <div class="trace-main">
       <p class="trace-instr">${ICON.finger}<span>Cari ${name} di ${POS_NAME[pos]}</span></p>
       <div class="slate match-slate">
-        <div class="match-letter" dir="rtl" lang="ar">${letter}</div>
+        <div class="match-letter${item.word ? ' match-word' : ''}" dir="rtl" lang="ar">${shown}</div>
         <div class="match-pos" dir="rtl" role="img" aria-label="Kedudukan: ${POS_NAME[pos]}">
           ${[0, 1, 2].map((k) => `<i class="${k === pos ? 'is-on' : ''}"></i>`).join('')}
         </div>

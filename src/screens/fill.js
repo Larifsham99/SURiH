@@ -1,11 +1,10 @@
 import { button, ICON } from '../ui/kit.js';
 import { render } from '../characters/index.js';
-import { getModule, getItem, JOIN_SET, TATWEEL } from '../content/modules.js';
+import { getModule, getItem, gapWord } from '../content/modules.js';
 import { go, bind } from '../ui/router.js';
 import { sfx } from '../audio/sfx.js';
 
 // Huruf kedua dalam semua gabungan — sumber pilihan pengganggu
-const POOL = [...new Set(JOIN_SET.map(([c]) => Array.from(c)[1]))];
 
 /**
  * Permainan Lengkapkan perkataan: perkataan bersambung dengan satu petak
@@ -17,10 +16,15 @@ export function fill(root, { m, i }) {
   const item = mod && getItem(mod, i);
   if (!item?.parts) return go(mod ? `/modul/${m}` : '/utama', { replace: true });
 
-  const [first, answer] = item.parts;
+  // Peringkat 1: huruf kedua hilang; Peringkat 2: huruf tengah/akhir (item.miss)
+  const miss = item.miss ?? 1;
+  const answer = item.parts[miss];
+  const [before, after] = gapWord(item.parts, miss);
+  const POOL = [...new Set(mod.items.filter((x) => x.game === 'fill' && x.level === item.level).map((x) => x.parts[x.miss ?? 1]))];
   const others = POOL.filter((c) => c !== answer).sort(() => Math.random() - 0.5).slice(0, 2);
   const choices = [answer, ...others].sort(() => Math.random() - 0.5);
   const parts = item.name.split(' ');
+  const hint = `${parts.slice(0, miss).join(' ')} … ${parts.slice(miss).join(' ')}!`;
   let done = false;
   const timers = new Set();
   const later = (fn, ms) => timers.add(setTimeout(fn, ms));
@@ -36,7 +40,7 @@ export function fill(root, { m, i }) {
       <div class="slate fill-slate">
         <p class="fill-ask" role="status">${ICON.finger}<span>Pilih huruf yang hilang</span></p>
         <div class="fill-word" dir="rtl" lang="ar" aria-label="${parts[0]} dan satu huruf hilang">
-          <span>${first}${TATWEEL}</span><span class="fill-gap"></span>
+          <span>${before}</span><span class="fill-gap"></span>${after ? `<span>${after}</span>` : ''}
         </div>
         <div class="fill-done" dir="rtl" lang="ar" aria-hidden="true">${item.parts.join('')}</div>
         <p class="join-sum" dir="rtl" lang="ar" aria-hidden="true">${item.parts.join(' + ')} = ${item.parts.join('')}</p>
@@ -48,7 +52,7 @@ export function fill(root, { m, i }) {
 
     <div class="trace-side trace-side--end">
       <div class="coach">
-        <p class="bubble coach-bubble">${parts[0]} … ${parts.slice(1).join(' ')}!</p>
+        <p class="bubble coach-bubble">${hint}</p>
         <div class="coach-char">${render(mod.host, 'idle')}</div>
       </div>
     </div>
@@ -80,7 +84,7 @@ export function fill(root, { m, i }) {
         gap.classList.remove('is-hint');
         void gap.offsetWidth;
         gap.classList.add('is-hint');
-        say(`Cuba sekali lagi! ${parts[0]} … ${parts.slice(1).join(' ')}!`, 'think', 'nudge');
+        say(`Cuba sekali lagi! ${hint}`, 'think', 'nudge');
         return;
       }
       done = true;
