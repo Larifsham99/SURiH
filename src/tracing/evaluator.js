@@ -93,7 +93,7 @@ export function createStrokeEvaluator(points, options = {}) {
 /**
  * Penilai BEBAS (tulisan Arab, atas arahan pemilik): tidak mewajibkan titik mula,
  * arah atau urutan. Setiap titik semak yang dilalui jari (dalam toleransi) ditanda;
- * strok siap bila nisbah liputan >= completeRatio. Tiada `retry`.
+ * strok siap bila hampir semua (>= 95%) dilalui termasuk kedua-dua hujung. Tiada `retry`.
  */
 export function createFreeStrokeEvaluator(points, options = {}) {
   const o = { ...DEFAULTS, ...options };
@@ -120,7 +120,8 @@ export function createFreeStrokeEvaluator(points, options = {}) {
         count++;
       }
     }
-    if (!done && count / n >= o.completeRatio) {
+    // Mesti benar-benar lengkap: >= 95% dilalui DAN kedua-dua hujung strok disentuh
+    if (!done && count / n >= Math.max(o.completeRatio, 0.95) && covered[0] && covered[n - 1]) {
       done = true;
       active = false;
       covered.fill(true);

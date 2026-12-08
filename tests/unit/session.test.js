@@ -123,4 +123,13 @@ describe('sesi bebas (tulisan Arab)', () => {
     const s = createGlyphSession(glyph, { free: true, tolerance: 8 });
     expect(s.begin([50, 10]).ok).toBe(false);
   });
+
+  it('belum siap jika hujung strok belum disentuh', () => {
+    const s = createGlyphSession(glyph, { free: true, tolerance: 8 });
+    trace(s, [20, 50], [75, 50]); // tidak sampai kedua-dua hujung
+    expect(s.strokes[0].isDone).toBe(false);
+    trace(s, [75, 50], [90, 50]);
+    trace(s, [20, 50], [10, 50]);
+    expect(s.strokes[0].isDone).toBe(true);
+  });
 });
