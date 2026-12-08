@@ -5,7 +5,7 @@ import { state, markOpened } from '../ui/state.js';
 import { go, bind } from '../ui/router.js';
 import { sfx } from '../audio/sfx.js';
 
-// Konsep B: wira (watak) mengecil bila skrol, kad di tengah skrin difokus & latar ikut warna kad.
+// Wira (watak) mengecil bila skrol; menu = Flash Card karusel mendatar (kad tengah kembang & bercahaya, latar ikut warna kad).
 
 /** Sapaan ikut waktu (jam 0–23). Malam: Mimi tidur. */
 export function greetingFor(hour) {
@@ -101,13 +101,10 @@ export function home(root) {
   const portrait = matchMedia('(orientation: portrait)');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Kad muncul bila masuk skrin
-  const io = new IntersectionObserver((es) => es.forEach((x) => {
-    if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); }
-  }), { threshold: 0.2 });
-  all.forEach((c, i) => { c.style.setProperty('--r', i % 2 ? '3deg' : '-3deg'); io.observe(c); });
+  // Flash Card karusel: kad kiri senget ke kiri, kanan ke kanan
+  all.forEach((c, i) => { c.style.setProperty('--side', i % 2 ? '1' : '-1'); c.style.setProperty('--i', i); });
 
-  // Skrol: wira mengecil (potret), kad tengah difokus, latar ikut warna
+  // Skrol: wira mengecil (potret, skrol menegak); karusel mendatar — kad tengah kembang, bercahaya & difokus
   let raf = 0;
   let focused = null;
   let range = 0; // jarak skrol untuk wira mengecil sepenuhnya (= tinggi maks − min)
@@ -116,26 +113,22 @@ export function home(root) {
   const update = () => {
     raf = 0;
     // Baca dahulu (elak susun atur paksa), tulis kemudian
-    const src = portrait.matches ? scroller : list;
-    const y = src.scrollTop;
-    const box = src.getBoundingClientRect();
-    const mid = box.top + box.height * 0.6;
-    let best = null, bd = Infinity;
-    for (const c of all) {
+    const y = scroller.scrollTop;
+    const box = list.getBoundingClientRect();
+    const mid = box.left + box.width / 2;
+    const span = all[0] ? all[0].offsetWidth : 300;
+    const ps = all.map((c) => {
       const r = c.getBoundingClientRect();
-      const d = Math.abs(r.top + r.height / 2 - mid);
-      if (d < bd) { bd = d; best = c; }
-    }
-    // Histeresis: kekal pada kad semasa kecuali kad lain jelas lebih dekat (elak fokus berkelip)
-    if (focused && best !== focused && y > 30) {
-      const r = focused.getBoundingClientRect();
-      if (Math.abs(r.top + r.height / 2 - mid) - bd < 40) best = focused;
-    }
-    const on = y > 30 ? best : null;
+      return Math.max(0, 1 - Math.abs(r.left + r.width / 2 - mid) / span);
+    });
+    let best = null, bp = 0;
+    ps.forEach((p, i) => { all[i].style.setProperty('--p', p.toFixed(3)); if (p > bp) { bp = p; best = all[i]; } });
     hero.style.setProperty('--t', portrait.matches ? Math.min(1, y / range).toFixed(3) : 0);
+    const on = bp > 0.6 ? best : focused;
     if (on === focused) return;
-    if (on) sfx('plip');
-    focused?.classList.remove('focus');
+    if (focused) sfx('plip');
+    focused?.classList.remove('focus', 'hit');
+    if (on && !reduce) { void on.offsetWidth; on.classList.add('hit'); }
     on?.classList.add('focus');
     focused = on;
     screen.style.setProperty('--home-bg', on ? on.dataset.bg : '');
@@ -158,6 +151,12 @@ export function home(root) {
 
   // Tekan: picit + getaran ringan, kemudian buka
   const press = (el, then) => {
+    // Tekan kad di tepi: bawa ia ke tengah dahulu (tidak terus buka)
+    if (el !== focused) {
+      sfx('pop');
+      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+      return;
+    }
     navigator.vibrate?.(12);
     sfx('pop');
     if (reduce) return then();
@@ -185,7 +184,7 @@ export function home(root) {
   });
 
   return () => {
-    unbind(); io.disconnect(); clearTimeout(pokeT); clearTimeout(idleT);
+    unbind(); clearTimeout(pokeT); clearTimeout(idleT);
     if (raf) cancelAnimationFrame(raf);
     portrait.removeEventListener('change', onResize);
     window.removeEventListener('resize', onResize);

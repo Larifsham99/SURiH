@@ -152,34 +152,60 @@
   z-index: 2;
 }
 
-/* Senarai kad */
+/* Senarai kad — Flash Card karusel mendatar: kad tengah besar & bercahaya, kad kiri/kanan nampak sedikit */
 .home-list {
-  display: flex; flex-direction: column; gap: 20px;
-  width: 100%; max-width: 640px; margin: 0 auto;
-  padding: 22px calc(var(--sp-4) + var(--safe-r)) calc(48px + var(--safe-b)) calc(var(--sp-4) + var(--safe-l));
+  --cw: min(56vw, 270px);              /* lebar kad (kecil sikit → kad kiri/kanan lebih nampak) */
+  display: flex; align-items: center; gap: 0;
+  width: 100%; margin: 0 auto;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: 56px calc((100% - var(--cw)) / 2) calc(36px + var(--safe-b));
 }
+.home-list::-webkit-scrollbar { display: none; }
 .module-card {
   --c: var(--hana); --c-deep: var(--hana-deep);
-  position: relative;
-  display: flex; align-items: center; gap: var(--sp-3);
-  width: 100%; min-height: 112px;
-  padding: var(--sp-3) var(--sp-4);
+  --p: 1;                              /* 0 = di tepi, 1 = di tengah (dikira JS) */
+  position: relative; flex: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3);
+  width: var(--cw); min-height: 300px;
+  padding: var(--sp-4);
   border: var(--sticker-edge) solid var(--white);
-  border-radius: var(--r-card);
+  border-radius: 36px;
   background:
-    radial-gradient(circle at 92% 12%, rgb(255 255 255 / 0.28) 0 26px, transparent 27px),
-    radial-gradient(circle at 70% 120%, rgb(255 255 255 / 0.16) 0 46px, transparent 47px),
-    linear-gradient(135deg, var(--c) 0%, var(--c) 45%, var(--c-deep) 100%);
-  color: var(--white); text-align: left;
+    radial-gradient(circle at 88% 10%, rgb(255 255 255 / 0.28) 0 30px, transparent 31px),
+    radial-gradient(circle at 20% 110%, rgb(255 255 255 / 0.16) 0 60px, transparent 61px),
+    linear-gradient(160deg, var(--c) 0%, var(--c) 45%, var(--c-deep) 100%);
+  color: var(--white); text-align: center;
   font: inherit; cursor: pointer;
-  box-shadow: 0 7px 0 var(--c-deep), 0 16px 24px rgb(43 35 80 / 0.2);
+  scroll-snap-align: center;
   touch-action: manipulation;
-  opacity: 0;
-  transform: translateY(46px) rotate(var(--r, -3deg)) scale(0.92);
-  transition: opacity 450ms ease, transform 600ms var(--ease-pop), box-shadow var(--t-press);
+  z-index: calc(var(--p) * 10);
+  opacity: calc(0.55 + 0.45 * var(--p));
+  transform: scale(calc(0.8 + 0.2 * var(--p))) rotate(calc((1 - var(--p)) * var(--side, 1) * 7deg));
+  box-shadow:
+    0 8px 0 var(--c-deep),
+    0 0 calc(56px * var(--p)) calc(10px * var(--p)) color-mix(in srgb, var(--c) 55%, #fff);
+  transition: box-shadow var(--t-press);
+  /* Kad di belakang terapung awang-awangan; makin ke tengah, makin tenang (amplitud ikut 1 − p) */
+  animation: float 3.2s ease-in-out calc(var(--i, 0) * -0.7s) infinite;
 }
-.module-card.in { opacity: 1; transform: scale(var(--f, 0.97)); }
-.module-card.focus { --f: 1.035; box-shadow: 0 8px 0 var(--c-deep), 0 20px 30px rgb(43 35 80 / 0.28); }
+@keyframes float {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 calc((1 - var(--p)) * -22px); rotate: calc((1 - var(--p)) * var(--side, 1) * 4deg); }
+}
+/* Sampai ke tempatnya: mendarat dengan lantunan */
+.module-card.hit { animation: land 520ms var(--ease-pop); }
+@keyframes land { 0% { scale: 0.9; } 45% { scale: 1.07; } 75% { scale: 0.98; } 100% { scale: 1; } }
+/* Kilauan bintang bila kad sampai ke tengah */
+.module-card::before, .module-card::after {
+  position: absolute; color: #fff; pointer-events: none; opacity: 0;
+  text-shadow: 0 0 10px #fff;
+}
+.module-card::before { content: '✦'; top: 22px; left: 26px; font-size: 26px; }
+.module-card::after { content: '★'; bottom: 40px; right: 24px; font-size: 20px; }
+.module-card.hit::before { animation: spark 1.1s ease-out; }
+.module-card.hit::after { animation: spark 1.1s 0.18s ease-out; }
+@keyframes spark { 30% { opacity: 1; transform: scale(1.3); } 100% { opacity: 0; transform: scale(0.6) translateY(-18px); } }
 .module-card:active { box-shadow: 0 2px 0 var(--c-deep); }
 .module-card:focus-visible { outline: 4px dashed var(--ink); outline-offset: 6px; }
 .module-card.squish { animation: squish 380ms var(--ease-pop); }
@@ -187,17 +213,18 @@
 
 .card-ico {
   flex: none; display: grid; place-items: center;
-  width: 80px; height: 80px; border-radius: 22px;
+  width: 104px; height: 104px; border-radius: 30px;
   background: rgb(255 255 255 / 0.24);
   box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.1);
 }
-.card-ico .glyph-svg, .card-ico > svg { width: 50px; height: 50px; }
-.card-ico .glyph-text { font-size: 2.3rem; }
+.card-ico .glyph-svg, .card-ico > svg { width: 64px; height: 64px; }
+.card-ico .glyph-text { font-size: 3rem; }
 /* "123" (3 aksara) — kecilkan sedikit supaya muat dalam kotak ikon */
-.module-card[data-id='nombor'] .card-ico .glyph-text { font-size: 1.8rem; letter-spacing: -0.02em; }
+.module-card[data-id='nombor'] .card-ico .glyph-text { font-size: 2.3rem; letter-spacing: -0.02em; }
 .module-card.focus .card-ico { animation: wiggle 1.3s ease-in-out infinite; }
 @keyframes wiggle { 25% { rotate: -8deg; } 75% { rotate: 8deg; } }
-.card-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.card-txt { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.module-card .progress { width: 80%; }
 .card-name { font-size: var(--fs-lg); font-weight: 700; line-height: 1; text-shadow: 0 2px 0 rgb(0 0 0 / 0.12); }
 .card-sub { font-size: var(--fs-sm); font-weight: 550; }
 .module-card .progress { height: 12px; background: rgb(255 255 255 / 0.35); }
@@ -212,7 +239,7 @@
 
 /* Watak mengintai dari kad yang difokus */
 .card-peek {
-  position: absolute; right: 64px; bottom: 100%;
+  position: absolute; right: 24px; bottom: 100%;
   height: 74px; margin-bottom: -26px;
   opacity: 0; transform: translateY(28px);
   transition: transform 500ms var(--ease-pop), opacity 250ms;
@@ -242,7 +269,7 @@
 .card-misi .card-name { text-shadow: 0 2px 0 rgb(255 255 255 / 0.4); }
 .card-misi .card-ico { color: var(--ink); }
 .card-resume {
-  min-height: 84px;
+  min-height: 300px;
   background: var(--white); color: var(--ink);
   border-color: var(--c);
   box-shadow: 0 6px 0 var(--c-deep), 0 12px 20px rgb(43 35 80 / 0.16);
@@ -259,25 +286,19 @@
   .home-cast { --ch: min(42vh, 17vw, 260px); }
   .home-top { gap: var(--sp-2); }
   .home-top .star-count { font-size: var(--fs-md); padding-right: var(--sp-3); }
-  .home-list {
-    display: grid; grid-template-columns: minmax(0, 1fr); align-content: start;
-    max-width: none; height: 100%; overflow-y: auto; overscroll-behavior: contain;
-    padding-top: calc(var(--sp-5) + var(--safe-t)); padding-left: var(--sp-4);
-  }
-  .card-resume { grid-column: 1 / -1; }
-}
-@media (orientation: landscape) and (min-width: 1100px) {
-  .home-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-list { --cw: min(30vw, 300px); height: 100%; padding-top: calc(var(--sp-5) + var(--safe-t)); }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .home-cast { --ch: min(38vh, 17vw); }
   .hello { font-size: var(--fs-md); }
-  .card-ico { width: 64px; height: 64px; }
+  .card-ico { width: 72px; height: 72px; }
+  .module-card { min-height: 220px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .home { transition: none; }
-  .module-card { opacity: 1; transform: none; transition: none; }
+  .module-card { transform: none; transition: none; animation: none !important; }
+  .module-card::before, .module-card::after { display: none; }
   .module-card.focus .card-ico, .card-new, .hero-bg i { animation: none; }
 }
 
