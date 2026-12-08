@@ -9,6 +9,7 @@ import { MODULES, getItem } from '../content/modules.js';
 import { memoryKV } from '../storage/db.js';
 import { newStickers } from '../content/stickers.js';
 import { MISSIONS } from '../content/missions.js';
+import { LETTERS, SETS } from '../content/drill.js';
 
 const VERSION = 1;
 export const REMINDER_OPTIONS = [0, 10, 15, 20, 30];
@@ -22,6 +23,9 @@ export const state = {
   stickers: new Set(),        // id pelekat yang diperoleh
   missions: {},               // { [misiId]: bilangan langkah siap } (medan tambahan, versi kekal 1)
   skill: emptyDone(),         // Uji Kemahiran lulus: { [moduleId]: Set(itemId) } (medan tambahan)
+  drill: {},                  // Latih & Uji: { [hurufId]: { ok: [[jenis, sesi]], miss } } (medan tambahan)
+  drillSession: 0,            // bilangan sesi ujian (untuk syarat 2 sesi berlainan)
+  drillTrained: new Set(),    // id set yang latih tubinya sudah tamat
   opened: new Set(),          // id modul yang pernah dibuka (lencana "Baharu!")
   last: null,                 // aktiviti terakhir { m, i } (butang "Sambung")
   settings: { ...DEFAULT_SETTINGS },
@@ -43,6 +47,9 @@ export function serializeProgress(s) {
     stickers: [...s.stickers],
     missions: { ...s.missions },
     skill: Object.fromEntries(Object.entries(s.skill).map(([k, set]) => [k, [...set]])),
+    drill: JSON.parse(JSON.stringify(s.drill)),
+    drillSession: s.drillSession,
+    drillTrained: [...s.drillTrained],
     opened: [...s.opened],
     last: s.last ? { ...s.last } : null,
   };
@@ -54,6 +61,9 @@ export function applyProgress(s, blob) {
   s.stickers = new Set();
   s.missions = {};
   s.skill = emptyDone();
+  s.drill = {};
+  s.drillSession = 0;
+  s.drillTrained = new Set();
   s.opened = new Set();
   s.last = null;
   if (!blob || typeof blob !== 'object' || blob.v !== VERSION) return;
@@ -78,6 +88,18 @@ export function applyProgress(s, blob) {
       if (Number.isInteger(k) && k > 0) s.missions[ms.id] = Math.min(k, ms.steps.length);
     }
   }
+  if (blob.drill && typeof blob.drill === 'object') {
+    for (const l of LETTERS) {
+      const r = blob.drill[l.id];
+      if (!r || typeof r !== 'object') continue;
+      const ok = Array.isArray(r.ok) ? r.ok.filter((x) => Array.isArray(x) && typeof x[0] === 'string' && Number.isInteger(x[1])).map((x) => [x[0], x[1]]) : [];
+      const miss = Number.isInteger(r.miss) && r.miss > 0 ? r.miss : 0;
+      if (ok.length || miss) s.drill[l.id] = { ok, miss };
+    }
+  }
+  const ds = Number(blob.drillSession);
+  s.drillSession = Number.isInteger(ds) && ds > 0 ? ds : 0;
+  if (Array.isArray(blob.drillTrained)) for (const id of blob.drillTrained) if (SETS.some((x) => x.id === id)) s.drillTrained.add(id);
   if (Array.isArray(blob.opened)) for (const id of blob.opened) if (MODULES.some((m) => m.id === id)) s.opened.add(id);
   const l = blob.last;
   if (l && typeof l === 'object') {
@@ -127,6 +149,31 @@ export async function markSkill(moduleId, itemId) {
   const set = state.skill[moduleId];
   if (!set || set.has(itemId)) return;
   set.add(itemId);
+  await saveProgress();
+}
+
+/** Latih & Uji: mula sesi ujian baharu. Pulang nombor sesi. */
+export async function startDrillSession() {
+  state.drillSession += 1;
+  await saveProgress();
+  return state.drillSession;
+}
+
+/** Latih & Uji: rekod jawapan. ok = betul pada cubaan pertama. */
+export async function recordAnswer(letterId, type, session, ok) {
+  const rec = state.drill[letterId] || (state.drill[letterId] = { ok: [], miss: 0 });
+  if (ok) {
+    rec.ok.push([type, session]);
+    if (rec.ok.length > 12) rec.ok.shift(); // simpanan kecil: cukup untuk syarat penguasaan
+    rec.miss = Math.max(0, rec.miss - 1);
+  } else rec.miss += 1;
+  await saveProgress();
+}
+
+/** Latih & Uji: latih tubi satu set tamat. */
+export async function markTrained(setId) {
+  if (state.drillTrained.has(setId)) return;
+  state.drillTrained.add(setId);
   await saveProgress();
 }
 

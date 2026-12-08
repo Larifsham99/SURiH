@@ -2,8 +2,11 @@ import { button, ICON, glyph, star } from '../ui/kit.js';
 import { render } from '../characters/index.js';
 import { getCategory, getModule, MODULE_ICON } from '../content/modules.js';
 import { MISSIONS } from '../content/missions.js';
+import { LETTERS, isMastered } from '../content/drill.js';
 import { state, markOpened } from '../ui/state.js';
 import { go, bind } from '../ui/router.js';
+
+const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5Z" fill="#ffc531" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 
 /** Skrin kategori (/kategori/:id): kad modul dalam satu kategori menu utama. */
 export function category(root, { id }) {
@@ -15,6 +18,10 @@ export function category(root, { id }) {
       const total = MISSIONS.reduce((n, ms) => n + ms.steps.length, 0);
       const done = MISSIONS.reduce((n, ms) => n + Math.min(state.missions[ms.id] || 0, ms.steps.length), 0);
       return { id: mid, name: 'Misi Karakter', color: 'sun', icon: `<span class="cat-char">${render('mimi', 'wave', { anim: null })}</span>`, done, total };
+    }
+    if (mid === 'latih') {
+      const done = LETTERS.filter((l) => isMastered(state.drill[l.id])).length;
+      return { id: mid, name: 'Latih &amp; Uji', color: 'orange', icon: `<span class="cat-crown">${CROWN}</span>`, done, total: LETTERS.length };
     }
     const m = getModule(mid);
     return { id: mid, name: cat.labels?.[mid] || m.name, color: m.color, icon: glyph(MODULE_ICON[mid]), done: state.done[mid].size, total: m.items.length };
@@ -44,6 +51,7 @@ export function category(root, { id }) {
     open: (el) => {
       const mid = el.dataset.id;
       if (mid === 'misi') return go('/misi');
+      if (mid === 'latih') return go('/latih');
       markOpened(mid);
       go(`/modul/${mid}`);
     },

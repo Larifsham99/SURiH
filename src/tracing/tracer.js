@@ -3,6 +3,7 @@
  *
  *   const t = createTracer(containerEl, glyph, { colors, tolerance, blank, onEvent });
  *   blank: true → tiada garis panduan (mod Tiru), hanya titik mula & dakwat yang ditulis
+ *   faint: true → garis panduan dipudarkan (Latih Tubi peringkat 'Pudar')
  *   t.reset(); t.demo(); t.destroy();
  *
  * Acara (onEvent(type, detail)):
@@ -45,6 +46,7 @@ export function createTracer(container, glyph, opts = {}) {
   const handEl = container.querySelector('.tracer-hand');
   const gctx = guide.getContext('2d');
   const ictx = ink.getContext('2d');
+  if (opts.faint) guide.style.opacity = '0.35';
 
   let view = null;
   let last = null;     // titik dakwat terakhir (unit kotak)
