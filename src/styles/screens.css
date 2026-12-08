@@ -369,6 +369,24 @@
   touch-action: none; /* Fasa 3: kanvas mengambil alih semua sentuhan di sini */
   overflow: hidden;
 }
+/* Uji Kemahiran — tahap Tiru: contoh di kiri, kotak kosong di kanan */
+.copy-row { flex: 1; min-height: 0; display: flex; gap: var(--sp-3); }
+.copy-row .slate { flex: 2.2; }
+.model-card {
+  position: relative; flex: 1; min-width: 0;
+  display: grid; place-items: center;
+  background: color-mix(in srgb, var(--c) 10%, var(--white));
+  border-radius: 28px; color: var(--c);
+  box-shadow: 0 6px 0 rgb(43 35 80 / 0.08);
+}
+.model-card .glyph-text { font-family: var(--font-letter); font-weight: 700; font-size: clamp(64px, 16vmin, 160px); line-height: 1; }
+.model-tag { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font-size: var(--fs-sm); font-weight: 800; color: var(--c-deep); }
+.tile-skill {
+  position: absolute; bottom: -8px; right: -8px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 900; font-size: 16px;
+  background: var(--c); color: var(--white); box-shadow: 0 2px 0 var(--c-deep);
+}
+.is-rtl .tile-skill { right: auto; left: -8px; }
 .guide { width: 100%; height: 100%; padding: 6%; }
 .guide-track { fill: none; stroke: var(--c); stroke-opacity: 0.16; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
 .guide-dash { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 0.1 6; }
@@ -413,6 +431,10 @@
   .trace-instr { grid-area: instr; font-size: var(--fs-sm); text-align: center; flex-wrap: wrap; justify-content: center; row-gap: 4px; }
   .set-dots { flex-basis: 100%; justify-content: center; margin-left: 0; }
   .slate { grid-area: main; }
+  .copy-row { grid-area: main; flex-direction: column; }
+  .copy-row .model-card { flex: 0 0 auto; padding: var(--sp-2) 0; }
+  .copy-row .model-card .glyph-text { font-size: clamp(48px, 10vh, 96px); }
+  .copy-row .model-tag { position: static; transform: none; }
   .count-card { grid-area: count; align-self: center; max-width: 46vw; }
   .coach { grid-area: coach; flex-direction: row-reverse; justify-content: flex-start; margin: 0; }
   .coach-char { height: clamp(90px, 14vh, 150px); }

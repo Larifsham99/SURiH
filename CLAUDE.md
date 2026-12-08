@@ -25,6 +25,7 @@ Live: https://larifsham99.github.io/SURiH/ (auto-deploy setiap push ke `claude/j
 | Permainan Cantum huruf (seret huruf hijaiyah → bersambung) | skrin `src/screens/join.js` (`/cantum/:m/:i`); item `game: 'join'` dalam `modules.js` (tab `cantum`), `playPath()` pilih laluan; gaya `.join-*` dalam `screens.css` |
 | Permainan Padan bentuk huruf (awal/tengah/akhir) | skrin `src/screens/match.js` (`/padan/:m/:i`); data `PADAN`, `FORMS` dalam `modules.js` (tab `padan`, `game: 'match'`); gaya `.match-*` |
 | Permainan Lengkapkan perkataan (huruf hilang) | skrin `src/screens/fill.js` (`/lengkap/:m/:i`); item `game: 'fill'` dalam `modules.js` (tab `lengkap`); gaya `.fill-*` |
+| Uji Kemahiran ABC (Tahap 1 Surih → Tahap 2 Tiru) | tahap `SKILL_LEVELS` dalam `src/screens/trace.js` (laluan `/uji/:m/:i/:lvl`, mod `blank` enjin); tahniah `/uji/:m/:i/tahniah` → `success.js`; butang dalam `activities.js`; kemajuan `state.skill` |
 | Surih & Hidupkan (objek hidup selepas menyurih) | data `src/content/alive.js`; lukisan + animasi `src/ui/alive.js`, `alive.css`; dipapar dalam `success.js` |
 | Karakter (lukisan SVG, pose, ekspresi) | `src/characters/art.js`; reaksi/teks galakan `reactions.js`; senarai `meta.js`; API `index.js`; animasi `characters.css`; imej ganti `assets.js` + `src/assets/characters/` |
 | Audio | `src/audio/player.js` (satu saluran), `index.js` (kesan fail), `sfx.js` (kesan bunyi comel Web Audio — tiada TTS); rakaman `src/assets/audio/abc/a.mp3…` |
@@ -40,4 +41,5 @@ Live: https://larifsham99.github.io/SURiH/ (auto-deploy setiap push ke `claude/j
 ## Fakta penting
 - Karakter: Hana (ungu, tengah), Dina (turquoise, kiri), Yaya (merah, kanan), Mimi (kucing biru). Aurat ketat: hijab tutup rambut/leher/dada, handsock tutup jari penuh.
 - Maklum balas tidak menghukum: tiada markah rendah / bunyi gagal.
+- **TTS / VO / rakaman suara: DITANGGUHKAN (HOLD)** atas arahan pemilik (2026-12-08). Jangan tambah, ubah atau bergantung pada TTS, suara latar (VO) atau rakaman sebutan dalam ciri baharu sehingga pemilik beri arahan. Kod audio sedia ada dibiarkan seperti asal.
 - Status: Fasa 1–6 siap. Fasa 7 (ujian peranti & prestasi) dihentikan atas permintaan pemilik — tunggu arahan.

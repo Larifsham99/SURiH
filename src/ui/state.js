@@ -21,6 +21,7 @@ export const state = {
   stars: 0,
   stickers: new Set(),        // id pelekat yang diperoleh
   missions: {},               // { [misiId]: bilangan langkah siap } (medan tambahan, versi kekal 1)
+  skill: emptyDone(),         // Uji Kemahiran lulus: { [moduleId]: Set(itemId) } (medan tambahan)
   opened: new Set(),          // id modul yang pernah dibuka (lencana "Baharu!")
   last: null,                 // aktiviti terakhir { m, i } (butang "Sambung")
   settings: { ...DEFAULT_SETTINGS },
@@ -41,6 +42,7 @@ export function serializeProgress(s) {
     stars: s.stars,
     stickers: [...s.stickers],
     missions: { ...s.missions },
+    skill: Object.fromEntries(Object.entries(s.skill).map(([k, set]) => [k, [...set]])),
     opened: [...s.opened],
     last: s.last ? { ...s.last } : null,
   };
@@ -51,19 +53,22 @@ export function applyProgress(s, blob) {
   s.stars = 0;
   s.stickers = new Set();
   s.missions = {};
+  s.skill = emptyDone();
   s.opened = new Set();
   s.last = null;
   if (!blob || typeof blob !== 'object' || blob.v !== VERSION) return;
-  if (blob.done && typeof blob.done === 'object') {
+  for (const key of ['done', 'skill']) {
+    if (!blob[key] || typeof blob[key] !== 'object') continue;
     for (const m of MODULES) {
-      const ids = Array.isArray(blob.done[m.id]) ? blob.done[m.id] : [];
+      const ids = Array.isArray(blob[key][m.id]) ? blob[key][m.id] : [];
       const valid = new Set(m.items.map((it) => it.id));
-      for (const id of ids) if (valid.has(id)) s.done[m.id].add(id);
+      for (const id of ids) if (valid.has(id)) s[key][m.id].add(id);
     }
-    // Versi lama: permainan sambung huruf dahulu di bawah modul hijaiyah
-    const moved = (Array.isArray(blob.done.hijaiyah) ? blob.done.hijaiyah : []).filter((id) => /^[SJPL]\d+$/.test(id));
-    for (const id of moved) if (s.done.sambung && getItem(MODULES.find((m) => m.id === 'sambung'), id)) s.done.sambung.add(id);
   }
+  // Versi lama: permainan sambung huruf dahulu di bawah modul hijaiyah
+  const oldHij = Array.isArray(blob.done?.hijaiyah) ? blob.done.hijaiyah : [];
+  const sambung = MODULES.find((m) => m.id === 'sambung');
+  for (const id of oldHij) if (/^[SJPL]\d+$/.test(id) && getItem(sambung, id)) s.done.sambung.add(id);
   const n = Number(blob.stars);
   s.stars = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
   if (Array.isArray(blob.stickers)) for (const id of blob.stickers) if (typeof id === 'string') s.stickers.add(id);
@@ -115,6 +120,14 @@ export async function markDone(moduleId, itemId) {
   for (const id of fresh) state.stickers.add(id);
   await saveProgress();
   return { stars: state.stars, newStickers: fresh };
+}
+
+/** Uji Kemahiran: semua tahap bagi satu item lulus. */
+export async function markSkill(moduleId, itemId) {
+  const set = state.skill[moduleId];
+  if (!set || set.has(itemId)) return;
+  set.add(itemId);
+  await saveProgress();
 }
 
 /** Modul dibuka buat kali pertama (buang lencana "Baharu!"). */

@@ -30,6 +30,8 @@ route('/cantum/:m/:i', join);
 route('/padan/:m/:i', match);
 route('/lengkap/:m/:i', fill);
 route('/tahniah/:m/:i', success);
+route('/uji/:m/:i/tahniah', (root, p) => success(root, { ...p, uji: true })); // Uji Kemahiran (sebelum :lvl)
+route('/uji/:m/:i/:lvl', trace);
 route('/ibubapa', parent);
 route('/pelekat', stickers);
 route('/misi', missions);
