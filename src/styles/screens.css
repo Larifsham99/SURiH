@@ -162,9 +162,7 @@
   padding: 40px calc((100% - var(--cw)) / 2) calc(var(--hill) + var(--safe-b));
   --hill: 150px;                       /* ruang bukit taman di bawah */
   min-height: calc(100dvh - min(46vh, 380px) - var(--safe-t));
-  pointer-events: none;                /* sentuhan di celah kad sampai ke mainan di belakang */
 }
-.home-list > * { pointer-events: auto; }
 .home-list::-webkit-scrollbar { display: none; }
 .module-card {
   --c: var(--hana); --c-deep: var(--hana-deep);
@@ -313,8 +311,9 @@
 }
 
 /* Taman mainan (src/ui/playground.js): .pg di belakang kad, .pg-top di atas */
-.home-scroll { z-index: 1; pointer-events: none; }
-.home-hero, .home-list > * { pointer-events: auto; }
+/* Bekas skrol MESTI boleh disentuh (iOS Safari tidak skrol jika pointer-events: none);
+   cuitan di ruang kosong dihantar ke mainan oleh pg.tapAt() */
+.home-scroll { z-index: 1; }
 .pg, .pg-top { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .pg { z-index: 0; }
 .pg-top { z-index: 2; }

@@ -113,6 +113,10 @@ export function home(root) {
     onBead: (i) => { sfx('tap'); toCard(all[i]); },
   });
 
+  // Cuit ruang kosong (bukan kad/butang) → mainan di belakang
+  const onGapTap = (e) => { if (e.target === scroller || e.target === list) pg.tapAt(e.clientX, e.clientY); };
+  scroller.addEventListener('click', onGapTap);
+
   // Flash Card karusel: kad kiri senget ke kiri, kanan ke kanan
   all.forEach((c, i) => { c.style.setProperty('--side', i % 2 ? '1' : '-1'); c.style.setProperty('--i', i); });
 
