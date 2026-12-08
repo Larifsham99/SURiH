@@ -354,10 +354,25 @@
   .home-list { --cw: min(30vw, 300px); --hill: 120px; height: 100%; min-height: 0; padding-top: calc(var(--sp-5) + 44px + var(--safe-t)); }
 }
 @media (orientation: landscape) and (max-height: 500px) {
+  .home-scroll { grid-template-columns: minmax(290px, 0.85fr) minmax(0, 1.2fr); }
   .home-cast { --ch: min(38vh, 17vw); }
   .hello { font-size: var(--fs-md); }
-  .card-ico { width: 72px; height: 72px; }
-  .module-card { min-height: 220px; }
+  /* Bar atas padat supaya butang ⚙ tidak terkeluar dari panel */
+  .home-top { gap: 6px; padding-left: calc(var(--sp-3) + var(--safe-l)); padding-right: var(--sp-3); }
+  .home-logo { padding: 2px 10px 0; }
+  .home-top .logo--sm { font-size: 1.5rem; }
+  .home-top .star-count { font-size: var(--fs-md); }
+  .home-top .icon-btn { width: 44px; height: 44px; }
+  /* Kad lebih rendah: muat antara bar atas & manik penunjuk, tiada yang terpotong */
+  .home-list { --cw: min(34vw, 280px); --hill: 96px; padding-top: calc(var(--sp-3) + 36px + var(--safe-t)); }
+  .module-card { min-height: 0; padding: var(--sp-3); gap: var(--sp-2); border-radius: 28px; }
+  .card-ico { width: clamp(48px, 16dvh, 72px); height: clamp(48px, 16dvh, 72px); border-radius: 20px; }
+  .card-ico .glyph-svg, .card-ico > svg { width: 60%; height: 60%; }
+  .card-ico .glyph-text { font-size: clamp(1.8rem, 9dvh, 2.6rem); }
+  .module-card[data-id='nombor'] .card-ico .glyph-text { font-size: clamp(1.4rem, 7dvh, 2rem); }
+  .card-name { font-size: var(--fs-md); }
+  .card-txt { gap: 6px; }
+  .card-go { width: 40px; height: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -505,6 +520,55 @@
 .tile-star { position: absolute; top: -10px; right: -10px; width: 36px; height: 36px; filter: drop-shadow(0 2px 0 var(--sun-deep)); }
 .is-rtl .tile-star { right: auto; left: -10px; }
 .tile-sub { position: absolute; bottom: 8px; font-size: var(--fs-sm); color: var(--ink-soft); }
+/* Jubin bernombor + label (Cabaran: "1 / Set") — susun atas-bawah supaya tidak bertindih */
+.tile:has(> .tile-sub) { place-content: center; gap: 2px; }
+.tile:has(> .tile-sub) .glyph-text { font-size: clamp(1.9rem, 0.8rem + 4.4vmin, 3rem); }
+.tile:has(> .tile-sub) .tile-sub { position: static; line-height: 1; }
+
+/* Fon landskap (rendah): tajuk + tab + butang Uji dalam SATU baris nipis, grid dapat lebih ruang */
+@media (orientation: landscape) and (max-height: 500px) {
+  .activities {
+    display: grid; align-content: stretch;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--sp-3);
+    padding-top: calc(var(--sp-3) + var(--safe-t)); padding-bottom: 0;
+  }
+  .activities > .topbar { display: contents; }
+  .activities .topbar .grow { display: none; }
+  .activities .topbar > * { grid-row: 1; align-self: center; }
+  .activities .topbar [data-action='test'] { grid-column: 4; min-height: 52px; padding-inline: var(--sp-3); font-size: var(--fs-sm); white-space: nowrap; }
+  .activities .host { grid-column: 5; height: 56px; }
+  .activities .title-sticker { white-space: nowrap; font-size: var(--fs-md); padding-inline: var(--sp-3); }
+  .activities > .segmented, .activities > .hub-levels, .activities > .hub-hint { grid-column: 3; grid-row: 1; justify-self: center; align-self: center; }
+  .activities > .tile-grid, .activities > .hub-grid { grid-column: 1 / -1; grid-row: 2; }
+  /* Peta Latih & Uji: mahkota di lajur 4, legenda di tengah baris atas, set boleh skrol */
+  .drill-map { overflow: hidden; }
+  .drill-map .dr-total { grid-column: 4; }
+  .activities > .dr-legend { grid-column: 3; grid-row: 1; margin: 0; gap: var(--sp-1) var(--sp-3); align-self: center; }
+  .activities > .dr-sets { grid-column: 1 / -1; grid-row: 2; min-height: 0; overflow-y: auto; gap: var(--sp-3); padding: var(--sp-3) var(--sp-1) calc(var(--sp-5) + var(--safe-b)); }
+  .activities > .tile-grid { padding-bottom: calc(var(--sp-5) + var(--safe-b)); }
+  .segmented button { min-height: 44px; min-width: 0; padding: 0 var(--sp-3); font-size: var(--fs-md); white-space: nowrap; }
+  /* Banyak tab (Garisan/Bentuk): satu baris, leret ke tepi */
+  .segmented.is-many {
+    justify-self: stretch; flex-wrap: nowrap; justify-content: flex-start;
+    overflow-x: auto; scrollbar-width: none; border-radius: var(--r-pill);
+  }
+  .segmented.is-many::-webkit-scrollbar { display: none; }
+  .segmented.is-many button { flex: none; min-height: 44px; }
+  .hub-hint { font-size: var(--fs-sm); }
+  .activities > .hub-levels { gap: var(--sp-2); }
+  .hub-levels button { flex: 0 1 auto; min-height: 44px; padding: 4px var(--sp-3); font-size: 0.85rem; line-height: 1.15; }
+  /* Hab Sambung Huruf: 4 kad sebaris, lebih rendah */
+  .activities > .hub-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; gap: var(--sp-3);
+    width: 100%; overflow-y: auto; padding: var(--sp-1) var(--sp-1) calc(var(--sp-5) + var(--safe-b));
+  }
+  .hub-card { padding: var(--sp-3) var(--sp-2); gap: 4px; border-radius: 22px; }
+  .hub-icon { height: clamp(56px, 18dvh, 80px); font-size: clamp(1.8rem, 9dvh, 2.6rem); }
+  .hub-name { font-size: var(--fs-md); }
+  .hub-desc { min-height: 0; font-size: 0.85rem; line-height: 1.25; }
+}
 
 /* ---------- 5. Ruang menyurih ---------- */
 .trace {
@@ -652,6 +716,38 @@
 @media (max-width: 560px) {
   .success-actions .btn--sun { order: 3; flex: 1 1 100%; }
 }
+/* Fon potret (cth. 360×640 – 390×844): kecilkan kad & butang supaya tajuk dan butang tidak terpotong */
+@media (orientation: portrait) and (max-height: 900px) {
+  .success { gap: var(--sp-3); }
+  .praise { font-size: clamp(2rem, 7dvh, 3rem); }
+  .success > .alive { width: min(80vw, 300px, calc((100dvh - 410px) * 1.1)); }
+  .success-cast { height: min(30dvh, 220px); }
+  .earned-star { width: 48px; height: 48px; }
+  .success-actions { gap: var(--sp-3); }
+  .success-actions .btn--sun { min-height: 64px; }
+  /* Menu & Cuba lagi sebaris (bukan bertindan) */
+  .success-actions .btn:not(.btn--sun) { flex: 1 1 0; min-width: 0; white-space: nowrap; padding-inline: var(--sp-3); font-size: var(--fs-md); }
+}
+/* Fon landskap (rendah): kad/karakter di kiri, bintang & butang di kanan — semua muat tanpa terpotong */
+@media (orientation: landscape) and (max-height: 500px) {
+  .success {
+    display: grid; justify-content: center; align-content: center;
+    grid-template-columns: auto min(48vw, 360px);
+    grid-template-areas: 'praise praise' 'show earned' 'show actions';
+    column-gap: var(--sp-6); row-gap: var(--sp-2);
+  }
+  .praise { grid-area: praise; font-size: clamp(2rem, 11dvh, 3rem); }
+  .success > .alive, .success-cast { grid-area: show; align-self: center; justify-self: center; }
+  .success > .alive { width: min(36vw, 300px, calc((100dvh - 150px) * 1.2)); }
+  .success-cast { height: min(58dvh, 240px); }
+  .earned { grid-area: earned; align-self: end; justify-self: center; }
+  .success-actions {
+    grid-area: actions; align-self: start; margin-top: 0; padding-bottom: 0;
+    display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3);
+  }
+  .success-actions .btn { white-space: nowrap; min-width: 0; padding-inline: var(--sp-3); font-size: var(--fs-md); }
+  .success-actions .btn--sun { order: -1; grid-column: 1 / -1; min-width: 0; min-height: 68px; }
+}
 @media (prefers-reduced-motion: reduce) { .burst { animation: none; } }
 
 /* ---------- Ibu bapa (lebih tenang, untuk dewasa) ---------- */
@@ -750,6 +846,16 @@ button.star-count:active { transform: translateY(2px); }
 .album-item { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); text-align: center; }
 .album-name { font-weight: 650; font-size: var(--fs-sm); color: var(--ink-soft); }
 .album-item.is-earned .album-name { color: var(--ink); }
+/* Fon landskap (rendah): jurulatih kecil di kiri, pelekat dapat lebih ruang & saiz padan */
+@media (orientation: landscape) and (max-height: 500px) {
+  .album { grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: var(--sp-3); align-items: stretch; }
+  .album-host { justify-content: center; }
+  .album-host .bubble { font-size: var(--fs-sm); padding: var(--sp-2) var(--sp-3); }
+  .album-char { height: min(24dvh, 90px); }
+  .album-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--sp-4) var(--sp-3); padding: var(--sp-3) var(--sp-2) calc(var(--sp-5) + var(--safe-b)); }
+  .album-grid .sticker { --s: 80px; }
+  .album-item { gap: var(--sp-1); }
+}
 @media (orientation: portrait) {
   .album { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
   .album-host { flex-direction: row-reverse; justify-content: center; }
@@ -905,6 +1011,18 @@ button.star-count:active { transform: translateY(2px); }
 .fill-slate.is-solved .fill-done { display: flex; animation: join-pop var(--t-pop) var(--ease-pop); }
 .fill-slate.is-solved .join-sum { opacity: 1; }
 
+/* Fon landskap (rendah): petak Cantum / Padan / Lengkap ikut tinggi skrin supaya pilihan tidak terpotong */
+@media (orientation: landscape) and (max-height: 500px) {
+  .join-slate, .fill-slate { padding: var(--sp-2) var(--sp-3); gap: var(--sp-2); }
+  .join-part, .join-zone, .join-tile { min-width: clamp(56px, 19dvh, 96px); border-radius: 18px; font-size: clamp(2.2rem, 11dvh, 3.6rem); }
+  .join-op { font-size: clamp(1.6rem, 8dvh, 2.4rem); }
+  .join-tray { min-height: clamp(56px, 19dvh, 96px); gap: var(--sp-4); }
+  .match-tile { width: clamp(56px, 19dvh, 96px); border-radius: 18px; font-size: clamp(2rem, 10dvh, 3.4rem); }
+  .match-choices, .match-forms { gap: var(--sp-3); }
+  .fill-word, .fill-done { font-size: clamp(2.4rem, 13dvh, 4rem); padding: 0 var(--sp-4); }
+  .fill-ask { padding: var(--sp-1) var(--sp-4); font-size: var(--fs-sm); }
+}
+
 /* ---------- Hab permainan (modul Sambung Huruf) ---------- */
 .hub-levels { display: flex; gap: var(--sp-3); justify-content: center; }
 .hub-levels button {
@@ -915,6 +1033,8 @@ button.star-count:active { transform: translateY(2px); }
 .hub-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 44%), 1fr)); gap: var(--sp-4);
   width: min(100%, 1000px); margin-inline: auto;
+  flex: 1; min-height: 0; overflow-y: auto; align-content: start;
+  padding: var(--sp-1) var(--sp-1) calc(var(--sp-5) + var(--safe-b)); /* ruang bayang kad + skrol */
 }
 .hub-card {
   border: 0; border-radius: 28px; padding: var(--sp-4) var(--sp-3); cursor: pointer; background: var(--white);
@@ -950,6 +1070,19 @@ button.star-count:active { transform: translateY(2px); }
 .dr-act .btn { min-width: clamp(120px, 22vmin, 180px); justify-content: center; }
 .dr-act .btn svg { width: 1.3em; height: 1.3em; }
 .dr-count { font-size: var(--fs-sm); color: var(--ink-soft); margin-inline-start: 6px; }
+/* Fon landskap (rendah): Padam / Siap pindah ke lajur kanan (bawah jurulatih) → ruang tulis lebih tinggi */
+@media (orientation: landscape) and (max-height: 500px) {
+  .drill:has(.dr-act) .trace-side--end { padding-bottom: 136px; gap: var(--sp-2); }
+  .drill:has(.dr-act) .coach-char { height: 72px; flex: none; }
+  .drill .dr-act {
+    position: absolute; z-index: 2;
+    right: calc(var(--sp-4) + var(--safe-r)); bottom: calc(var(--sp-4) + var(--safe-b));
+    width: clamp(150px, 22vw, 240px);
+    flex-direction: column; gap: var(--sp-3);
+  }
+  .drill .dr-act .btn { min-width: 0; min-height: 52px; width: 100%; }
+  .drill .dr-act .btn svg { flex: none; }
+}
 .dr-bar { width: clamp(90px, 18vw, 220px); height: 14px; border-radius: 99px; background: var(--white); box-shadow: inset 0 0 0 2.5px var(--c); overflow: hidden; margin-inline-start: var(--sp-2); }
 .dr-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--sun), var(--orange)); transition: width 400ms ease; }
 .dr-num { flex-direction: column; gap: 4px; }
