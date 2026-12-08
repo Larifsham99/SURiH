@@ -6,6 +6,7 @@ import { state, markOpened } from '../ui/state.js';
 import { go, bind } from '../ui/router.js';
 import { sfx } from '../audio/sfx.js';
 import { mountPlayground, iconAnim } from '../ui/playground.js';
+import { openProgress, CHART_ICON } from '../ui/progress-sheet.js';
 
 // Menu = taman mainan: karusel Flash Card di tengah (kad tengah kembang & bercahaya, latar ikut warna kad),
 // mainan boleh dicuit di latar & bukit taman di bawah (src/ui/playground.js).
@@ -88,6 +89,7 @@ export function home(root) {
         <div class="home-top">
           <span class="home-logo">${logo('sm')}</span>
           <button class="star-count" data-action="stickers" aria-label="${state.stars} bintang, ${state.stickers.size} pelekat. Buka koleksi pelekat">${star()}<span>${state.stars}</span><span class="sticker-mini" aria-hidden="true"></span><span>${state.stickers.size}</span></button>
+          ${button({ label: 'Kemajuan anak', icon: CHART_ICON, variant: 'plain', action: 'progress', round: true })}
           ${button({ label: 'Untuk ibu bapa', icon: ICON.gear, variant: 'plain', action: 'parent', round: true })}
         </div>
         <p class="hello">Assalamualaikum! ${g.text}<small>Pilih satu untuk mula menyurih</small></p>
@@ -188,11 +190,13 @@ export function home(root) {
     setTimeout(then, 160);
   };
   let pokeT = 0;
+  let closeSheet = () => {};
   const unbind = bind(root, {
     open: (el) => press(el, () => { markOpened(el.dataset.id); go(`/modul/${el.dataset.id}`); }),
     resume: (el) => press(el, () => go(`/surih/${state.last.m}/${state.last.i}`)),
     cat: (el) => press(el, () => go(`/kategori/${el.dataset.id}`)),
     parent: () => go('/ibubapa'),
+    progress: () => { closeSheet = openProgress(screen, { onParent: () => go('/ibubapa') }); },
     stickers: () => go('/pelekat'),
     poke: (el) => {
       navigator.vibrate?.(8);
@@ -208,7 +212,7 @@ export function home(root) {
   });
 
   return () => {
-    unbind(); pg.destroy(); clearTimeout(pokeT); clearTimeout(idleT);
+    closeSheet(); unbind(); pg.destroy(); clearTimeout(pokeT); clearTimeout(idleT);
     if (raf) cancelAnimationFrame(raf);
     portrait.removeEventListener('change', onResize);
     window.removeEventListener('resize', onResize);

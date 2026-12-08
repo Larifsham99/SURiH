@@ -95,6 +95,62 @@
   box-shadow: 0 4px 0 rgb(43 35 80 / 0.12);
 }
 .home-top .star-count { box-shadow: 0 4px 0 rgb(43 35 80 / 0.18); }
+.home-top { gap: var(--sp-2); }
+.home-top .icon-btn { width: 48px; height: 48px; }
+.home-top .star-count { padding-inline: var(--sp-2) var(--sp-3); }
+@media (max-width: 370px) {
+  .home-top { gap: var(--sp-1); padding-inline: calc(var(--sp-3) + var(--safe-l)) calc(var(--sp-3) + var(--safe-r)); }
+  .home-top .logo--sm { font-size: var(--fs-md); }
+  .home-top .home-logo { padding: 2px 8px 0; }
+  .home-top .star-count { font-size: var(--fs-md); padding-inline: 4px 10px; }
+  .home-top .star-count svg { width: 26px; height: 26px; }
+  .home-top .icon-btn { width: 42px; height: 42px; }
+}
+
+/* ---------- Tetingkap Kemajuan anak (src/ui/progress-sheet.js) ---------- */
+.kd-ov {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgb(43 35 80 / 0.45);
+  animation: kd-fade 0.2s ease-out;
+}
+.kd-sheet {
+  width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+  background: var(--white); color: var(--ink);
+  border-radius: 28px 28px 0 0;
+  padding: var(--sp-4) calc(var(--sp-5) + var(--safe-r)) calc(var(--sp-5) + var(--safe-b, 0px)) calc(var(--sp-5) + var(--safe-l));
+  animation: kd-up 0.28s cubic-bezier(.2, .9, .3, 1.1);
+}
+.kd-head { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.kd-head h2 { margin: 0; white-space: nowrap; font-size: var(--fs-md); font-weight: 650; }
+.kd-tag { white-space: nowrap; font-size: 0.8rem; font-weight: 650; color: var(--hana); background: var(--hana-soft); border-radius: var(--r-pill); padding: 2px 10px; }
+.kd-x {
+  margin-left: auto; width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: var(--hana-soft); color: var(--hana); font: 700 1.2rem var(--font-ui); cursor: pointer;
+}
+.kd-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.kd-stat { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; background: var(--sun-soft); border-radius: 16px; padding: var(--sp-2) var(--sp-3); font-size: var(--fs-sm); color: var(--ink-soft); }
+.kd-stat b { flex-basis: 100%; font-size: var(--fs-lg); color: var(--ink); line-height: 1.1; }
+.kd-stat--p { background: var(--hana-soft); }
+.kd-sheet h3 { margin: var(--sp-4) 0 var(--sp-2); font-size: 0.8rem; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); }
+.kd-list { list-style: none; margin: 0; padding: 0; }
+.kd-row { display: grid; grid-template-columns: 40% 1fr 4.2em; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); margin: 6px 0; }
+.kd-bar { height: 12px; border-radius: var(--r-pill); background: #eeeaf8; overflow: hidden; }
+.kd-bar i { display: block; height: 100%; border-radius: inherit; }
+.kd-row > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kd-num { text-align: right; font-weight: 600; font-size: 0.9em; color: var(--ink-soft); }
+.kd-more { margin: 0; }
+.kd-more div { display: flex; justify-content: space-between; gap: var(--sp-3); padding: 8px 0; border-top: 1px solid #f0edf8; font-size: var(--fs-sm); }
+.kd-more dd { margin: 0; font-weight: 650; text-align: right; }
+.kd-more .glyph-ar { line-height: 1; }
+.kd-go { width: 100%; margin-top: var(--sp-4); }
+@keyframes kd-fade { from { opacity: 0; } }
+@keyframes kd-up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .kd-ov, .kd-sheet { animation: none; } }
+@media (max-width: 370px) {
+  .kd-sheet { padding-inline: calc(var(--sp-4) + var(--safe-l)) calc(var(--sp-4) + var(--safe-r)); }
+  .kd-row { grid-template-columns: 44% 1fr 3.6em; }
+}
 
 .hello {
   margin: 0 0 var(--sp-2);
@@ -104,10 +160,12 @@
   opacity: calc(1 - var(--t) * 2.2);
   transform: translateY(calc(var(--t) * -12px));
 }
+@media (max-height: 640px) { .hello { font-size: var(--fs-md); } }
 .hello small { display: block; font-size: var(--fs-sm); font-weight: 550; opacity: 0.92; }
 
 .home-cast {
-  --ch: min(21vh, 170px);
+  /* Muat dalam wira: tinggi maks − bar atas & salam (elak salam bertindih kotak ⭐) */
+  --ch: max(80px, min(21vh, 170px, calc(var(--hmax) - 190px)));
   display: flex; align-items: flex-end; justify-content: center;
   height: var(--ch);
   flex: none;
