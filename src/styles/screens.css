@@ -362,15 +362,21 @@
   .home-list { --cw: min(30vw, 300px); --hill: 120px; height: 100%; min-height: 0; padding-top: calc(var(--sp-5) + 44px + var(--safe-t)); }
 }
 @media (orientation: landscape) and (max-height: 500px) {
-  .home-scroll { grid-template-columns: minmax(290px, 0.85fr) minmax(0, 1.2fr); }
+  .home-scroll { grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.2fr); }
   .home-cast { --ch: min(38vh, 17vw); }
   .hello { font-size: var(--fs-md); }
-  /* Bar atas padat supaya butang ⚙ tidak terkeluar dari panel */
-  .home-top { gap: 6px; padding-left: calc(var(--sp-3) + var(--safe-l)); padding-right: var(--sp-3); }
-  .home-logo { padding: 2px 10px 0; }
-  .home-top .logo--sm { font-size: 1.5rem; }
-  .home-top .star-count { font-size: var(--fs-md); }
-  .home-top .icon-btn { width: 44px; height: 44px; }
+  /* Bar atas: logo, bintang, 📊 & ⚙ semua muat DALAM panel ungu (ruang lengkung kanan dikecualikan).
+     Saiz ikut lebar panel (cqi): padat di fon kecil, lebih besar di fon besar. */
+  .home-hero { container-type: inline-size; }
+  .home-top { gap: clamp(5px, 1.8cqi, 10px); padding-left: calc(var(--sp-3) + var(--safe-l)); padding-right: 22px; }
+  .home-logo { padding: 2px 8px 0; }
+  .home-top .logo--sm { font-size: clamp(1.3rem, 12cqi - 11px, 1.9rem); }
+  .home-top { --tb: clamp(40px, 13.3cqi, 50px); }
+  .home-top .star-count { font-size: clamp(0.95rem, 5cqi, 1.25rem); gap: 2px; padding: 0 10px 0 6px; min-height: 0; height: var(--tb); }
+  .home-top .star-count svg { width: clamp(22px, 7.4cqi, 30px); height: clamp(22px, 7.4cqi, 30px); }
+  .home-top .sticker-mini { width: clamp(14px, 4.6cqi, 18px); height: clamp(14px, 4.6cqi, 18px); margin-left: 6px; }
+  .home-top .icon-btn { width: var(--tb); height: var(--tb); min-height: 0; }
+  .home-top .icon-btn svg { width: clamp(20px, 7cqi, 24px); height: clamp(20px, 7cqi, 24px); }
   /* Kad lebih rendah: muat antara bar atas & manik penunjuk, tiada yang terpotong */
   .home-list { --cw: min(34vw, 280px); --hill: 96px; padding-top: calc(var(--sp-3) + 36px + var(--safe-t)); }
   .module-card { min-height: 0; padding: var(--sp-3); gap: var(--sp-2); border-radius: 28px; }
