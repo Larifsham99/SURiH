@@ -5,6 +5,7 @@ import { getGlyph } from '../content/glyphs/index.js';
 import { createTracer } from '../tracing/tracer.js';
 import { go, bind } from '../ui/router.js';
 import { audio, clipKey } from '../audio/index.js';
+import { sfx } from '../audio/sfx.js';
 import { buildChallenge } from '../content/challenge.js';
 import { state, setLast } from '../ui/state.js';
 
@@ -146,6 +147,7 @@ export function trace(root, { m, i, id, lvl }) {
 
   let tracer = null;
   let badStarts = 0;
+  let inking = false; // jari sedang menulis dakwat (untuk bunyi krayon)
   const cs = getComputedStyle(root.querySelector('.trace'));
   const main = cs.getPropertyValue('--c').trim();
   const deep = cs.getPropertyValue('--c-deep').trim();
@@ -171,13 +173,20 @@ export function trace(root, { m, i, id, lvl }) {
           if (badStarts >= 3) { badStarts = 0; show('demo'); tracer.demo(); } else show('badStart');
         } else if (type === 'strokeStart') {
           badStarts = 0;
+          inking = true;
         } else if (type === 'off') {
           show('off');
         } else if (type === 'strokeDone' && d.index < d.count - 1) {
+          inking = false;
+          sfx('strokeOk');
           show('strokeDone');
         } else if (type === 'retry') {
+          inking = false;
+          sfx('tryAgain');
           if (d.retries >= 2) { show('demo'); tracer.demo(); } else show('retry');
         } else if (type === 'complete') {
+          inking = false;
+          sfx('letterDone');
           if (step < steps.length - 1) {
             show('stepDone');
             root.querySelector('.set-dots').innerHTML = steps.map((_, k) => `<i class="${k <= step ? 'is-done' : ''}"></i>`).join('');
@@ -207,6 +216,18 @@ export function trace(root, { m, i, id, lvl }) {
   window.addEventListener('pointerup', busyOff);
   window.addEventListener('pointercancel', busyOff);
 
+  // Bunyi krayon halus semasa dakwat ditulis (dihadkan; berhenti bila jari diangkat)
+  let lx = 0, ly = 0;
+  const inkOff = () => { inking = false; };
+  slate.addEventListener('pointermove', (e) => {
+    if (!inking) return;
+    if (Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly) < 6) return;
+    lx = e.clientX; ly = e.clientY;
+    sfx('scribble');
+  }, { passive: true });
+  window.addEventListener('pointerup', inkOff);
+  window.addEventListener('pointercancel', inkOff);
+
   const unbind = bind(root, {
     back: () => go(id ? base : `/modul/${m}`),
     home: () => go('/utama'),
@@ -219,6 +240,8 @@ export function trace(root, { m, i, id, lvl }) {
     audio.stop();
     window.removeEventListener('pointerup', busyOff);
     window.removeEventListener('pointercancel', busyOff);
+    window.removeEventListener('pointerup', inkOff);
+    window.removeEventListener('pointercancel', inkOff);
     tracer?.destroy();
     timers.forEach(clearTimeout);
     clearTimeout(poseT);

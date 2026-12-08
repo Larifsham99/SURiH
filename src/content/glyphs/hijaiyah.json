@@ -290,5 +290,52 @@
       {"dot":[75,24]},
       {"dot":[37,70]}
     ]
+  },
+  "S7": {
+    "dir": "rtl",
+    "note": "Jim+Alif. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M43 43C45 36 52 35 57 37C64 40 70 44 80 44L72 50C64 54 56 56 48 56L37 56C32 56 30 52 30 47L27 14"},
+      {"dot":[61,68]}
+    ]
+  },
+  "S8": {
+    "dir": "rtl",
+    "note": "Nun+Alif. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M60 33C62 40 64 47 61 52C57 56 50 57 44 56C40 55 39 52 39 47L37 13"},
+      {"dot":[61,21]}
+    ]
+  },
+  "S9": {
+    "dir": "rtl",
+    "note": "Ya+Alif. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M65 33C67 40 69 47 65 52C61 56 54 57 48 56C44 55 43 52 43 47L41 13"},
+      {"dot":[64,70]},
+      {"dot":[54,71]}
+    ]
+  },
+  "S10": {
+    "dir": "rtl",
+    "note": "Kaf+Alif. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M74 13C66 18 54 23 47 27C43 30 44 34 48 36C56 40 64 45 66 50C64 55 56 56 48 56L40 56C35 56 33 52 33 47L31 14"}
+    ]
+  },
+  "S11": {
+    "dir": "rtl",
+    "note": "Mim+Alif. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M52 50C54 42 58 38 62 38C68 39 72 48 71 55C70 60 64 59 58 57C52 55 48 56 44 56C40 56 37 53 37 48L34 13"}
+    ]
+  },
+  "S12": {
+    "dir": "rtl",
+    "note": "Ba+Dal. Sambungan: badan huruf ditulis satu strok dari kanan ke kiri tanpa angkat jari, kemudian titik. Ikut bentuk fon Naskh; perlu pengesahan pemilik produk.",
+    "strokes": [
+      {"d":"M72 33C74 40 75 47 71 52C67 56 60 57 54 56C50 55 48 48 46 40L44 30C47 40 50 48 49 53C46 58 34 59 27 57C24 56 23 53 24 50"},
+      {"dot":[66,71]}
+    ]
   }
 }

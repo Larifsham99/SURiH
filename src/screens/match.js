@@ -69,7 +69,7 @@ export function match(root, { m, i }) {
         el.classList.remove('is-wiggle');
         void el.offsetWidth;
         el.classList.add('is-wiggle');
-        sfx('boing');
+        sfx('tryAgain');
         say('Cuba yang lain!', 'think', 'nudge');
         return;
       }
@@ -77,7 +77,7 @@ export function match(root, { m, i }) {
       el.classList.add('is-ok');
       sfx('pop');
       say(`Hebat! ${name} di ${POS_NAME[pos]}`, 'cheer', 'cheer');
-      later(() => { slate.classList.add('is-solved'); sfx('chime'); }, 700);
+      later(() => { slate.classList.add('is-solved'); sfx('correct'); }, 700);
       later(() => go(`/tahniah/${m}/${i}`, { replace: true }), 3000);
     },
   });

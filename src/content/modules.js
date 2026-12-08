@@ -46,6 +46,8 @@ export const SAMBUNG_EXTRA = [
   ['فا', 'Fa Alif'], ['بد', 'Ba Dal'], ['نر', 'Nun Ra'], ['مر', 'Mim Ra'], ['سب', 'Sin Ba'], ['كت', 'Kaf Ta'],
 ];
 export const JOIN_SET = [...SAMBUNG, ...SAMBUNG_EXTRA];
+// Gabungan yang ada strok surih (S1… dalam hijaiyah.json, ikut urutan ini)
+const SURIH_SET = [...SAMBUNG, ...SAMBUNG_EXTRA.filter(([c]) => ['جا', 'نا', 'يا', 'كا', 'ما', 'بد'].includes(c))];
 
 // Padan bentuk huruf — [huruf, nama, kedudukan 0 awal / 1 tengah / 2 akhir]; dipilih pemilik
 const T = '\u0640'; // tatweel: paparkan bentuk bersambung
@@ -103,7 +105,7 @@ export const MODULES = [
     ],
     items: [
       // Surih: strok dalam hijaiyah.json (S1…)
-      ...SAMBUNG.map(([c, name], i) => ({ id: `S${i + 1}`, label: c, name, kind: 'arabic', group: 'surih', level: 1 })),
+      ...SURIH_SET.map(([c, name], i) => ({ id: `S${i + 1}`, label: c, name, kind: 'arabic', group: 'surih', level: 1 })),
       // Cantum: seret huruf berasingan supaya bercantum (skrin join.js)
       ...JOIN_SET.map(([c, name], i) => ({ id: `J${i + 1}`, label: c, name, kind: 'arabic', group: 'cantum', level: 1, game: 'join', parts: Array.from(c) })),
       // Padan: pilih bentuk huruf di awal / tengah / akhir (skrin match.js)
