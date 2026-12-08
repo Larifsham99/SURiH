@@ -14,7 +14,7 @@ import { createSketch } from '../tracing/sketch.js';
 import { go, bind } from '../ui/router.js';
 import { sfx } from '../audio/sfx.js';
 import { state, startDrillSession, recordAnswer, markTrained } from '../ui/state.js';
-import { SETS, getSet, letterOf, LETTERS, buildQuiz, isMastered, letterStatus, nextSet } from '../content/drill.js';
+import { SETS, getSet, letterOf, LETTERS, buildQuiz, repeatOf, MAX_REPEAT, isMastered, letterStatus, nextSet } from '../content/drill.js';
 
 const HOST = 'dina';
 const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5Z" fill="#ffc531" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>';
@@ -27,6 +27,11 @@ export const STAGES = [
 ];
 
 const ar = (c) => `<span class="glyph-ar" dir="rtl" lang="ar">${c}</span>`;
+/** Mahkota pada petak huruf: emas (dikuasai) atau pudar (perlu ulang kaji) */
+const crownOf = (st) => (st === 'mastered' ? `<i class="dr-crown">${CROWN}</i>`
+  : st === 'review' ? `<i class="dr-crown is-dim">${CROWN}</i>` : '');
+const ST_NAME = { mastered: 'dikuasai', review: 'perlu ulang kaji', learning: 'sedang belajar', new: 'belum' };
+
 const masteredCount = () => LETTERS.filter((l) => isMastered(state.drill[l.id])).length;
 
 function shell(root, { title, main, coachText }) {
@@ -115,8 +120,8 @@ export function drillMap(root) {
   const tile = (id) => {
     const l = letterOf(id);
     const st = letterStatus(state.drill[id]);
-    return `<span class="dr-cell is-${st}" aria-label="${l.name}: ${st === 'mastered' ? 'dikuasai' : st === 'learning' ? 'sedang belajar' : 'belum'}">
-      ${st === 'mastered' ? `<i class="dr-crown">${CROWN}</i>` : ''}${ar(l.label)}</span>`;
+    return `<span class="dr-cell is-${st}" aria-label="${l.name}: ${ST_NAME[st]}">
+      ${crownOf(st)}${ar(l.label)}</span>`;
   };
   const n = masteredCount();
   root.innerHTML = `
@@ -128,7 +133,7 @@ export function drillMap(root) {
       <div class="grow"></div>
       <div class="host">${render(HOST, 'idle')}</div>
     </header>
-    <p class="dr-legend"><span><i class="dr-dot is-mastered"></i>Dikuasai</span><span><i class="dr-dot is-learning"></i>Sedang belajar</span><span><i class="dr-dot is-new"></i>Belum</span></p>
+    <p class="dr-legend"><span><i class="dr-dot is-mastered"></i>Dikuasai</span><span><i class="dr-dot is-review"></i>Ulang kaji</span><span><i class="dr-dot is-learning"></i>Sedang belajar</span><span><i class="dr-dot is-new"></i>Belum</span></p>
     <div class="dr-sets">
       ${SETS.map((s) => {
         const all = s.letters.every((id) => isMastered(state.drill[id]));
@@ -281,6 +286,7 @@ export function drillQuiz(root, { set }) {
     retries = 0;
     const q = qs[qi];
     const letter = letterOf(q.letter);
+    const again = q.rep ? 'Cuba sekali lagi! ' : ''; // soalan yang pernah salah, diulang
     titleEl.textContent = `Soalan ${qi + 1} / ${qs.length}`;
     bar().setAttribute('aria-valuemax', qs.length);
     bar().setAttribute('aria-valuenow', qi);
@@ -288,7 +294,7 @@ export function drillQuiz(root, { set }) {
 
     if (q.type === 'tulis') {
       mainEl.innerHTML = slateHtml(letter, STAGES[2]);
-      ui.say('Lihat contoh, tulis sendiri! Kemudian tekan Siap.');
+      ui.say(`${again}Lihat contoh, tulis sendiri! Kemudian tekan Siap.`);
       tracer = mountTracer(root, letter.id, STAGES[2]);
       return;
     }
@@ -310,7 +316,12 @@ export function drillQuiz(root, { set }) {
         ${q.type === 'bentuk' ? `<div class="match-pos" dir="rtl" role="img" aria-label="Kedudukan: ${q.posName}">${[0, 1, 2].map((k) => `<i class="${k === q.pos ? 'is-on' : ''}"></i>`).join('')}</div>` : ''}
         <div class="match-choices" ${q.type === 'titik' ? '' : 'dir="rtl" lang="ar"'}>${tiles.join('')}</div>
       </div>`;
-    ui.say(ask);
+    ui.say(again + ask);
+  }
+
+  // Soalan yang salah pada cubaan pertama diulang di hujung ujian (paling banyak MAX_REPEAT kali)
+  function requeue(q) {
+    if ((q.rep || 0) < MAX_REPEAT) qs.push(repeatOf(q));
   }
 
   async function answered(ok) {
@@ -319,6 +330,7 @@ export function drillQuiz(root, { set }) {
     await ready;
     const q = qs[qi];
     await recordAnswer(q.letter, q.type, session, ok && firstTry);
+    if (!ok) requeue(q);
     ui.say(q.type === 'tulis' ? 'Pandainya!' : 'Betul!', 'cheer', 'hop');
     later(() => {
       qi++;
@@ -330,7 +342,7 @@ export function drillQuiz(root, { set }) {
     if (locked) return;
     const q = qs[qi];
     if (String(el.dataset.v) !== String(q.answer)) {
-      if (firstTry) { firstTry = false; recordAnswer(q.letter, q.type, session, false); }
+      if (firstTry) { firstTry = false; requeue(q); ready.then(() => recordAnswer(q.letter, q.type, session, false)); }
       el.classList.remove('is-wiggle');
       void el.offsetWidth;
       el.classList.add('is-wiggle');
@@ -355,10 +367,12 @@ export function drillQuiz(root, { set }) {
     tracer = null;
     bar().firstElementChild.style.width = '100%';
     titleEl.textContent = `Ujian Set ${S.id} siap!`;
-    const fresh = S.letters.filter((id) => isMastered(state.drill[id]) && !before.has(id));
-    const cells = S.letters.map((id) => {
+    // huruf set ini + huruf semakan daripada set terdahulu
+    const shown = [...new Set([...S.letters, ...qs.filter((q) => q.review).map((q) => q.letter)])];
+    const fresh = shown.filter((id) => isMastered(state.drill[id]) && !before.has(id));
+    const cells = shown.map((id) => {
       const st = letterStatus(state.drill[id]);
-      return `<span class="dr-cell is-${st}${fresh.includes(id) ? ' is-fresh' : ''}">${st === 'mastered' ? `<i class="dr-crown">${CROWN}</i>` : ''}${ar(letterOf(id).label)}</span>`;
+      return `<span class="dr-cell is-${st}${fresh.includes(id) ? ' is-fresh' : ''}">${crownOf(st)}${ar(letterOf(id).label)}</span>`;
     }).join('');
     const allDone = S.letters.every((id) => isMastered(state.drill[id]));
     mainEl.innerHTML = `

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SETS, LETTERS, DOTS, buildQuiz, isMastered, letterStatus, nextSet, typesFor, letterOf, MAX_TULIS, QUIZ_LEN } from '../../src/content/drill.js';
+import { SETS, LETTERS, DOTS, buildQuiz, isMastered, letterStatus, nextSet, typesFor, letterOf, MAX_TULIS, QUIZ_LEN, applyAnswer, repeatOf, makeQuestion, REVIEW_N } from '../../src/content/drill.js';
 import { state, applyProgress, serializeProgress, recordAnswer, startDrillSession, resetProgress } from '../../src/ui/state.js';
 
 const seeded = (s = 7) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
@@ -45,27 +45,84 @@ describe('Latih & Uji: penjana ujian', () => {
 });
 
 describe('Latih & Uji: syarat penguasaan', () => {
-  it('perlu 2 jenis soalan dan 2 sesi berlainan', () => {
-    expect(isMastered({ ok: [['sama', 1], ['titik', 1]] })).toBe(false);
-    expect(isMastered({ ok: [['sama', 1], ['sama', 2]] })).toBe(false);
-    expect(isMastered({ ok: [['sama', 1], ['titik', 2]] })).toBe(true);
+  it('perlu 3 betul berturut-turut, 2 jenis soalan dan 2 sesi berlainan', () => {
+    expect(isMastered({ ok: [['sama', 1], ['titik', 2]] })).toBe(false);
+    expect(isMastered({ ok: [['sama', 1], ['titik', 1], ['sama', 1]] })).toBe(false);
+    expect(isMastered({ ok: [['sama', 1], ['sama', 2], ['sama', 3]] })).toBe(false);
+    expect(isMastered({ ok: [['sama', 1], ['titik', 1], ['sama', 2]] })).toBe(true);
     expect(letterStatus(undefined)).toBe('new');
     expect(letterStatus({ ok: [], miss: 1 })).toBe('learning');
   });
+  it('salah sekali: kiraan bermula semula (teka nasib tidak cukup)', () => {
+    let r;
+    r = applyAnswer(r, 'sama', 1, true);
+    r = applyAnswer(r, 'titik', 1, true);
+    r = applyAnswer(r, 'sama', 2, false);
+    expect(r.ok).toEqual([]);
+    r = applyAnswer(r, 'titik', 2, true);
+    r = applyAnswer(r, 'sama', 2, true);
+    expect(isMastered(r)).toBe(false);
+    r = applyAnswer(r, 'sama', 3, true);
+    expect(isMastered(r)).toBe(true);
+  });
+  it('mahkota pudar bila tersilap, bersinar semula selepas 2 betul berturut-turut', () => {
+    let r = { ok: [['sama', 1], ['titik', 1], ['sama', 2]], miss: 0 };
+    r = applyAnswer(r, 'titik', 3, false);
+    expect(isMastered(r)).toBe(false);
+    expect(letterStatus(r)).toBe('review');
+    r = applyAnswer(r, 'sama', 3, true);
+    expect(letterStatus(r)).toBe('review');
+    r = applyAnswer(r, 'titik', 4, false);
+    r = applyAnswer(r, 'sama', 4, true);
+    r = applyAnswer(r, 'titik', 4, true);
+    expect(letterStatus(r)).toBe('mastered');
+  });
+  it('soalan ulangan: huruf & jenis sama, kedudukan bentuk dikekalkan', () => {
+    const src = makeQuestion('bentuk', letterOf('H2'), seeded(5));
+    const r = repeatOf(src, seeded(9));
+    expect(r.letter).toBe(src.letter);
+    expect(r.type).toBe('bentuk');
+    expect(r.answer).toBe(src.answer);
+    expect(r.choices).toContain(r.answer);
+    expect(r.rep).toBe(1);
+    expect(repeatOf(r).rep).toBe(2);
+  });
+  it('semakan huruf bermahkota daripada set terdahulu (mahkota pudar diutamakan)', () => {
+    const crown = { ok: [['sama', 1], ['titik', 1], ['sama', 2]], miss: 0 };
+    const drill = { H1: crown, H2: crown, H3: { ok: [], miss: 1, crown: true, dim: true } };
+    for (let seed = 1; seed < 20; seed++) {
+      const qs = buildQuiz('3', drill, seeded(seed));
+      expect(qs).toHaveLength(QUIZ_LEN);
+      const rev = qs.filter((q) => q.review);
+      expect(rev).toHaveLength(REVIEW_N);
+      expect(rev.map((q) => q.letter)).toContain('H3');
+      for (const q of rev) expect(q.type).not.toBe('tulis');
+      for (const id of SETS[2].letters) {
+        expect(new Set(qs.filter((q) => q.letter === id && !q.review).map((q) => q.type)).size).toBeGreaterThanOrEqual(2);
+      }
+    }
+    expect(buildQuiz('1', drill, seeded(1)).some((q) => q.review)).toBe(false);
+  });
   it('nextSet: set pertama yang belum dikuasai', () => {
-    const drill = Object.fromEntries(SETS[0].letters.map((id) => [id, { ok: [['sama', 1], ['tulis', 2]], miss: 0 }]));
+    const drill = Object.fromEntries(SETS[0].letters.map((id) => [id, { ok: [['sama', 1], ['titik', 1], ['tulis', 2]], miss: 0 }]));
     expect(nextSet(drill).id).toBe('2');
   });
   it('rekod jawapan disimpan & dimuat semula', async () => {
     await resetProgress({ persist: false });
     const s1 = await startDrillSession();
     await recordAnswer('H2', 'sama', s1, true);
+    await recordAnswer('H2', 'titik', s1, true);
     const s2 = await startDrillSession();
     await recordAnswer('H2', 'tulis', s2, true);
     await recordAnswer('H3', 'titik', s2, false);
+    await recordAnswer('H4', 'sama', s1, true);
+    await recordAnswer('H4', 'titik', s1, true);
+    await recordAnswer('H4', 'sama', s2, true);
+    await recordAnswer('H4', 'titik', s2, false);
     const blob = JSON.parse(JSON.stringify(serializeProgress(state)));
     applyProgress(state, blob);
     expect(isMastered(state.drill.H2)).toBe(true);
+    expect(letterStatus(state.drill.H4)).toBe('review');
     expect(state.drill.H3.miss).toBe(1);
     expect(state.drillSession).toBe(2);
     applyProgress(state, { v: 1, drill: { H1: { ok: [['x', 'bad']], miss: -2 }, ZZ: { ok: [] } } });

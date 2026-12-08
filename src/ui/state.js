@@ -9,7 +9,7 @@ import { MODULES, getItem } from '../content/modules.js';
 import { memoryKV } from '../storage/db.js';
 import { newStickers } from '../content/stickers.js';
 import { MISSIONS } from '../content/missions.js';
-import { LETTERS, SETS } from '../content/drill.js';
+import { LETTERS, SETS, applyAnswer } from '../content/drill.js';
 
 const VERSION = 1;
 export const REMINDER_OPTIONS = [0, 10, 15, 20, 30];
@@ -94,7 +94,9 @@ export function applyProgress(s, blob) {
       if (!r || typeof r !== 'object') continue;
       const ok = Array.isArray(r.ok) ? r.ok.filter((x) => Array.isArray(x) && typeof x[0] === 'string' && Number.isInteger(x[1])).map((x) => [x[0], x[1]]) : [];
       const miss = Number.isInteger(r.miss) && r.miss > 0 ? r.miss : 0;
-      if (ok.length || miss) s.drill[l.id] = { ok, miss };
+      const rec = { ok, miss };
+      if (r.crown === true) { rec.crown = true; if (r.dim === true) rec.dim = true; }
+      if (ok.length || miss || rec.crown) s.drill[l.id] = rec;
     }
   }
   const ds = Number(blob.drillSession);
@@ -161,12 +163,7 @@ export async function startDrillSession() {
 
 /** Latih & Uji: rekod jawapan. ok = betul pada cubaan pertama. */
 export async function recordAnswer(letterId, type, session, ok) {
-  const rec = state.drill[letterId] || (state.drill[letterId] = { ok: [], miss: 0 });
-  if (ok) {
-    rec.ok.push([type, session]);
-    if (rec.ok.length > 12) rec.ok.shift(); // simpanan kecil: cukup untuk syarat penguasaan
-    rec.miss = Math.max(0, rec.miss - 1);
-  } else rec.miss += 1;
+  state.drill[letterId] = applyAnswer(state.drill[letterId], type, session, ok);
   await saveProgress();
 }
 
