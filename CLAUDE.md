@@ -16,6 +16,7 @@ Live: https://larifsham99.github.io/SURiH/ (auto-deploy setiap push ke `claude/j
 |---|---|
 | Laluan skrin, permulaan aplikasi | `src/main.js` (route → screens) |
 | Skrin: splash / utama / senarai aktiviti / menyurih / tahniah / pelekat / ibu bapa / misi | `src/screens/{splash,home,activities,trace,success,stickers,parent,mission}.js` |
+| Menu utama: taman mainan (belon, buih, awan, bunga, siput, rama-rama, manik penunjuk kad) | `src/ui/playground.js` (dipasang oleh `home.js`); gaya `.pg-*` dalam `screens.css`; spec `docs/superpowers/specs/2026-12-08-menu-taman-mainan-design.md` |
 | Senarai modul & aktiviti (nama, warna, item) | `src/content/modules.js` (modul `sambung` = hab 4 permainan × peringkat, paparan hab dalam `activities.js`); 50 bentuk tambahan (ikon + strok) `src/content/shapes-extra.js` + 142 bentuk bertema & kumpulan tab `src/content/shapes-more.js`; 193 garisan tambahan bertema (8 tab) `src/content/lines-extra.js` |
 | Bentuk strok huruf/nombor/bentuk | `src/content/glyphs/*.json` (jana: `npm run glyphs` ← `tools/build-glyphs.mjs`); hijaiyah disunting dengan `tools/stroke-editor.html` |
 | Set Cabaran | `src/content/challenge.js` |

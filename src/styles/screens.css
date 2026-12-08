@@ -159,15 +159,19 @@
   width: 100%; margin: 0 auto;
   overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory; scrollbar-width: none;
-  padding: 56px calc((100% - var(--cw)) / 2) calc(36px + var(--safe-b));
+  padding: 40px calc((100% - var(--cw)) / 2) calc(var(--hill) + var(--safe-b));
+  --hill: 150px;                       /* ruang bukit taman di bawah */
+  min-height: calc(100dvh - min(46vh, 380px) - var(--safe-t));
+  pointer-events: none;                /* sentuhan di celah kad sampai ke mainan di belakang */
 }
+.home-list > * { pointer-events: auto; }
 .home-list::-webkit-scrollbar { display: none; }
 .module-card {
   --c: var(--hana); --c-deep: var(--hana-deep);
   --p: 1;                              /* 0 = di tepi, 1 = di tengah (dikira JS) */
   position: relative; flex: none;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3);
-  width: var(--cw); min-height: 300px;
+  width: var(--cw); min-height: min(300px, calc(100dvh - min(46vh, 380px) - 230px));
   padding: var(--sp-4);
   border: var(--sticker-edge) solid var(--white);
   border-radius: 36px;
@@ -221,7 +225,13 @@
 .card-ico .glyph-text { font-size: 3rem; }
 /* "123" (3 aksara) — kecilkan sedikit supaya muat dalam kotak ikon */
 .module-card[data-id='nombor'] .card-ico .glyph-text { font-size: 2.3rem; letter-spacing: -0.02em; }
-.module-card.focus .card-ico { animation: wiggle 1.3s ease-in-out infinite; }
+.module-card.focus .anim-wobble { animation: wiggle 1.3s ease-in-out infinite; }
+.module-card.focus .anim-dance > * { animation: dance 0.9s ease-in-out infinite; }
+.module-card.focus .anim-spin > * { animation: spin 2.4s linear infinite; }
+.module-card.focus .anim-squig > * { animation: squig 0.8s ease-in-out infinite alternate; }
+@keyframes dance { 25% { transform: translateY(-10px) rotate(-10deg); } 75% { transform: translateY(-3px) rotate(10deg); } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes squig { to { transform: scaleX(1.25) skewX(-12deg); } }
 @keyframes wiggle { 25% { rotate: -8deg; } 75% { rotate: 8deg; } }
 .card-txt { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .module-card .progress { width: 80%; }
@@ -269,7 +279,6 @@
 .card-misi .card-name { text-shadow: 0 2px 0 rgb(255 255 255 / 0.4); }
 .card-misi .card-ico { color: var(--ink); }
 .card-resume {
-  min-height: 300px;
   background: var(--white); color: var(--ink);
   border-color: var(--c);
   box-shadow: 0 6px 0 var(--c-deep), 0 12px 20px rgb(43 35 80 / 0.16);
@@ -286,7 +295,7 @@
   .home-cast { --ch: min(42vh, 17vw, 260px); }
   .home-top { gap: var(--sp-2); }
   .home-top .star-count { font-size: var(--fs-md); padding-right: var(--sp-3); }
-  .home-list { --cw: min(30vw, 300px); height: 100%; padding-top: calc(var(--sp-5) + var(--safe-t)); }
+  .home-list { --cw: min(30vw, 300px); --hill: 120px; height: 100%; min-height: 0; padding-top: calc(var(--sp-5) + 44px + var(--safe-t)); }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .home-cast { --ch: min(38vh, 17vw); }
@@ -299,8 +308,83 @@
   .home { transition: none; }
   .module-card { transform: none; transition: none; animation: none !important; }
   .module-card::before, .module-card::after { display: none; }
+  .pg *, .pg-top * { animation: none !important; }
   .module-card.focus .card-ico, .card-new, .hero-bg i { animation: none; }
 }
+
+/* Taman mainan (src/ui/playground.js): .pg di belakang kad, .pg-top di atas */
+.home-scroll { z-index: 1; pointer-events: none; }
+.home-hero, .home-list > * { pointer-events: auto; }
+.pg, .pg-top { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.pg { z-index: 0; }
+.pg-top { z-index: 2; }
+.pg > *, .pg-top > * { position: absolute; pointer-events: auto; }
+.pg button, .pg-top button { border: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation; }
+.pg-hill {
+  left: -40px; right: -40px; bottom: -80px; height: 210px; border-radius: 50% 50% 0 0;
+  background: radial-gradient(circle at 30% 20%, #9be37a, #5cbf4a); box-shadow: inset 0 10px 0 #b6f09a;
+  pointer-events: none !important;
+}
+.pg-balloon { bottom: -110px; animation: pg-rise var(--d, 12s) linear forwards; }
+@keyframes pg-rise {
+  0% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-50vh) rotate(5deg); }
+  100% { transform: translateY(calc(-100vh - 120px)) rotate(-5deg); }
+}
+.pg-bub {
+  width: var(--s); height: var(--s); border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 0.85);
+  background: radial-gradient(circle at 30% 30%, rgb(255 255 255 / 0.7), rgb(189 243 255 / 0.3) 60%, transparent);
+  animation: pg-bob var(--d, 4s) ease-in-out infinite alternate; transition: opacity 0.2s, scale 0.2s;
+}
+.pg-bub.gone { opacity: 0; scale: 1.6; pointer-events: none; }
+@keyframes pg-bob { to { transform: translate(18px, -30px); } }
+.pg-cloud { left: 0; width: 96px; height: 34px; border-radius: 30px; background: #fff; opacity: 0.9; animation: pg-drift 26s linear infinite; }
+.pg-cloud.small { scale: 0.75; animation-duration: 34s; }
+.pg-cloud::before { content: ''; position: absolute; left: 20px; top: -20px; width: 46px; height: 46px; border-radius: 50%; background: #fff; }
+.pg-cloud.rain { animation-play-state: paused; }
+.pg-cloud.rain::after {
+  content: ''; position: absolute; left: 10px; right: 10px; top: 30px; height: 60px;
+  background: radial-gradient(circle, #5cc8ff 3px, transparent 4px) 0 0 / 18px 20px;
+  animation: pg-fall 0.9s ease-in forwards;
+}
+@keyframes pg-drift { from { transform: translateX(-120px); } to { transform: translateX(calc(100vw + 20px)); } }
+@keyframes pg-fall { from { transform: translateY(-10px); opacity: 1; } to { transform: translateY(50px); opacity: 0; } }
+.pg-flower { bottom: 18px; transform-origin: 50% 100%; transition: transform 0.35s var(--ease-pop); }
+.pg-flower.grow { transform: scale(1.5) rotate(-8deg); }
+.pg-snail { bottom: 10px; animation: pg-crawl 40s linear infinite; }
+.pg-snail.hide { animation-play-state: paused; }
+.pg-snail.hide .pg-shell { transform: scale(1.15); transform-origin: 28px 30px; }
+.pg-shell { transition: transform 0.2s; }
+@keyframes pg-crawl { from { left: -70px; } to { left: calc(100% + 10px); } }
+.pg-fly { left: 6%; bottom: 60px; animation: pg-flutter 9s ease-in-out infinite; }
+.pg-fly.loop svg { animation: pg-loop 0.7s ease-in-out; }
+.pg-wing { transform-origin: 24px 20px; animation: pg-flap 0.35s ease-in-out infinite alternate; }
+.pg-wing.r { animation-delay: -0.35s; }
+@keyframes pg-flap { to { transform: scaleX(0.7); } }
+@keyframes pg-flutter {
+  0%, 100% { transform: translate(0, 0) rotate(-8deg); } 25% { transform: translate(28vw, -24px) rotate(10deg); }
+  50% { transform: translate(66vw, -4px) rotate(-6deg); } 75% { transform: translate(36vw, -34px) rotate(8deg); }
+}
+@keyframes pg-loop { 50% { transform: scale(1.5) rotate(360deg); } }
+.pg-beads { left: 0; right: 0; bottom: calc(100px + var(--safe-b)); display: flex; justify-content: center; gap: 8px; pointer-events: none !important; }
+.pg-bead {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--c) !important; border: 3px solid var(--white) !important;
+  opacity: 0.6; box-shadow: 0 2px 0 rgb(43 35 80 / 0.15);
+  transition: width 0.3s var(--ease-pop), opacity 0.3s; pointer-events: auto;
+}
+.pg-bead.on { width: 38px; border-radius: 10px; opacity: 1; }
+.pg-burst {
+  position: absolute; width: 12px; height: 12px; pointer-events: none;
+  background: var(--b); clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+  animation: pg-burst 0.8s ease-out forwards;
+}
+@media (orientation: landscape) {
+  .pg-beads { left: max(320px, 41.5%); bottom: 70px; }
+  .pg-fly { left: max(330px, 42%); }
+  @keyframes pg-flutter { 0%, 100% { transform: none; } 50% { transform: translate(40vw, -20px) rotate(-6deg); } }
+}
+@keyframes pg-burst { from { transform: translate(-50%, -50%) scale(0.4); } to { transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%)) scale(1.3); opacity: 0; } }
 
 /* Glif */
 .glyph-text { font-family: var(--font-letter); font-weight: 700; line-height: 1; }
