@@ -106,7 +106,9 @@ export function drawGuide(ctx, view, strokes, current, colors, blank = false) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   boxTransform(ctx, view);
-  const lw = view.lw ?? 1; // skala ketebalan (glif kecil = garisan lebih nipis)
+  const lw = view.lw ?? 1; // skala ketebalan band (glif kecil = garisan lebih nipis)
+  const lg = Math.min(1, Math.max(0.75, lw * 1.6)); // arahan (anak panah, garis titik) kekal jelas
+  const ld = Math.min(1, Math.max(0.5, lw * 1.3)); // bulatan titik huruf: kecil sedikit supaya titik rapat tidak bertindih
   if (blank) return drawWritten(ctx, strokes, current, colors, lw);
 
   // 1. Trek lembut semua strok
@@ -116,7 +118,7 @@ export function drawGuide(ctx, view, strokes, current, colors, blank = false) {
   for (const s of strokes) {
     if (s.isDot) {
       ctx.beginPath();
-      ctx.arc(s.checkpoints[0][0], s.checkpoints[0][1], TRACK_W * lw / 2, 0, Math.PI * 2);
+      ctx.arc(s.checkpoints[0][0], s.checkpoints[0][1], Math.max(TRACK_W * lw, 4.6 * ld * 2) / 2, 0, Math.PI * 2);
       ctx.fill();
     } else polyline(ctx, s.checkpoints);
   }
@@ -127,15 +129,15 @@ export function drawGuide(ctx, view, strokes, current, colors, blank = false) {
     if (s.isDot) {
       const [x, y] = pts[0];
       ctx.beginPath();
-      ctx.arc(x, y, (s.isDone ? 4.6 : 3.6) * lw, 0, Math.PI * 2);
+      ctx.arc(x, y, (s.isDone ? 4.6 : 3.6) * ld, 0, Math.PI * 2);
       if (s.isDone) {
         ctx.fillStyle = colors.main;
         ctx.fill();
       } else {
-        ctx.setLineDash([0.1, 2.6 * lw]);
+        ctx.setLineDash([0.1, 2.6 * ld]);
         ctx.strokeStyle = colors.main;
         ctx.globalAlpha = i === current ? 1 : 0.4;
-        ctx.lineWidth = 1.6 * lw;
+        ctx.lineWidth = 1.6 * ld;
         ctx.stroke();
         ctx.globalAlpha = 1;
         ctx.setLineDash([]);
@@ -155,9 +157,9 @@ export function drawGuide(ctx, view, strokes, current, colors, blank = false) {
       polyline(ctx, pts, 0, reached);
     }
     ctx.globalAlpha = i === current ? 1 : 0.35;
-    ctx.setLineDash([0.1, 4 * lw]);
+    ctx.setLineDash([0.1, 4 * lg]);
     ctx.strokeStyle = colors.main;
-    ctx.lineWidth = DOT_W * lw;
+    ctx.lineWidth = DOT_W * lg;
     polyline(ctx, pts, Math.max(0, reached), pts.length - 1);
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
@@ -166,7 +168,7 @@ export function drawGuide(ctx, view, strokes, current, colors, blank = false) {
       // Anak panah arah: 3 di hadapan kemajuan semasa
       let count = 0;
       for (let k = Math.max(reached, 0) + 3; k < pts.length - 2 && count < 3; k += 6, count++) {
-        arrowHead(ctx, pts[k], pts[k + 1], colors.deep, lw);
+        arrowHead(ctx, pts[k], pts[k + 1], colors.deep, lg);
       }
     }
   });

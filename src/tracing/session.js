@@ -122,9 +122,9 @@ export function fitGlyph(glyph, { size = 80, maxScale = 1.8, wide = false } = {}
     if (C === 'V') return `V${n.map(ty).join(' ')}`;
     return C + n.map((v, i) => (i % 2 ? ty(v) : tx(v))).join(' ');
   });
-  // Ketebalan garisan ikut saiz huruf yang dipaparkan (em × skala): huruf tunggal kekal 1,
-  // sambungan/perkataan yang hurufnya lebih kecil diberi garisan lebih nipis supaya tidak sesak
-  const lineScale = r(Math.min(1, Math.max(0.55, Math.sqrt(((glyph.em || 72) * k) / 130))));
+  // Ketebalan garisan tulisan Arab: nipis supaya laluan jelas (pemilik: jangan tebal),
+  // dan lebih nipis lagi bagi sambungan/perkataan yang hurufnya kecil (em × skala)
+  const lineScale = r(0.58 * Math.min(1, Math.max(0.7, Math.sqrt(((glyph.em || 72) * k) / 130))));
   return {
     ...glyph,
     lineScale,
