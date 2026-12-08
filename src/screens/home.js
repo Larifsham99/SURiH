@@ -4,8 +4,10 @@ import { MODULES, MODULE_ICON, getModule, getItem } from '../content/modules.js'
 import { state, markOpened } from '../ui/state.js';
 import { go, bind } from '../ui/router.js';
 import { sfx } from '../audio/sfx.js';
+import { mountPlayground, iconAnim } from '../ui/playground.js';
 
-// Wira (watak) mengecil bila skrol; menu = Flash Card karusel mendatar (kad tengah kembang & bercahaya, latar ikut warna kad).
+// Menu = taman mainan: karusel Flash Card di tengah (kad tengah kembang & bercahaya, latar ikut warna kad),
+// mainan boleh dicuit di latar & bukit taman di bawah (src/ui/playground.js).
 
 /** Sapaan ikut waktu (jam 0–23). Malam: Mimi tidur. */
 export function greetingFor(hour) {
@@ -28,12 +30,13 @@ const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L1
 let chimed = false; // loceng sapaan sekali sahaja setiap sesi
 
 function card({ action, id = '', color, cls = '', icon, title, sub, badge = '', peek = '', label }) {
+  const anim = iconAnim(id);
   return `
   <button class="module-card ${cls}" data-action="${action}" data-id="${id}" data-bg="${BG[color]}"
     style="--c:var(--${color});--c-deep:var(--${color}-deep)" aria-label="${label}">
     ${peek ? `<span class="card-peek" aria-hidden="true">${peek}</span>` : ''}
     ${badge}
-    <span class="card-ico">${icon}</span>
+    <span class="card-ico anim-${anim}">${icon}</span>
     <span class="card-txt"><span class="card-name">${title}</span>${sub}</span>
     <span class="card-go" aria-hidden="true">${ICON.next}</span>
   </button>`;
@@ -101,6 +104,15 @@ export function home(root) {
   const portrait = matchMedia('(orientation: portrait)');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Taman mainan (di belakang kad) + manik penunjuk
+  const cast = [...root.querySelectorAll('.home-cast .char-wrap')];
+  const toCard = (el) => el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+  const pg = mountPlayground(screen, {
+    reduce,
+    colors: all.map((c) => c.style.getPropertyValue('--c')),
+    onBead: (i) => { sfx('tap'); toCard(all[i]); },
+  });
+
   // Flash Card karusel: kad kiri senget ke kiri, kanan ke kanan
   all.forEach((c, i) => { c.style.setProperty('--side', i % 2 ? '1' : '-1'); c.style.setProperty('--i', i); });
 
@@ -128,6 +140,10 @@ export function home(root) {
     if (on === focused) return;
     if (focused) sfx('plip');
     focused?.classList.remove('focus', 'hit');
+    if (on) {
+      pg.setActive(all.indexOf(on));
+      if (focused && !reduce) cast.forEach((w, i) => setTimeout(() => { w.classList.remove('char-hop'); void w.offsetWidth; w.classList.add('char-hop'); }, i * 70));
+    }
     if (on && !reduce) { void on.offsetWidth; on.classList.add('hit'); }
     on?.classList.add('focus');
     focused = on;
@@ -154,7 +170,7 @@ export function home(root) {
     // Tekan kad di tepi: bawa ia ke tengah dahulu (tidak terus buka)
     if (el !== focused) {
       sfx('pop');
-      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+      toCard(el);
       return;
     }
     navigator.vibrate?.(12);
@@ -184,7 +200,7 @@ export function home(root) {
   });
 
   return () => {
-    unbind(); clearTimeout(pokeT); clearTimeout(idleT);
+    unbind(); pg.destroy(); clearTimeout(pokeT); clearTimeout(idleT);
     if (raf) cancelAnimationFrame(raf);
     portrait.removeEventListener('change', onResize);
     window.removeEventListener('resize', onResize);
