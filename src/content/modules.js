@@ -43,6 +43,7 @@ export const SAMBUNG = [
 
 // Padan bentuk huruf — [huruf, nama, kedudukan 0 awal / 1 tengah / 2 akhir]; dipilih pemilik
 const T = '\u0640'; // tatweel: paparkan bentuk bersambung
+export const TATWEEL = T;
 export const FORMS = [(c) => c + T, (c) => T + c + T, (c) => T + c];
 export const POS_NAME = ['awal', 'tengah', 'akhir'];
 export const PADAN = [
@@ -83,6 +84,7 @@ export const MODULES = [
       { id: 'sambung', label: 'بت' },
       { id: 'cantum', label: 'ب+ا' },
       { id: 'padan', label: 'عـ' },
+      { id: 'lengkap', label: 'بـ؟' },
     ],
     items: [
       ...HIJAIYAH.map(([c, name], i) => ({ id: `H${i + 1}`, label: c, name, kind: 'arabic', group: 'huruf' })),
@@ -90,6 +92,8 @@ export const MODULES = [
       // Permainan Cantum huruf: seret huruf berasingan supaya bercantum (skrin join.js)
       ...SAMBUNG.map(([c, name], i) => ({ id: `J${i + 1}`, label: c, name, kind: 'arabic', group: 'cantum', game: 'join', parts: Array.from(c) })),
       // Permainan Padan bentuk: pilih bentuk huruf di awal / tengah / akhir (skrin match.js)
+      // Permainan Lengkapkan perkataan: pilih huruf kedua yang hilang (skrin fill.js)
+      ...SAMBUNG.map(([c, name], i) => ({ id: `L${i + 1}`, label: `${c[0]}${T}؟`, name, kind: 'arabic', group: 'lengkap', game: 'fill', parts: Array.from(c) })),
       ...PADAN.map(([c, name, pos], i) => ({ id: `P${i + 1}`, label: c, name, kind: 'arabic', group: 'padan', game: 'match', letter: c, pos })),
     ],
   },
@@ -119,7 +123,7 @@ export function getItem(mod, itemId) {
 /** Aktiviti seterusnya dalam modul yang sama (atau null di hujung) */
 /** Laluan untuk memainkan item: permainan cantum atau menyurih. */
 export function playPath(moduleId, item) {
-  const screen = { join: 'cantum', match: 'padan' }[item?.game] || 'surih';
+  const screen = { join: 'cantum', match: 'padan', fill: 'lengkap' }[item?.game] || 'surih';
   return `/${screen}/${moduleId}/${item.id}`;
 }
 

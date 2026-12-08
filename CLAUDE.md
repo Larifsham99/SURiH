@@ -24,6 +24,7 @@ Live: https://larifsham99.github.io/SURiH/ (auto-deploy setiap push ke `claude/j
 | Misi Karakter (4 misi × 3 langkah) | data `src/content/missions.js`; skrin `src/screens/mission.js` (`/misi`, `/misi/:id`; surih/tahniah dalam misi ikut laluan `/misi/:id/…`); kemajuan `state.missions` |
 | Permainan Cantum huruf (seret huruf hijaiyah → bersambung) | skrin `src/screens/join.js` (`/cantum/:m/:i`); item `game: 'join'` dalam `modules.js` (tab `cantum`), `playPath()` pilih laluan; gaya `.join-*` dalam `screens.css` |
 | Permainan Padan bentuk huruf (awal/tengah/akhir) | skrin `src/screens/match.js` (`/padan/:m/:i`); data `PADAN`, `FORMS` dalam `modules.js` (tab `padan`, `game: 'match'`); gaya `.match-*` |
+| Permainan Lengkapkan perkataan (huruf hilang) | skrin `src/screens/fill.js` (`/lengkap/:m/:i`); item `game: 'fill'` dalam `modules.js` (tab `lengkap`); gaya `.fill-*` |
 | Surih & Hidupkan (objek hidup selepas menyurih) | data `src/content/alive.js`; lukisan + animasi `src/ui/alive.js`, `alive.css`; dipapar dalam `success.js` |
 | Karakter (lukisan SVG, pose, ekspresi) | `src/characters/art.js`; reaksi/teks galakan `reactions.js`; senarai `meta.js`; API `index.js`; animasi `characters.css`; imej ganti `assets.js` + `src/assets/characters/` |
 | Audio | `src/audio/player.js` (satu saluran), `index.js` (kesan fail), `sfx.js` (kesan bunyi comel Web Audio — tiada TTS); rakaman `src/assets/audio/abc/a.mp3…` |

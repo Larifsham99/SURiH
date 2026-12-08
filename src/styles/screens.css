@@ -691,3 +691,20 @@ button.star-count:active { transform: translateY(2px); }
 .match-slate.is-solved .match-pos, .match-slate.is-solved .match-choices { display: none; }
 .match-slate.is-solved .match-forms { display: flex; animation: join-pop var(--t-pop) var(--ease-pop); }
 @media (prefers-reduced-motion: reduce) { .match-tile.is-wiggle { animation: none; } }
+
+/* ---------- Lengkapkan perkataan (fill.js) ---------- */
+.fill-slate { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: var(--sp-4); }
+.fill-word, .fill-done {
+  display: flex; align-items: center; border-radius: 26px; padding: var(--sp-2) var(--sp-5);
+  font: 700 clamp(3.6rem, 11vmin, 6rem) / 1.25 var(--font-arabic);
+}
+.fill-word { background: color-mix(in srgb, var(--c) 15%, var(--white)); color: var(--c-deep); }
+.fill-gap {
+  width: clamp(60px, 11vmin, 90px); height: clamp(76px, 14vmin, 112px); margin-inline-end: 4px;
+  border: 4px dashed var(--c); border-radius: 16px; display: grid; place-items: center;
+}
+.fill-gap:not(:empty) { border-style: solid; background: var(--white); animation: join-pop var(--t-pop) var(--ease-pop); }
+.fill-done { display: none; background: var(--c); color: var(--white); box-shadow: 0 6px 0 var(--c-deep); }
+.fill-slate.is-solved .fill-word, .fill-slate.is-solved .match-choices { display: none; }
+.fill-slate.is-solved .fill-done { display: flex; animation: join-pop var(--t-pop) var(--ease-pop); }
+.fill-slate.is-solved .join-sum { opacity: 1; }
