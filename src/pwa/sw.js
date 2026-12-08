@@ -5,8 +5,8 @@ const PRECACHE = __PRECACHE__;
 const CACHE = `surih-${VERSION}`;
 
 // Pasang: simpan semua fail aplikasi supaya berfungsi tanpa internet, kemudian
-// terus aktif — versi baharu dipakai pada kali seterusnya aplikasi dibuka/dimuat
-// semula (halaman yang sedang dibuka tidak dimuat semula secara paksa).
+// terus aktif. register.js memuat semula halaman secara automatik (kecuali
+// ketika anak sedang menyurih / di skrin tahniah).
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
