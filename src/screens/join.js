@@ -1,13 +1,13 @@
 import { button, ICON } from '../ui/kit.js';
 import { render } from '../characters/index.js';
-import { getModule, getItem } from '../content/modules.js';
+import { getModule, getItem, JOIN_SET } from '../content/modules.js';
 import { go, bind } from '../ui/router.js';
 import { sfx } from '../audio/sfx.js';
 
 /**
- * Permainan Cantum huruf: anak menyeret (atau mengetik) huruf berasingan
- * ke dalam petak, ikut urutan kanan → kiri. Bila lengkap, huruf bercantum
- * menjadi bentuk sambungan. Tiada bunyi gagal: huruf salah melantun balik.
+ * Permainan Cantum huruf (gaya seret jawapan): soalan ب + ا = ? dan 3 pilihan
+ * bentuk bercantum. Anak menyeret (atau mengetik) jawapan yang betul ke kotak.
+ * Tiada bunyi gagal: pilihan salah melantun balik.
  */
 export function join(root, { m, i }) {
   const mod = getModule(m);
@@ -15,9 +15,12 @@ export function join(root, { m, i }) {
   if (!item?.parts) return go(mod ? `/modul/${m}` : '/utama', { replace: true });
 
   const parts = item.parts;
-  // Susunan jubin: terbalik daripada jawapan supaya anak perlu berfikir
-  const order = parts.map((c, k) => ({ c, k })).reverse();
-  let filled = 0;
+  // 2 pengganggu: utamakan cantuman yang berkongsi huruf (lebih mengelirukan)
+  const others = JOIN_SET.map(([c]) => c).filter((c) => c !== item.label);
+  const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(([, v]) => v);
+  const near = shuffle(others.filter((c) => parts.some((p) => c.includes(p))));
+  const far = shuffle(others.filter((c) => !near.includes(c)));
+  const choices = shuffle([item.label, ...[...near, ...far].slice(0, 2)]);
   let done = false;
   const timers = new Set();
   const later = (fn, ms) => timers.add(setTimeout(fn, ms));
@@ -32,13 +35,13 @@ export function join(root, { m, i }) {
     <div class="trace-main">
       <p class="trace-instr">${ICON.finger}<span>Cantumkan ${item.name}</span></p>
       <div class="slate join-slate">
-        <div class="join-zone" dir="rtl" lang="ar">
-          ${parts.map((_, k) => `<div class="join-slot" data-slot="${k}"></div>`).join('')}
-          <div class="join-word" aria-hidden="true">${item.label}</div>
+        <div class="join-q" dir="rtl" lang="ar">
+          ${parts.map((c) => `<span class="join-part">${c}</span>`).join('<span class="join-op">+</span>')}
+          <span class="join-op">=</span>
+          <div class="join-zone" aria-label="Kotak jawapan"><span class="join-ans">?</span></div>
         </div>
-        <p class="join-sum" dir="rtl" lang="ar" aria-hidden="true">${parts.join(' + ')} = ${item.label}</p>
         <div class="join-tray" dir="rtl" lang="ar">
-          ${order.map(({ c, k }) => `<button class="join-tile" data-k="${k}" aria-label="Huruf ${c}">${c}</button>`).join('')}
+          ${choices.map((c) => `<button class="join-tile" data-c="${c}" aria-label="${c}">${c}</button>`).join('')}
         </div>
       </div>
     </div>
@@ -48,7 +51,7 @@ export function join(root, { m, i }) {
         ${button({ label: 'Cuba sekali lagi', icon: ICON.redo, variant: 'sun', action: 'redo', round: true })}
       </div>
       <div class="coach">
-        <p class="bubble coach-bubble">Huruf pertama di kanan!</p>
+        <p class="bubble coach-bubble">Seret jawapan ke kotak!</p>
         <div class="coach-char">${render(mod.host, 'idle')}</div>
       </div>
     </div>
@@ -62,36 +65,24 @@ export function join(root, { m, i }) {
     coach.innerHTML = render(mod.host, pose, { anim });
   };
 
-  /** Cuba letak jubin; betul → masuk petak, salah → melantun balik. */
+  /** Cuba letak jawapan; betul → masuk kotak, salah → melantun balik. */
   const attempt = (tile) => {
-    const k = +tile.dataset.k;
-    if (k !== filled) {
+    if (tile.dataset.c !== item.label) {
       tile.classList.remove('is-bounce');
       void tile.offsetWidth;
       tile.classList.add('is-bounce');
       sfx('tryAgain');
-      say(filled === 0 ? 'Mula dengan huruf di kanan!' : 'Cuba huruf yang lain!', 'think', 'nudge');
+      say('Cuba sekali lagi! Seret jawapan ke kotak!', 'think', 'nudge');
       return false;
     }
-    const slot = zone.querySelector(`[data-slot="${k}"]`);
-    slot.textContent = tile.textContent;
-    slot.classList.add('is-filled');
+    done = true;
+    zone.querySelector('.join-ans').textContent = item.label;
+    zone.classList.add('is-filled');
     tile.classList.add('is-used');
     tile.disabled = true;
-    filled += 1;
-    sfx('pop');
-    if (filled < parts.length) {
-      say('Bagus! Lagi satu!', 'cheer', 'hop');
-    } else {
-      done = true;
-      later(() => {
-        zone.classList.add('is-joined');
-        root.querySelector('.join-sum').classList.add('is-shown');
-        sfx('correct');
-        say(`Hebat! ${item.name}`, 'cheer', 'cheer');
-      }, 450);
-      later(() => go(`/tahniah/${m}/${i}`, { replace: true }), 2400);
-    }
+    sfx('correct');
+    say(`Hebat! ${item.name}`, 'cheer', 'cheer');
+    later(() => go(`/tahniah/${m}/${i}`, { replace: true }), 2000);
     return true;
   };
 
@@ -135,10 +126,8 @@ export function join(root, { m, i }) {
     home: () => go('/utama'),
     redo: () => {
       if (done) return;
-      filled = 0;
-      zone.querySelectorAll('.join-slot').forEach((s) => { s.textContent = ''; s.classList.remove('is-filled'); });
-      root.querySelectorAll('.join-tile').forEach((t) => { t.disabled = false; t.classList.remove('is-used', 'is-bounce'); });
-      say('Huruf pertama di kanan!');
+      root.querySelectorAll('.join-tile').forEach((t) => t.classList.remove('is-bounce'));
+      say('Seret jawapan ke kotak!');
     },
   });
   return () => {
