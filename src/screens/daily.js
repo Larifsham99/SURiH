@@ -1,7 +1,8 @@
 /**
  * Cabaran Harian (Tulisan Arab) — /cabaran
  *   Mula → main 60 saat (soalan rawak dipilih pengesan kelemahan) → keputusan.
- *   Permainan Peringkat 1: Tangkap Buih (huruf), Pasang Titik (titik), Tiru Kilat (tulis).
+ *   Permainan: Tangkap Buih / Pancing Ikan (huruf), Pasang Titik (titik), Tiru Kilat (tulis),
+ *   Cermin Bentuk (bentuk), Kereta Api Sambung (sambung2), Kedai Huruf (sambung3).
  *   Tiada bunyi gagal: salah → jawapan betul ditunjuk sebentar, terus soalan seterusnya.
  *   Markah tidak mempengaruhi mahkota Latih & Uji.
  */
@@ -63,7 +64,8 @@ export function daily(root) {
         <div class="dc-host">${render('hana', 'wave')}</div>
         <p class="dc-big">Jawab seberapa banyak dalam <b>${DURATION} saat</b>!</p>
         <div class="dc-games">
-          <span>🫧 Tangkap Buih</span><span>⚫ Pasang Titik</span><span>✍️ Tiru Kilat</span>
+          <span>🫧 Tangkap Buih</span><span>🐟 Pancing Ikan</span><span>⚫ Pasang Titik</span><span>✍️ Tiru Kilat</span>
+          <span>🪞 Cermin Bentuk</span><span>🚂 Kereta Api</span><span>🏪 Kedai Huruf</span>
         </div>
         <p class="dc-line">
           ${prev ? `Semalam: <b>${prev.best}</b> ${star('dc-star')}` : 'Cabaran pertama!'}
@@ -89,6 +91,7 @@ export function daily(root) {
     let lastId = null;
     let q = null;
     let locked = false;
+    let game = {}; // pengendali permainan semasa: pick / tap / zone / done
 
     const body = shell(root, `<div class="dc-stage"></div><div class="dc-pop" aria-live="polite"></div>`);
     root.querySelector('.dc-hud').innerHTML = `
@@ -150,19 +153,77 @@ export function daily(root) {
       lastId = q.letter;
       if (q.tier === 'tulis') tulisLeft--;
       stage.className = `dc-stage is-${q.tier}`;
-      ({ huruf: bubbles, titik: placeDots, tulis: copyFlash })[q.tier]();
+      game = {};
+      ({ huruf: catchLetter, titik: placeDots, tulis: copyFlash, bentuk: mirrorForm, sambung2: trainWord, sambung3: shopWord })[q.tier]();
     }
 
-    // 🫧 Tangkap Buih
-    function bubbles() {
-      stage.innerHTML = `
-        <p class="dc-ask">Tangkap buih ${ar(q.answer, 'dc-target')}</p>
-        <div class="dc-bubbles">
-          ${q.choices.map((c, i) => `<button class="dc-bubble" style="--i:${i}" data-action="bubble" data-v="${c}" aria-label="Huruf ${c}">${ar(c)}</button>`).join('')}
-        </div>`;
+    // Pilihan ketuk (Tangkap Buih, Pancing Ikan, Cermin Bentuk): data-action="bubble" data-v
+    function choiceGame() {
+      game.pick = (el) => {
+        const ok = el.dataset.v === q.answer;
+        el.classList.add(ok ? 'is-pop' : 'is-wobble');
+        if (!ok) [...stage.querySelectorAll('[data-action=bubble]')].find((b) => b.dataset.v === q.answer)?.classList.add('is-glow');
+        answer(ok);
+      };
     }
 
-    // ⚫ Pasang Titik — seret (atau ketuk lalu ketuk) titik ke atas / bawah huruf
+    // Seret (atau ketuk lalu ketuk) .dc-chip ke .dc-zone → drop(chipEl, zoneEl)
+    function dragTap(drop) {
+      let held = null;
+      const hold = (el) => { held = el; stage.querySelectorAll('.dc-chip').forEach((c) => c.classList.toggle('is-held', c === el)); };
+      game.tap = (el) => { if (!el.disabled) hold(el); };
+      game.zone = (el) => { if (held) { const h = held; hold(null); drop(h, el); } };
+      let ghost = null;
+      let src = null;
+      let moved = false;
+      let x0 = 0;
+      let y0 = 0;
+      const down = (e) => {
+        const chip = e.target.closest('.dc-chip');
+        if (!chip || chip.disabled || locked) return;
+        src = chip; moved = false; x0 = e.clientX; y0 = e.clientY;
+        ghost = chip.cloneNode(true); ghost.classList.add('dc-ghost');
+        ghost.style.left = `${x0}px`; ghost.style.top = `${y0}px`;
+        document.body.appendChild(ghost);
+      };
+      const zoneAt = (e) => document.elementFromPoint(e.clientX, e.clientY)?.closest('.dc-zone');
+      const move = (e) => {
+        if (!ghost) return;
+        if (Math.hypot(e.clientX - x0, e.clientY - y0) > 10) moved = true;
+        ghost.style.left = `${e.clientX}px`; ghost.style.top = `${e.clientY}px`;
+        const z = zoneAt(e);
+        stage.querySelectorAll('.dc-zone').forEach((x) => x.classList.toggle('is-hover', x === z));
+      };
+      const up = (e) => {
+        if (!ghost) return;
+        ghost.remove(); ghost = null;
+        stage.querySelectorAll('.dc-zone').forEach((x) => x.classList.remove('is-hover'));
+        const z = zoneAt(e);
+        if (z && moved && !locked) { hold(null); drop(src, z); }
+      };
+      stage.addEventListener('pointerdown', down);
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      dragCleanup = () => {
+        ghost?.remove();
+        stage.removeEventListener('pointerdown', down);
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+      };
+    }
+
+    // 🫧 Tangkap Buih / 🐟 Pancing Ikan
+    function catchLetter() {
+      const opts = q.choices.map((c, i) => (q.fish
+        ? `<button class="dc-fish" style="--i:${i}" data-action="bubble" data-v="${c}" aria-label="Ikan huruf ${c}"><span class="dc-fish-body">${ar(c)}</span></button>`
+        : `<button class="dc-bubble" style="--i:${i}" data-action="bubble" data-v="${c}" aria-label="Huruf ${c}">${ar(c)}</button>`)).join('');
+      stage.innerHTML = q.fish
+        ? `<p class="dc-ask">Pancing ikan ${ar(q.answer, 'dc-target')}</p><div class="dc-sea">${opts}</div>`
+        : `<p class="dc-ask">Tangkap buih ${ar(q.answer, 'dc-target')}</p><div class="dc-bubbles">${opts}</div>`;
+      choiceGame();
+    }
+
+    // ⚫ Pasang Titik
     function placeDots() {
       const l = letterOf(q.letter);
       stage.innerHTML = `
@@ -178,62 +239,81 @@ export function daily(root) {
         <div class="dc-tray">
           ${[1, 2, 3].map((n) => `<button class="dc-chip" data-action="chip" data-n="${n}" aria-label="${n} titik">${dots(n)}</button>`).join('')}
         </div>`;
-      let held = null;
-      const drop = (n, zone) => {
-        if (locked) return;
-        const z = stage.querySelector(`.dc-zone[data-zone="${zone}"]`);
+      dragTap((chip, z) => {
+        const n = Number(chip.dataset.n);
         z.innerHTML = dots(n);
-        const ok = n === q.answer.n && zone === q.answer.pos;
+        const ok = n === q.answer.n && z.dataset.zone === q.answer.pos;
         z.classList.add(ok ? 'is-ok' : 'is-no');
         if (!ok) later(() => {
-          stage.querySelectorAll('.dc-zone').forEach((x) => { x.innerHTML = ''; x.className = 'dc-zone'; });
+          stage.querySelectorAll('.dc-zone').forEach((x) => { x.innerHTML = ''; x.classList.remove('is-ok', 'is-no'); });
           const right = stage.querySelector(`.dc-zone[data-zone="${q.answer.pos}"]`);
           right.innerHTML = dots(q.answer.n); right.classList.add('is-ok');
         }, 350);
         answer(ok);
-      };
-      placeDots.tap = (el) => {
-        stage.querySelectorAll('.dc-chip').forEach((c) => c.classList.toggle('is-held', c === el));
-        held = Number(el.dataset.n);
-      };
-      placeDots.zone = (el) => { if (held) drop(held, el.dataset.zone); };
-      // seret dengan jari
-      let ghost = null;
-      let dragN = 0;
-      let moved = false;
-      let x0 = 0;
-      let y0 = 0;
-      const down = (e) => {
-        const chip = e.target.closest('.dc-chip');
-        if (!chip || locked) return;
-        dragN = Number(chip.dataset.n); moved = false; x0 = e.clientX; y0 = e.clientY;
-        ghost = chip.cloneNode(true); ghost.classList.add('dc-ghost');
-        ghost.style.left = `${x0}px`; ghost.style.top = `${y0}px`;
-        document.body.appendChild(ghost);
-      };
-      const move = (e) => {
-        if (!ghost) return;
-        if (Math.hypot(e.clientX - x0, e.clientY - y0) > 10) moved = true;
-        ghost.style.left = `${e.clientX}px`; ghost.style.top = `${e.clientY}px`;
-        const z = document.elementFromPoint(e.clientX, e.clientY)?.closest('.dc-zone');
-        stage.querySelectorAll('.dc-zone').forEach((x) => x.classList.toggle('is-hover', x === z));
-      };
-      const up = (e) => {
-        if (!ghost) return;
-        ghost.remove(); ghost = null;
-        stage.querySelectorAll('.dc-zone').forEach((x) => x.classList.remove('is-hover'));
-        const z = document.elementFromPoint(e.clientX, e.clientY)?.closest('.dc-zone');
-        if (z && moved) drop(dragN, z.dataset.zone);
-      };
-      stage.addEventListener('pointerdown', down);
-      window.addEventListener('pointermove', move);
-      window.addEventListener('pointerup', up);
-      dragCleanup = () => {
-        ghost?.remove();
-        stage.removeEventListener('pointerdown', down);
-        window.removeEventListener('pointermove', move);
-        window.removeEventListener('pointerup', up);
-      };
+      });
+    }
+
+    // 🪞 Cermin Bentuk — pilih bentuk awal / tengah / akhir
+    function mirrorForm() {
+      const l = letterOf(q.letter);
+      const bar = [0, 1, 2].map((k) => `<i class="${k === q.pos ? 'is-on' : ''}"></i>`).join('');
+      stage.innerHTML = `
+        <p class="dc-ask">Cermin ajaib: ${ar(l.label, 'dc-target')} di <b class="dc-posname">${q.posName}</b></p>
+        <div class="dc-posbar" dir="rtl" aria-hidden="true">${bar}</div>
+        <div class="dc-mirrors">
+          ${q.choices.map((c) => `<button class="dc-mirror" data-action="bubble" data-v="${c}" aria-label="Bentuk ${c}">${ar(c)}</button>`).join('')}
+        </div>`;
+      choiceGame();
+    }
+
+    // 🚂 Kereta Api Sambung — susun gerabak huruf ikut perkataan bersambung
+    function trainWord() {
+      let filled = 0;
+      stage.innerHTML = `
+        <p class="dc-ask">Bina kereta api ${ar(q.word, 'dc-target')}</p>
+        <div class="dc-train" dir="rtl">
+          ${q.parts.map((_, k) => `<div class="dc-zone dc-slot" data-action="zone" data-k="${k}" aria-label="Gerabak ${k + 1}"></div>`).join('')}
+          <span class="dc-loco" aria-hidden="true">🚂</span>
+        </div>
+        <div class="dc-tray">
+          ${q.cars.map((c) => `<button class="dc-chip dc-car" data-action="chip" data-v="${c}" aria-label="Huruf ${c}">${ar(c)}</button>`).join('')}
+        </div>`;
+      dragTap((chip, z) => {
+        if (z.dataset.filled) return;
+        const want = q.parts[Number(z.dataset.k)];
+        z.innerHTML = ar(chip.dataset.v);
+        if (chip.dataset.v !== want) {
+          z.classList.add('is-no');
+          later(() => stage.querySelectorAll('.dc-slot').forEach((s, k) => { s.innerHTML = ar(q.parts[k]); s.className = 'dc-zone dc-slot is-ok'; }), 350);
+          answer(false);
+          return;
+        }
+        z.dataset.filled = '1'; z.classList.add('is-ok');
+        chip.disabled = true;
+        sfx('pop');
+        if (++filled === q.parts.length) { stage.querySelector('.dc-train').classList.add('is-go'); answer(true); }
+      });
+    }
+
+    // 🏪 Kedai Huruf — pelanggan mahu perkataan; letak huruf yang hilang dalam bakul
+    function shopWord() {
+      const host = ['hana', 'dina', 'yaya'][Math.floor(Math.random() * 3)];
+      stage.innerHTML = `
+        <div class="dc-shop">
+          <div class="dc-buyer">${render(host, 'point')}</div>
+          <p class="bubble dc-order" dir="rtl">${ar(q.gap[0])}<span class="dc-zone dc-basket" data-action="zone" aria-label="Bakul">🧺</span>${ar(q.gap[1])}</p>
+        </div>
+        <p class="dc-ask">Huruf mana yang hilang?</p>
+        <div class="dc-tray dc-shelf">
+          ${q.choices.map((c) => `<button class="dc-chip dc-goods" data-action="chip" data-v="${c}" aria-label="Huruf ${c}">${ar(c)}</button>`).join('')}
+        </div>`;
+      dragTap((chip) => {
+        const ok = chip.dataset.v === q.answer;
+        const order = stage.querySelector('.dc-order');
+        if (!ok) stage.querySelector('.dc-basket').classList.add('is-no');
+        later(() => { order.innerHTML = ar(q.word); order.classList.add('is-ok'); }, ok ? 0 : 350);
+        answer(ok);
+      });
     }
 
     // ✍️ Tiru Kilat — huruf dipapar 3 s, hilang, anak tulis sendiri. Masa berhenti.
@@ -258,7 +338,7 @@ export function daily(root) {
         pad = createSketch(slate, getGlyph('hijaiyah', q.letter), { colors: { main: deep, soft: withAlpha(main, 0.22) } });
         stage.querySelector('.dc-act').hidden = false;
       }, SHOW_MS);
-      copyFlash.done = () => {
+      game.done = () => {
         if (!pad || locked) return;
         if (pad.empty) return;
         if (pad.check().ok) { sfx('letterDone'); paused = false; answer(true); return; }
@@ -278,17 +358,11 @@ export function daily(root) {
       result(score);
     }
 
-    play.pick = (el) => {
-      if (locked || q?.tier !== 'huruf') return;
-      const ok = el.dataset.v === q.answer;
-      el.classList.add(ok ? 'is-pop' : 'is-wobble');
-      if (!ok) stage.querySelector(`.dc-bubble[data-v="${q.answer}"]`)?.classList.add('is-glow');
-      answer(ok);
-    };
-    play.chip = (el) => { if (!locked) placeDots.tap(el); };
-    play.zone = (el) => { if (!locked) placeDots.zone(el); };
+    play.pick = (el) => { if (!locked) game.pick?.(el); };
+    play.chip = (el) => { if (!locked) game.tap?.(el); };
+    play.zone = (el) => { if (!locked) game.zone?.(el); };
     play.erase = () => pad?.clear();
-    play.done = () => copyFlash.done?.();
+    play.done = () => game.done?.();
     next();
   }
 

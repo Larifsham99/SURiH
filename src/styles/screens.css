@@ -1253,3 +1253,66 @@ button.star-count:active { transform: translateY(2px); }
 @keyframes dc-fade { 0%, 75% { opacity: 1; } 100% { opacity: .15; } }
 @keyframes dc-shrink { from { transform: scale(1); opacity: 1; } to { transform: scale(.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .dc-bubble, .dc-go { animation: none; } }
+
+/* 🐟 Pancing Ikan */
+.dc-sea {
+  position: relative; width: 100%; flex: 1; min-height: 260px; max-height: 420px; border-radius: 32px; overflow: hidden;
+  background: linear-gradient(180deg, #bfeeff, #7fd0f0 60%, #5bb8e0);
+  box-shadow: inset 0 8px 0 rgb(255 255 255 / .4);
+}
+.dc-fish {
+  position: absolute; left: 0; top: calc(4% + var(--i) * 18.5%); border: 0; background: none; padding: 0; cursor: pointer;
+  animation: dc-swim calc(9s + var(--i) * 1.3s) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -2.1s);
+}
+.dc-fish-body {
+  position: relative; display: grid; place-items: center; width: clamp(96px, 16vmin, 130px); height: clamp(56px, 9vmin, 74px);
+  border-radius: 50% 60% 60% 50%; background: var(--orange); box-shadow: inset 0 -6px 0 rgb(0 0 0 / .1);
+}
+.dc-fish-body::after { /* ekor */
+  content: ''; position: absolute; left: -20px; top: 50%; transform: translateY(-50%);
+  border: 18px solid transparent; border-right: 0; border-left: 26px solid var(--orange);
+}
+.dc-fish-body .glyph-ar { font-size: clamp(30px, 6vmin, 44px); line-height: 1; color: var(--white); text-shadow: 0 2px 0 rgb(0 0 0 / .2); }
+.dc-fish:nth-child(even) .dc-fish-body, .dc-fish:nth-child(even) .dc-fish-body::after { background: var(--hana, #8f5bd6); }
+.dc-fish:nth-child(even) .dc-fish-body::after { background: none; border-left-color: var(--hana, #8f5bd6); }
+.dc-fish.is-pop { animation: dc-popout .45s ease-out forwards; }
+.dc-fish.is-wobble .dc-fish-body { animation: dc-wobble .4s; }
+.dc-fish.is-glow { animation-play-state: paused; }
+.dc-fish.is-glow .dc-fish-body { box-shadow: 0 0 0 6px var(--sun), 0 0 24px var(--sun); }
+@keyframes dc-swim { from { transform: translateX(2vw); } to { transform: translateX(calc(min(900px, 92vw) - 170px)); } }
+
+/* 🪞 Cermin Bentuk */
+.dc-posname { padding: 2px 12px; border-radius: 999px; background: var(--sun); text-transform: uppercase; }
+.dc-posbar { display: flex; gap: 8px; }
+.dc-posbar i { width: 54px; height: 20px; border-radius: 8px; background: color-mix(in srgb, var(--c) 18%, var(--white)); }
+.dc-posbar i.is-on { background: var(--c); box-shadow: 0 0 0 4px var(--sun); }
+.dc-mirrors { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 3vmin, 28px); }
+.dc-mirror {
+  width: clamp(110px, 20vmin, 170px); height: clamp(130px, 24vmin, 200px); border: 6px solid #d8c38a; border-radius: 50% / 40%; cursor: pointer;
+  background: linear-gradient(135deg, #ffffff, #e7f6ff 55%, #ffffff); box-shadow: 0 6px 0 rgb(43 35 80 / .12);
+}
+.dc-mirror .glyph-ar { font-size: clamp(50px, 10vmin, 84px); line-height: 1.3; color: var(--c-deep); }
+.dc-mirror.is-pop { animation: dc-bump .45s; border-color: #3cc47c; }
+.dc-mirror.is-wobble { animation: dc-wobble .4s; }
+.dc-mirror.is-glow { box-shadow: 0 0 0 6px var(--sun), 0 0 24px var(--sun); }
+
+/* 🚂 Kereta Api */
+.dc-train { display: flex; align-items: flex-end; gap: 10px; padding-bottom: 14px; border-bottom: 8px solid #8a6a4a; }
+.dc-loco { font-size: clamp(64px, 13vmin, 110px); line-height: 1; }
+.dc-train.is-go { animation: dc-chug 1s ease-in forwards; }
+.dc-zone.dc-slot { width: clamp(86px, 15vmin, 120px); min-height: clamp(76px, 13vmin, 104px); border-radius: 16px 16px 10px 10px; background: var(--white); }
+.dc-slot .glyph-ar, .dc-car .glyph-ar, .dc-goods .glyph-ar { font-size: clamp(40px, 8vmin, 64px); line-height: 1.2; }
+.dc-car { background: var(--sun); }
+.dc-chip:disabled { opacity: .25; }
+@keyframes dc-chug { to { transform: translateX(-60vw); } }
+
+/* 🏪 Kedai Huruf */
+.dc-shop { display: flex; align-items: center; gap: var(--sp-3); }
+.dc-buyer { width: clamp(100px, 18vmin, 150px); height: clamp(100px, 18vmin, 150px); }
+.dc-order { display: flex; align-items: center; gap: 4px; font-size: 1rem; padding: 12px 20px; }
+.dc-order .glyph-ar { font-size: clamp(48px, 10vmin, 80px); line-height: 1.4; }
+.dc-order.is-ok { box-shadow: 0 0 0 5px #3cc47c; }
+.dc-zone.dc-basket { width: clamp(80px, 14vmin, 110px); min-height: clamp(72px, 12vmin, 96px); font-size: 2.4rem; }
+.dc-shelf { padding: 10px 14px 0; border-bottom: 10px solid #c79a62; border-radius: 6px; }
+.dc-goods { background: #fff4e0; }
+@media (prefers-reduced-motion: reduce) { .dc-fish { animation-duration: 30s; } }

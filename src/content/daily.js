@@ -5,11 +5,13 @@
  *
  * Markah di sini TIDAK mempengaruhi mahkota Latih & Uji (keputusan pemilik 2026-12-09).
  */
-import { LETTERS, SETS, DOTS, getSet, letterOf, makeQuestion } from './drill.js';
+import { LETTERS, SETS, DOTS, getSet, letterOf, makeQuestion, typesFor } from './drill.js';
+import { JOIN_SET, WORDS3, gapWord } from './modules.js';
 
-/** Tangga kemahiran. Peringkat 1 hanya 3 pertama aktif; selebihnya Peringkat 2. */
+/** Tangga kemahiran (semua aktif sejak Peringkat 2). 3 pertama sentiasa dibuka; seterusnya dibuka satu demi satu. */
 export const TIERS = ['huruf', 'titik', 'tulis', 'bentuk', 'sambung2', 'sambung3'];
-export const ACTIVE_TIERS = ['huruf', 'titik', 'tulis'];
+export const ACTIVE_TIERS = TIERS;
+export const BASE_OPEN = 3;
 export const TIER_NAME = { huruf: 'Kenal huruf', titik: 'Titik huruf', tulis: 'Menulis huruf', bentuk: 'Bentuk huruf', sambung2: 'Sambung 2 huruf', sambung3: 'Sambung 3 huruf' };
 
 export const DURATION = 60;   // saat setiap pusingan
@@ -71,6 +73,9 @@ export function eligible(tier, id) {
   const l = letterOf(id);
   if (!l) return false;
   if (tier === 'titik') return DOTS[l.label] > 0 && !!DOTLESS[l.label];
+  if (tier === 'bentuk') return typesFor(l).includes('bentuk');
+  if (tier === 'sambung2') return JOIN_SET.some(([w]) => w[0] === l.label);
+  if (tier === 'sambung3') return WORDS3.some((w) => w.includes(l.label));
   return true;
 }
 
@@ -109,12 +114,48 @@ export function allWeak(daily, pool) {
 }
 
 // ------------------------------------------------------------ penjana soalan
-/** Satu soalan: { tier, letter, ...data permainan } */
+const byLabel = (c) => LETTERS.find((l) => l.label === c);
+const pickOf = (arr, rnd) => arr[Math.floor(rnd() * arr.length)];
+const shuffled = (arr, rnd) => arr.map((x) => [rnd(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+
+/**
+ * Satu soalan: { tier, letter, ...data permainan }
+ *   huruf    → Tangkap Buih / Pancing Ikan (fish): choices, answer
+ *   titik    → Pasang Titik: skeleton, answer { n, pos }
+ *   tulis    → Tiru Kilat
+ *   bentuk   → Cermin Bentuk: pos, posName, choices, answer
+ *   sambung2 → Kereta Api: word, parts (urutan betul), cars (dikocok + 1 pengganggu)
+ *   sambung3 → Kedai Huruf: word, gap [sebelum, selepas], choices, answer
+ */
 export function makeDailyQuestion(tier, id, rnd) {
   const l = letterOf(id);
-  if (tier === 'huruf') return { tier, letter: id, choices: makeQuestion('sama', l, rnd, 5).choices, answer: l.label };
+  if (tier === 'huruf') return { tier, letter: id, fish: rnd() < 0.5, choices: makeQuestion('sama', l, rnd, 5).choices, answer: l.label };
   if (tier === 'titik') return { tier, letter: id, skeleton: DOTLESS[l.label], answer: dotsOf(l.label) };
+  if (tier === 'bentuk') {
+    const { pos, posName, choices, answer } = makeQuestion('bentuk', l, rnd);
+    return { tier, letter: id, pos, posName, choices, answer };
+  }
+  if (tier === 'sambung2') {
+    const word = pickOf(JOIN_SET.map(([w]) => w).filter((w) => w[0] === l.label), rnd);
+    const parts = Array.from(word);
+    const near = makeQuestion('sama', byLabel(parts[1]), rnd, 4).choices.filter((c) => !parts.includes(c) && c.length === 1);
+    return { tier, letter: id, word, parts, cars: shuffled([...parts, near[0] || 'م'], rnd) };
+  }
+  if (tier === 'sambung3') {
+    const word = pickOf(WORDS3.filter((w) => w.includes(l.label)), rnd);
+    const parts = Array.from(word);
+    const miss = pickOf(parts.map((c, i) => (c === l.label ? i : -1)).filter((i) => i >= 0), rnd);
+    const gap = gapWord(parts, miss);
+    if (miss === 0) gap[0] = ''; // tiada huruf sebelum: buang garis sambung
+    return { tier, letter: id, word, gap, choices: makeQuestion('sama', l, rnd, 3).choices, answer: l.label };
+  }
   return { tier: 'tulis', letter: id };
+}
+
+/** Tahap yang dibuka: 3 asas + sehingga satu selepas tahap semasa */
+export function openTiers(daily, pool) {
+  const n = Math.max(BASE_OPEN, ACTIVE_TIERS.indexOf(currentTier(daily, pool)) + 2);
+  return ACTIVE_TIERS.slice(0, n);
 }
 
 /**
@@ -122,7 +163,7 @@ export function makeDailyQuestion(tier, id, rnd) {
  * @param ctx { pool, tulisLeft, lastId }
  */
 export function nextQuestion(daily, rnd, { pool, tulisLeft = MAX_TULIS, lastId = null }) {
-  const tiers = ACTIVE_TIERS.filter((t) => t !== 'tulis' || tulisLeft > 0);
+  const tiers = openTiers(daily, pool).filter((t) => (t !== 'tulis' || tulisLeft > 0) && pool.some((id) => eligible(t, id)));
   const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
   const notLast = (arr) => (arr.length > 1 ? arr.filter((x) => (x.id || x) !== lastId) : arr);
   const r = rnd();
@@ -136,9 +177,9 @@ export function nextQuestion(daily, rnd, { pool, tulisLeft = MAX_TULIS, lastId =
   let tier = cur;
   if (r >= 0.85 && others.length) tier = pick(others); // kepelbagaian: jenis permainan lain
   if (!tiers.includes(tier)) tier = pick(tiers.filter((t) => t !== 'tulis'));
-  const ids = notLast(pool.filter((id) => eligible(tier, id)));
-  if (!ids.length) tier = 'huruf';
-  return makeDailyQuestion(tier, pick(ids.length ? ids : notLast(pool)), rnd);
+  let ids = notLast(pool.filter((id) => eligible(tier, id)));
+  if (!ids.length) { tier = 'huruf'; ids = notLast(pool); }
+  return makeDailyQuestion(tier, pick(ids), rnd);
 }
 
 // ------------------------------------------------------------ markah, hari, peringkat
@@ -181,6 +222,8 @@ export function dailyFocus(daily, pool) {
   if (!weak.length) return null;
   const { tier, id } = weak[0];
   const ids = weak.filter((w) => w.tier === tier).map((w) => w.id).slice(0, 3);
-  const path = tier === 'tulis' ? `/surih/hijaiyah/${id}` : `/latih/${SETS.find((s) => s.letters.includes(id)).id}/tubi`;
+  const path = tier === 'tulis' ? `/surih/hijaiyah/${id}`
+    : ['bentuk', 'sambung2', 'sambung3'].includes(tier) ? '/modul/sambung'
+      : `/latih/${SETS.find((s) => s.letters.includes(id)).id}/tubi`;
   return { tier, ids, path, title: TIER_NAME[tier] };
 }

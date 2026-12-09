@@ -129,3 +129,46 @@ describe('Cabaran Harian: simpanan state', () => {
     expect(state.daily.stars).toBe(0);
   });
 });
+
+describe('Cabaran Harian Peringkat 2: bentuk & sambungan', async () => {
+  const { makeDailyQuestion, openTiers, eligible: el, emptyDaily: ed, recordDaily: rd, dailyFocus: df } = await import('../../src/content/daily.js');
+  const rnd = seededRnd('p2');
+  it('tahap dibuka: 3 asas, kemudian satu demi satu', () => {
+    expect(openTiers(ed(), POOL)).toEqual(['huruf', 'titik', 'tulis']);
+    let d = ed();
+    for (const t of ['huruf', 'titik', 'tulis']) for (const id of POOL) if (el(t, id)) d = rep(d, t, id, [1, 1, 1]);
+    expect(openTiers(d, POOL)).toEqual(['huruf', 'titik', 'tulis', 'bentuk', 'sambung2']);
+  });
+  it('kelayakan: alif tiada bentuk/sambung2; ب ada semua', () => {
+    expect(el('bentuk', 'H1')).toBe(false);
+    expect(el('sambung2', 'H1')).toBe(false);
+    for (const t of ['bentuk', 'sambung2', 'sambung3']) expect(el(t, 'H2')).toBe(true);
+  });
+  it('Cermin Bentuk: jawapan dalam pilihan', () => {
+    const q = makeDailyQuestion('bentuk', 'H2', rnd);
+    expect(q.choices).toContain(q.answer);
+    expect(['awal', 'tengah', 'akhir']).toContain(q.posName);
+  });
+  it('Kereta Api: gerabak = huruf perkataan + 1 pengganggu', () => {
+    for (let i = 0; i < 20; i++) {
+      const q = makeDailyQuestion('sambung2', 'H2', rnd);
+      expect(q.word[0]).toBe('ب');
+      expect(q.parts.join('')).toBe(q.word);
+      expect(q.cars).toHaveLength(q.parts.length + 1);
+      for (const c of q.parts) expect(q.cars).toContain(c);
+    }
+  });
+  it('Kedai Huruf: perkataan 3 huruf dengan huruf sasaran hilang', () => {
+    for (let i = 0; i < 20; i++) {
+      const q = makeDailyQuestion('sambung3', 'H3', rnd);
+      expect(q.word).toContain('ت');
+      expect(q.choices).toContain('ت');
+      expect(q.gap).toHaveLength(2);
+      if (q.word[0] === 'ت') expect(q.gap[0]).toBe('');
+    }
+  });
+  it('kelemahan sambungan → kad Fokus buka hab Sambung Huruf', () => {
+    const d = rd(rd(ed(), 'sambung2', 'H2', false), 'sambung2', 'H2', false);
+    expect(df(d, POOL).path).toBe('/modul/sambung');
+  });
+});

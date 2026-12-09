@@ -1,6 +1,6 @@
 # Cabaran Harian Tulisan Arab — Reka Bentuk (Peringkat 1)
 
-Tarikh: 2026-12-09 · Status: draf untuk kelulusan pemilik
+Tarikh: 2026-12-09 · Status: Peringkat 1 & 2 siap (live)
 
 ## Tujuan & sebab
 Permainan bermasa yang **seronok dahulu**, tetapi terasnya ialah **pengesan kelemahan**:
@@ -103,3 +103,11 @@ Animasi tepat buih/popup, saiz & warna (ikut `docs/design-system.md`), teks gala
 - 60 s; kombo bermula pada 3; had Tiru 2 per pusingan; ambang lemah 2/5; ambang peringkat 50/150/300.
 - Boleh main berulang kali sehari; "semalam vs hari ini" guna markah terbaik setiap hari.
 - Kolam huruf ikut apa yang sudah diperkenalkan.
+
+## Peringkat 2 (siap 2026-12-09)
+- Semua 6 tahap aktif. 3 asas (huruf, titik, tulis) sentiasa dibuka; bentuk → sambung2 → sambung3 dibuka satu demi satu (sehingga satu selepas tahap semasa).
+- 🐟 Pancing Ikan: paparan ganti Tangkap Buih untuk tahap huruf (50/50).
+- 🪞 Cermin Bentuk (bentuk): pilih bentuk awal/tengah/akhir; bar kedudukan RTL. Hanya huruf bersambung.
+- 🚂 Kereta Api (sambung2): perkataan 2 huruf dari `JOIN_SET`; seret gerabak ke slot (kanan = huruf pertama) + 1 pengganggu.
+- 🏪 Kedai Huruf (sambung3): perkataan `WORDS3`, huruf sasaran hilang (`gapWord`), seret huruf ke bakul.
+- Kelemahan bentuk/sambungan → kad Fokus buka hab Sambung Huruf (`/modul/sambung`).
