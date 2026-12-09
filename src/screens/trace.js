@@ -169,6 +169,8 @@ export function trace(root, { m, i, id, lvl }) {
       ...(L?.blank ? { blank: true, tolerance: L.tol } : steps[step].module === 'garisan' ? { tolerance: 15, completeRatio: 0.65 } : {}), // Garisan: lebih longgar
       // Tulisan Arab: tidak wajib ikut titik mula, arah atau urutan strok (arahan pemilik)
       ...(!L?.blank && ['hijaiyah', 'sambung'].includes(steps[step].module) ? { free: true } : {}),
+      // Sambung Peringkat 2: kawasan terima lebih rapat dengan jalur supaya surihan kemas (arahan pemilik 2026-12-09)
+      ...(!L?.blank && steps[step].module === 'sambung' && getItem(getModule('sambung'), steps[step].id)?.level === 2 ? { tolerance: 5 } : {}),
       onEvent(type, d) {
         if (type === 'badStart') {
           badStarts++;
