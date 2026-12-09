@@ -63,9 +63,8 @@ export function daily(root) {
       <div class="dc-card dc-intro">
         <div class="dc-host">${render('hana', 'wave')}</div>
         <p class="dc-big">Jawab seberapa banyak dalam <b>${DURATION} saat</b>!</p>
-        <div class="dc-games">
-          <span>🫧 Tangkap Buih</span><span>🐟 Pancing Ikan</span><span>⚫ Pasang Titik</span><span>✍️ Tiru Kilat</span>
-          <span>🪞 Cermin Bentuk</span><span>🚂 Kereta Api</span><span>🏪 Kedai Huruf</span>
+        <div class="dc-games" aria-label="7 permainan: Tangkap Buih, Pancing Ikan, Pasang Titik, Tiru Kilat, Cermin Bentuk, Kereta Api, Kedai Huruf">
+          <span>🫧</span><span>🐟</span><span>⚫</span><span>✍️</span><span>🪞</span><span>🚂</span><span>🏪</span>
         </div>
         <p class="dc-line">
           ${prev ? `Semalam: <b>${prev.best}</b> ${star('dc-star')}` : 'Cabaran pertama!'}
@@ -377,7 +376,7 @@ export function daily(root) {
     let compare = '';
     if (prev) {
       const up = best > prev.best;
-      compare = `<p class="dc-compare">Semalam <b>${prev.best}</b> ${star('dc-star')} → Hari ini <b>${best}</b> ${star('dc-star')}
+      compare = `<p class="dc-compare"><span>Semalam <b>${prev.best}</b> ${star('dc-star')}</span> <span>→</span> <span>Hari ini <b>${best}</b> ${star('dc-star')}</span>
         <span class="dc-tag">${up ? 'Naik! 🎉' : best === prev.best ? 'Sama hebat!' : 'Esok kita naik lagi!'}</span></p>`;
     }
     const toNext = rank.next ? Math.round(((state.daily.stars - rank.at) / (rank.next.at - rank.at)) * 100) : 100;

@@ -24,7 +24,7 @@ export function category(root, { id }) {
       const done = LETTERS.filter((l) => isMastered(state.drill[l.id])).length;
       return { id: mid, name: 'Latih &amp; Uji', color: 'orange', icon: `<span class="cat-crown">${CROWN}</span>`, done, total: LETTERS.length };
     }
-    if (mid === 'cabaran') {
+    if (mid === 'harian') {
       const today = state.daily.days[dayKey()]?.best || 0;
       return { id: mid, name: 'Cabaran Harian', color: 'yaya', icon: '<span class="cat-crown dc-cat-ico">⏱️</span>', done: today, total: 'hari ini', starLabel: true };
     }
@@ -58,7 +58,7 @@ export function category(root, { id }) {
       const mid = el.dataset.id;
       if (mid === 'misi') return go('/misi');
       if (mid === 'latih') return go('/latih');
-      if (mid === 'cabaran') return go('/cabaran');
+      if (mid === 'harian') return go('/cabaran');
       markOpened(mid);
       go(`/modul/${mid}`);
     },

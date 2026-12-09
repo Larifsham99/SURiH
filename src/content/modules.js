@@ -220,7 +220,7 @@ const TROPHY = 'M30 20H70V44A20 20 0 0 1 30 44ZM50 64V78M36 84H64M30 26H16Q16 46
  * 'misi' = Misi Karakter (skrin /misi). Kategori 1 modul terus buka modul itu.
  */
 export const CATEGORIES = [
-  { id: 'arab', name: 'Tulisan Arab', color: 'dina', host: 'dina', icon: { kind: 'arabic', text: 'ب' }, modules: ['hijaiyah', 'sambung', 'latih', 'cabaran'], labels: { hijaiyah: 'Surih Hijaiyah' } },
+  { id: 'arab', name: 'Tulisan Arab', color: 'dina', host: 'dina', icon: { kind: 'arabic', text: 'ب' }, modules: ['hijaiyah', 'sambung', 'latih', 'harian'], labels: { hijaiyah: 'Surih Hijaiyah' } },
   { id: 'abc', name: 'Huruf ABC', color: 'hana', host: 'hana', icon: { kind: 'latin', text: 'Aa' }, modules: ['abc'] },
   { id: 'nombor', name: 'Nombor', color: 'yaya', host: 'yaya', icon: { kind: 'number', text: '123' }, modules: ['nombor'] },
   { id: 'asas', name: 'Garisan & Bentuk', color: 'orange', host: 'hana', icon: { kind: 'path', d: PATHS.gelombang }, modules: ['garisan', 'bentuk'] },

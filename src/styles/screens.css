@@ -1260,12 +1260,13 @@ button.star-count:active { transform: translateY(2px); }
   background: linear-gradient(180deg, #bfeeff, #7fd0f0 60%, #5bb8e0);
   box-shadow: inset 0 8px 0 rgb(255 255 255 / .4);
 }
+.dc-sea { --fh: clamp(56px, 9vmin, 74px); }
 .dc-fish {
-  position: absolute; left: 0; top: calc(4% + var(--i) * 18.5%); border: 0; background: none; padding: 0; cursor: pointer;
+  position: absolute; left: 0; top: calc((100% - var(--fh) - 12px) * var(--i) / 4); border: 0; background: none; padding: 0; cursor: pointer;
   animation: dc-swim calc(9s + var(--i) * 1.3s) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -2.1s);
 }
 .dc-fish-body {
-  position: relative; display: grid; place-items: center; width: clamp(96px, 16vmin, 130px); height: clamp(56px, 9vmin, 74px);
+  position: relative; display: grid; place-items: center; width: calc(var(--fh) * 1.75); height: var(--fh);
   border-radius: 50% 60% 60% 50%; background: var(--orange); box-shadow: inset 0 -6px 0 rgb(0 0 0 / .1);
 }
 .dc-fish-body::after { /* ekor */
@@ -1279,7 +1280,7 @@ button.star-count:active { transform: translateY(2px); }
 .dc-fish.is-wobble .dc-fish-body { animation: dc-wobble .4s; }
 .dc-fish.is-glow { animation-play-state: paused; }
 .dc-fish.is-glow .dc-fish-body { box-shadow: 0 0 0 6px var(--sun), 0 0 24px var(--sun); }
-@keyframes dc-swim { from { transform: translateX(2vw); } to { transform: translateX(calc(min(900px, 92vw) - 170px)); } }
+@keyframes dc-swim { from { left: 24px; transform: none; } to { left: calc(100% - 8px); transform: translateX(-100%); } }
 
 /* 🪞 Cermin Bentuk */
 .dc-posname { padding: 2px 12px; border-radius: 999px; background: var(--sun); text-transform: uppercase; }
@@ -1316,3 +1317,131 @@ button.star-count:active { transform: translateY(2px); }
 .dc-shelf { padding: 10px 14px 0; border-bottom: 10px solid #c79a62; border-radius: 6px; }
 .dc-goods { background: #fff4e0; }
 @media (prefers-reduced-motion: reduce) { .dc-fish { animation-duration: 30s; } }
+
+/* ================================================================ Susun atur responsif (semua peranti) */
+/* Cantum: jubin perkataan 3 huruf muat pada fon potret sempit */
+@media (max-width: 480px) {
+  .join-tray { flex-wrap: wrap; justify-content: center; gap: var(--sp-2); max-width: 100%; }
+  .join-part, .join-zone, .join-tile { min-width: 64px; font-size: clamp(2.2rem, 10vw, 3rem); border-radius: 18px; }
+  .join-q { gap: var(--sp-2); }
+}
+/* Cabaran Harian: kandungan boleh skrol jika skrin terlalu rendah; tiada yang terpotong */
+.dc-body { overflow-y: auto; justify-content: safe center; }
+.dc-stage { justify-content: safe center; }
+@media (max-height: 560px) {
+  .dc-body { padding: var(--sp-2); }
+  .dc-card { padding: var(--sp-2) var(--sp-3); gap: 6px; }
+  .dc-host { width: 64px; height: 64px; }
+  .dc-big { font-size: var(--fs-md); }
+  .dc-games span { padding: 3px 9px; font-size: .85rem; }
+  .dc-total { font-size: 2rem; }
+  .dc-stage { gap: var(--sp-2); }
+  .dc-ask { font-size: var(--fs-md); }
+}
+/* Fon landskap: kad mula/keputusan dua lajur supaya muat tanpa skrol */
+@media (orientation: landscape) and (max-height: 460px) {
+  .dc-card { max-width: 760px; display: grid; grid-template-columns: auto 1fr; column-gap: var(--sp-3); text-align: left; justify-items: start; }
+  .dc-card > .dc-host { grid-row: 1 / span 9; align-self: center; width: 96px; height: 96px; }
+  .dc-games { justify-content: flex-start; }
+  .dc-total { font-size: 1.8rem; }
+}
+/* Fon potret sempit: permainan Cabaran */
+@media (max-width: 480px) {
+  .dc .title-sticker { font-size: 1rem; padding-inline: .7em; }
+  .dc-hud { gap: 4px; }
+  .dc-score, .dc-timer, .dc-combo { padding: 4px 9px; font-size: 1rem; }
+  .dc-timer { min-width: 60px; }
+  .dc-dotrow { gap: var(--sp-2); }
+  .dc-train { gap: 6px; }
+  .dc-shop { flex-direction: column; gap: var(--sp-1, 4px); }
+  .dc-ask { flex-wrap: wrap; justify-content: center; text-align: center; }
+}
+.dc-compare { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; }
+.dc-compare > span { white-space: nowrap; }
+.dc-compare .dc-tag { margin-left: 0; }
+
+/* Fon landskap (rendah): setiap permainan Cabaran muat dalam satu skrin */
+@media (orientation: landscape) and (max-height: 500px) {
+  .dc .topbar { padding-block: 4px; }
+  .dc-body { padding: 4px var(--sp-3) var(--sp-2); }
+  .dc-stage { gap: 6px; }
+  .dc-ask { font-size: 1rem; }
+  .dc-target { font-size: 1.8em; }
+  /* Pancing Ikan: ikan ikut tinggi laut */
+  .dc-sea { min-height: 0; max-height: none; }
+  .dc-sea { --fh: clamp(30px, 10dvh, 74px); }
+  .dc-fish-body .glyph-ar { font-size: clamp(20px, 7dvh, 44px); }
+  .dc-fish-body::after { border-width: 12px; border-left-width: 18px; left: -14px; }
+  /* Buih & cermin */
+  .dc-bubble { --s: clamp(64px, 22dvh, 140px); }
+  .dc-mirror { width: clamp(80px, 22dvh, 170px); height: clamp(96px, 27dvh, 200px); }
+  /* Tiru Kilat: kotak tulis penuh tinggi, butang di sisi */
+  .dc-stage.is-tulis { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto minmax(0, 1fr); align-items: stretch; justify-items: center; column-gap: var(--sp-3); }
+  .is-tulis .dc-ask { grid-column: 1 / -1; }
+  .is-tulis .dc-slate { width: min(560px, 100%); max-height: none; height: 100%; justify-self: end; }
+  .is-tulis .dc-act { flex-direction: column; justify-content: center; }
+  .dc-flash .glyph-ar { font-size: clamp(80px, 30dvh, 220px); }
+  /* Pasang Titik: dulang titik di sisi */
+  .dc-stage.is-titik { display: grid; grid-template-columns: auto auto; grid-template-rows: auto minmax(0, 1fr); justify-content: center; align-items: center; column-gap: var(--sp-4); }
+  .is-titik .dc-ask { grid-column: 1 / -1; justify-self: center; }
+  .is-titik .dc-tray { flex-direction: column; gap: 8px; }
+  .dc-dotrow { height: 100%; max-height: 300px; }
+  .dc-model { width: clamp(70px, 22dvh, 160px); padding-top: 18px; }
+  .dc-model .glyph-ar { font-size: clamp(40px, 14dvh, 96px); }
+  .dc-skel { width: clamp(150px, 46dvh, 320px); padding: 4px; }
+  .dc-skel-ch { font-size: clamp(56px, 20dvh, 160px); }
+  .dc-zone { min-height: clamp(36px, 12dvh, 64px); }
+  .dc-chip { min-height: clamp(44px, 14dvh, 72px); min-width: 80px; }
+  .dc-dots i { width: 14px; height: 14px; }
+  /* Kereta Api */
+  .dc-loco { font-size: clamp(44px, 18dvh, 110px); }
+  .dc-zone.dc-slot { width: clamp(64px, 20dvh, 120px); min-height: clamp(56px, 18dvh, 104px); }
+  .dc-slot .glyph-ar, .dc-car .glyph-ar, .dc-goods .glyph-ar { font-size: clamp(28px, 10dvh, 64px); }
+  .dc-train { padding-bottom: 8px; border-bottom-width: 6px; }
+  /* Kedai Huruf: pelanggan & rak bersebelahan */
+  .dc-stage.is-sambung3 { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; justify-content: center; align-items: center; column-gap: var(--sp-4); row-gap: 6px; }
+  .is-sambung3 .dc-shop { grid-row: 1 / span 2; }
+  .dc-buyer { width: clamp(60px, 20dvh, 150px); height: clamp(60px, 20dvh, 150px); }
+  .dc-order { padding: 6px 14px; }
+  .dc-order .glyph-ar { font-size: clamp(32px, 13dvh, 80px); }
+  .dc-zone.dc-basket { width: clamp(60px, 18dvh, 110px); min-height: clamp(50px, 16dvh, 96px); font-size: 1.8rem; }
+  /* Keputusan: dua lajur, tanpa watak */
+  .dc-result { grid-template-columns: 1fr 1fr; grid-auto-flow: dense; align-items: center; justify-items: center; text-align: center; }
+  .dc-result > .dc-host { display: none; }
+  .dc-result > .dc-record, .dc-result > .dc-total, .dc-result > .dc-compare { grid-column: 1; }
+  .dc-result > .dc-rankbox, .dc-result > .dc-line, .dc-result > .dc-btns { grid-column: 2; }
+}
+
+/* Skrin mula: ikon permainan satu baris */
+.dc-games { flex-wrap: nowrap; gap: 6px; }
+.dc-games span { padding: 4px 8px; font-size: 1.5rem; line-height: 1.2; }
+@media (max-height: 760px) { .dc-host { width: 80px; height: 80px; } .dc-card { gap: 6px; padding-block: var(--sp-3); } }
+@media (max-width: 380px) { .dc-games span { padding: 3px 5px; font-size: 1.2rem; } }
+@media (max-height: 560px) { .dc-games span { padding: 2px 6px; font-size: 1.2rem; } }
+
+/* Keputusan: muat tanpa skrol */
+.dc-star { display: inline-block; }
+.dc-star.big { width: 1.6em; height: 1.6em; }
+.dc-total { font-size: 2.6rem; }
+@media (max-height: 760px) {
+  .dc-result > .dc-host { display: none; }
+  .dc-total { font-size: 2.2rem; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .dc-result { padding-block: var(--sp-2); row-gap: 4px; }
+  .dc-total { font-size: 1.8rem; }
+  .dc-btns .btn { padding-block: .35em; font-size: 1rem; }
+}
+@media (max-height: 900px) { .dc-result > .dc-host { display: none; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen.dc { padding-top: calc(6px + var(--safe-t)); padding-bottom: calc(4px + var(--safe-b)); }
+  .dc .topbar .icon-btn { width: 44px; height: 44px; }
+  .dc .title-sticker { font-size: 1.05rem; padding: 4px 14px; }
+  .dc-btns { flex-wrap: nowrap; }
+  .dc-sea { --fh: clamp(38px, 12dvh, 74px); }
+}
+/* Ikan: kawasan ketuk lebih besar daripada badan ikan */
+.dc-fish { padding: 6px 6px 6px 22px; }
+@media (orientation: landscape) and (max-height: 500px) { .dc-go { font-size: 1.15rem; padding-block: .4em; } .dc-intro { row-gap: 4px; } }
+/* Tahniah: pujian panjang muat pada fon potret sempit */
+@media (max-width: 480px) { .praise { font-size: clamp(1.9rem, 10.5vw, 3rem); line-height: 1.1; } }
