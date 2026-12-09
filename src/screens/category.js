@@ -24,7 +24,7 @@ export function category(root, { id }) {
       return { id: mid, name: 'Latih &amp; Uji', color: 'orange', icon: `<span class="cat-crown">${CROWN}</span>`, done, total: LETTERS.length };
     }
     const m = getModule(mid);
-    return { id: mid, name: cat.labels?.[mid] || m.name, color: m.color, icon: glyph(MODULE_ICON[mid]), done: state.done[mid].size, total: m.items.length };
+    return { id: mid, name: cat.labels?.[mid] || m.name, color: m.color, icon: glyph(MODULE_ICON[mid]), done: state.done[mid].size, total: m.items.length, levels: m.levels?.length };
   });
 
   root.innerHTML = `
@@ -37,8 +37,9 @@ export function category(root, { id }) {
     </header>
     <div class="hub-grid">
       ${cards.map((c) => `
-        <button class="hub-card" style="--k:var(--${c.color});--k-deep:var(--${c.color}-deep)" data-action="open" data-id="${c.id}"
+        <button class="hub-card${c.levels > 1 ? ' has-tag' : ''}" style="--k:var(--${c.color});--k-deep:var(--${c.color}-deep)" data-action="open" data-id="${c.id}"
           aria-label="${c.name}, ${c.done} daripada ${c.total} siap">
+          ${c.levels > 1 ? `<span class="hub-tag">${c.levels} peringkat</span>` : ''}
           <span class="hub-icon">${c.icon}</span>
           <span class="hub-name">${c.name}</span>
           <span class="hub-prog">${star('hub-star')} ${c.done} / ${c.total}</span>

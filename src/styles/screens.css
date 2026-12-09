@@ -1060,6 +1060,12 @@ button.star-count:active { transform: translateY(2px); }
   box-shadow: 0 7px 0 var(--k-deep); display: flex; flex-direction: column; align-items: center; gap: 6px;
   transition: transform var(--t-pop) var(--ease-pop);
 }
+.hub-card.has-tag { position: relative; }
+.hub-tag {
+  position: absolute; top: 10px; right: 10px; z-index: 1; transform: rotate(4deg);
+  background: var(--sun); color: var(--ink); font: 800 var(--fs-sm) var(--font-ui);
+  padding: 3px 10px; border-radius: 999px; box-shadow: 0 3px 0 var(--sun-deep); white-space: nowrap;
+}
 .hub-card:active { transform: translateY(4px); box-shadow: 0 3px 0 var(--k-deep); }
 .hub-card:disabled { opacity: 0.45; cursor: default; }
 .hub-icon {
