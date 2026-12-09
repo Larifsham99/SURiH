@@ -1157,3 +1157,99 @@ button.star-count:active { transform: translateY(2px); }
   content: '✓'; position: absolute; top: -8px; right: -4px; width: 24px; height: 24px; border-radius: 50%;
   display: grid; place-items: center; background: var(--grass-deep); color: var(--white); font-size: 14px; font-weight: 900;
 }
+
+/* ================================================================ Cabaran Harian (/cabaran) */
+.dc-cat-ico { font-size: clamp(2.4rem, 1rem + 5vmin, 3.6rem); line-height: 1; }
+.focus-note { font-size: var(--fs-sm); font-weight: 800; color: var(--c-deep); }
+.dc { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, var(--cream)), var(--cream)); }
+.dc-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--sp-3); }
+.dc-hud { display: flex; align-items: center; gap: var(--sp-2); }
+.dc-star { width: 1.2em; height: 1.2em; vertical-align: -0.2em; }
+.dc-star.big { width: 2.4em; height: 2.4em; }
+.dc-score, .dc-timer, .dc-combo {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+  background: var(--white); font-weight: 900; font-size: var(--fs-md); box-shadow: 0 4px 0 rgb(43 35 80 / 0.1);
+}
+.dc-score.is-bump { animation: dc-bump .35s var(--ease-pop); }
+.dc-combo { background: var(--orange); color: var(--white); animation: dc-bump .4s var(--ease-pop); }
+.dc-timer { position: relative; overflow: hidden; min-width: 84px; justify-content: center; }
+.dc-timer i { position: absolute; inset: auto 0 0 0; height: 5px; width: 100%; background: var(--c); transition: width .2s linear; }
+.dc-timer b { position: relative; }
+.dc-timer.is-low b { color: var(--yaya); animation: dc-bump .5s infinite; }
+.dc-timer.is-paused { opacity: .6; }
+
+.dc-card {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); text-align: center;
+  background: var(--white); border-radius: 36px; padding: var(--sp-4) var(--sp-5); max-width: 560px; width: 100%;
+  box-shadow: 0 8px 0 rgb(43 35 80 / 0.08);
+}
+.dc-host { width: 110px; height: 110px; }
+.dc-big { font-size: var(--fs-lg); font-weight: 800; margin: 0; }
+.dc-games { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.dc-games span { padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, var(--white)); font-weight: 800; }
+.dc-line, .dc-rank, .dc-compare { margin: 0; font-weight: 700; }
+.dc-line .glyph-ar { font-size: 1.6em; line-height: 1; }
+.dc-go { font-size: var(--fs-lg); padding-inline: 2.4em; animation: dc-bump 1.6s 1s infinite; }
+.dc-tag { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; background: var(--sun); font-weight: 900; }
+.dc-total { margin: 0; font-size: 3rem; font-weight: 900; display: flex; align-items: center; gap: 10px; }
+.dc-record { margin: 0; font-size: var(--fs-lg); font-weight: 900; color: var(--orange-deep, var(--orange)); animation: dc-bump .6s var(--ease-pop) 3; }
+.dc-rankbox { display: grid; gap: 4px; width: min(320px, 100%); font-weight: 800; }
+.dc-btns { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: center; }
+
+.dc-stage { flex: 1; min-height: 0; width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); }
+.dc-ask { margin: 0; font-size: var(--fs-lg); font-weight: 900; display: flex; align-items: center; gap: 10px; }
+.dc-target { font-size: 2.4em; line-height: 1; color: var(--c-deep); background: var(--white); border-radius: 20px; padding: 0 .3em; box-shadow: 0 4px 0 rgb(43 35 80 / 0.1); }
+
+/* 🫧 Tangkap Buih */
+.dc-bubbles { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 3vmin, 28px); }
+.dc-bubble {
+  --s: clamp(84px, 17vmin, 140px);
+  width: var(--s); height: var(--s); border-radius: 50%; border: 0; cursor: pointer;
+  background: radial-gradient(circle at 32% 28%, #fff 0 12%, rgb(255 255 255 / .55) 22%, color-mix(in srgb, var(--c) 30%, #e8fbff) 60%, color-mix(in srgb, var(--c) 55%, #bdeffa));
+  box-shadow: inset 0 -8px 16px rgb(0 0 0 / .08), 0 6px 14px rgb(43 35 80 / .12);
+  animation: dc-float 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -0.7s);
+}
+.dc-bubble .glyph-ar { font-size: calc(var(--s) * 0.45); line-height: 1; color: var(--ink, #2b2350); }
+.dc-bubble.is-pop { animation: dc-popout .45s ease-out forwards; }
+.dc-bubble.is-wobble { animation: dc-wobble .4s; }
+.dc-bubble.is-glow { box-shadow: 0 0 0 6px var(--sun), 0 0 24px var(--sun); animation: dc-bump .5s 2; }
+
+/* ⚫ Pasang Titik */
+.dc-dotrow { display: flex; gap: var(--sp-3); align-items: stretch; }
+.dc-model, .dc-skel { position: relative; border-radius: 28px; background: var(--white); box-shadow: 0 6px 0 rgb(43 35 80 / 0.08); display: grid; place-items: center; }
+.dc-model { width: clamp(100px, 20vmin, 160px); padding-top: 24px; background: color-mix(in srgb, var(--c) 10%, var(--white)); }
+.dc-model .glyph-ar { font-size: clamp(56px, 11vmin, 96px); line-height: 1.2; color: var(--c-deep); }
+.dc-skel { width: clamp(200px, 38vmin, 320px); grid-template-rows: 1fr auto 1fr; padding: 8px; }
+.dc-skel-ch { font-size: clamp(90px, 18vmin, 160px); line-height: 1; pointer-events: none; }
+.dc-zone { position: relative; z-index: 1; width: 80%; min-height: 64px; border-radius: 18px; border: 3px dashed color-mix(in srgb, var(--c) 45%, transparent); display: grid; place-items: center; transition: background .15s; }
+.dc-zone.is-hover { background: color-mix(in srgb, var(--c) 18%, transparent); }
+.dc-zone.is-ok { border-style: solid; border-color: #3cc47c; background: #e6f9ee; }
+.dc-zone.is-no { border-style: solid; border-color: var(--sun); }
+.dc-tray { display: flex; gap: var(--sp-3); }
+.dc-chip { min-width: 96px; min-height: 72px; border-radius: 20px; border: 0; background: var(--white); box-shadow: 0 5px 0 rgb(43 35 80 / .12); cursor: grab; touch-action: none; }
+.dc-chip.is-held { outline: 4px solid var(--sun); }
+.dc-dots { display: inline-flex; gap: 8px; }
+.dc-dots i { width: 18px; height: 18px; border-radius: 50%; background: var(--ink, #2b2350); }
+.dc-ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -50%) scale(1.1); }
+
+/* ✍️ Tiru Kilat */
+.dc-slate { width: min(460px, 90%); flex: 1; max-height: 380px; }
+.dc-flash { position: relative; display: grid; place-items: center; }
+.dc-flash .glyph-ar { font-size: clamp(120px, 26vmin, 220px); line-height: 1.2; color: var(--c-deep); animation: dc-fade 3s forwards; }
+.dc-ring { position: absolute; inset: -10px; border-radius: 50%; border: 6px solid var(--sun); animation: dc-shrink 3s linear forwards; }
+.dc-act { display: flex; gap: var(--sp-2); }
+.dc-act[hidden], .dc-combo[hidden] { display: none; }
+
+/* Popup bintang */
+.dc-pop { position: absolute; inset: 0; pointer-events: none; display: grid; place-items: center; }
+.dc-pop-item { grid-area: 1 / 1; font-size: var(--fs-lg); font-weight: 900; color: var(--orange-deep, #c45a00); background: var(--white); padding: 6px 16px; border-radius: 999px; box-shadow: 0 6px 16px rgb(43 35 80 / .15); animation: dc-rise 1s ease-out forwards; }
+.dc-pop-item.is-big { font-size: 2rem; background: var(--sun); }
+
+@keyframes dc-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes dc-popout { to { transform: scale(1.5); opacity: 0; } }
+@keyframes dc-wobble { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+@keyframes dc-bump { 50% { transform: scale(1.15); } }
+@keyframes dc-rise { 0% { transform: translateY(20px) scale(.6); opacity: 0; } 25% { transform: translateY(0) scale(1.1); opacity: 1; } 100% { transform: translateY(-90px) scale(1); opacity: 0; } }
+@keyframes dc-fade { 0%, 75% { opacity: 1; } 100% { opacity: .15; } }
+@keyframes dc-shrink { from { transform: scale(1); opacity: 1; } to { transform: scale(.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dc-bubble, .dc-go { animation: none; } }

@@ -19,6 +19,7 @@ import { parent } from './screens/parent.js';
 import { stickers } from './screens/stickers.js';
 import { missions, mission } from './screens/mission.js';
 import { drillMap, drillTrain, drillQuiz } from './screens/drill.js';
+import { daily } from './screens/daily.js';
 import { loadState } from './ui/state.js';
 import { createKV, requestPersist } from './storage/db.js';
 import { installReminder } from './ui/reminder.js';
@@ -37,6 +38,7 @@ route('/tahniah/:m/:i', success);
 route('/uji/:m/:i/tahniah', (root, p) => success(root, { ...p, uji: true })); // Uji Kemahiran (sebelum :lvl)
 route('/uji/:m/:i/:lvl', trace);
 route('/latih', drillMap);
+route('/cabaran', daily);
 route('/latih/:set/tubi', drillTrain);
 route('/latih/:set/uji', drillQuiz);
 route('/ibubapa', parent);

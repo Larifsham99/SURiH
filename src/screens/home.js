@@ -7,6 +7,7 @@ import { go, bind } from '../ui/router.js';
 import { sfx } from '../audio/sfx.js';
 import { mountPlayground, iconAnim } from '../ui/playground.js';
 import { openProgress, CHART_ICON } from '../ui/progress-sheet.js';
+import { dailyFocus, letterPool } from '../content/daily.js';
 
 // Menu = taman mainan: karusel Flash Card di tengah (kad tengah kembang & bercahaya, latar ikut warna kad),
 // mainan boleh dicuit di latar & bukit taman di bawah (src/ui/playground.js).
@@ -73,7 +74,20 @@ export function home(root) {
 
   const cards = [];
   const f = focusOf(state.last, state.done);
-  if (f) {
+  // Fokus ikut kelemahan Cabaran Harian (jika ada) — diutamakan atas aktiviti terakhir
+  const w = dailyFocus(state.daily, letterPool(state));
+  const hij = getModule('hijaiyah');
+  if (w) {
+    const items = w.ids.map((id) => getItem(hij, id));
+    cards.push(card({
+      action: 'focusWeak', id: 'hijaiyah', color: 'dina', cls: 'card-focus', icon: glyph(items[0]),
+      title: w.title,
+      badge: `<span class="focus-badge">${star()} Fokus Sekarang</span>`,
+      sub: `<span class="focus-row" dir="rtl" aria-hidden="true">${items.map((it) => `<i class="is-now">${glyph(it)}</i>`).join('')}</span>
+        <span class="focus-note">Perlu latihan lagi</span>`,
+      label: `Fokus sekarang: ${w.title}, ${items.map((it) => it.name).join(', ')} perlu latihan lagi`,
+    }));
+  } else if (f) {
     const ar = f.current.kind === 'arabic';
     const row = f.row.map(({ item, done, now }) =>
       `<i class="${now ? 'is-now' : done ? 'is-done' : ''}">${glyph(item)}</i>`).join('');
@@ -224,6 +238,7 @@ export function home(root) {
   const unbind = bind(root, {
     open: (el) => press(el, () => { markOpened(el.dataset.id); go(`/modul/${el.dataset.id}`); }),
     focus: (el) => press(el, () => { const f = focusOf(state.last, state.done); go(playPath(f.mod.id, f.current)); }),
+    focusWeak: (el) => press(el, () => { const w = dailyFocus(state.daily, letterPool(state)); if (w) go(w.path); }),
     cat: (el) => press(el, () => go(`/kategori/${el.dataset.id}`)),
     parent: () => go('/ibubapa'),
     progress: () => { closeSheet = openProgress(screen, { onParent: () => go('/ibubapa') }); },
